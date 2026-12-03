@@ -1,0 +1,371 @@
+ticker,fio_name,readable_name
+AAR,antennaArray,Antenna Array
+ABH,advancedBulkhead,Advanced Bulkhead
+ACS,automatedCoolingSystem,Automated Cooling System
+ADE,advancedDeckElements,Advanced Deck Elements
+ADR,autoDoc,Auto-Doc
+ADS,audioDistributionSystem,Audio Distribution System
+AEF,aerostatFoundation,Aerostat Foundation
+AEN,advancedEngine,Advanced Engine
+AFP,advancedFuelPump,Advanced Fuel Pump
+AFR,advancedFuelRod,Advanced Fuel Rod
+AGS,advancedHighgSeats,Advanced Highg Seats
+AHP,advancedHullPlate,Advanced Hull Plate
+AIR,airScrubber,Air Scrubber
+AL,aluminium,Aluminium
+ALE,technicianLuxuryDrink,Stellar Pale Ale
+ALG,proteinAlgae,Protein Algae
+ALO,aluminiumOre,Aluminium Ore
+ALR,alurhenium,Alurhenium
+AMM,ammonia,Ammonia
+ANZ,advancedNozzle,Advanced Nozzle
+APT,advancedHeatShield,Advanced Heat Shield
+AR,argon,Argon
+ARP,advancedRadiationShielding,Advanced Radiation Shielding
+ASE,advancedStructuralElements,Advanced Structural Elements
+AST,aluminiumTitaniumAlloy,Aluminium Titanium Alloy
+ATA,advancedWindow,Advanced Transparent Aperture
+ATP,advancedThermalProtectionMaterial,Advanced Thermal Protection Material
+AU,gold,Gold
+AUO,goldOre,Gold Ore
+AWF,waterFilter,Active Water Filter
+AWH,advancedWhippleShielding,Advanced Whipple Shielding
+BAC,bacteria,Helpful Bacteria
+BAI,basicAiFramework,Basic AI Framework
+BBH,basicBulkhead,Basic Bulkhead
+BCO,copperConnectors,Budget Connectors
+BDE,basicDeckElements,Basic Deck Elements
+BE,beryllium,Beryllium
+BEA,proteinBeans,Protein-Rich Beans
+BER,beryl,Beryl
+BFP,basicFuelPump,Basic Fuel Pump
+BFR,basicFuelRod,Basic Fuel Rod
+BGC,blueGoldConnectors,Blue Gold Connectors
+BGO,goldIronAlloy,Gold Iron Alloy
+BGS,basicHighgSeats,Basic High-G Seats
+BHP,basicHullPlate,Basic Hull Plate
+BID,fullBodyInteractionDevice,Full-Body Interaction Device
+BL,breathableLiquid,Breathable Liquid
+BLE,bleach,Bleach
+BMF,mainFrameBlank,Basic Mainframe
+BND,bandages,Bandages
+BOR,boronCrystals,Boron Crystals
+BOS,borosilicate,Borosilicate
+BPT,basicHeatShield,Basic Heat Shield
+BR1,commandBridge1,Command Bridge MK1
+BR2,commandBridge2,Command Bridge MK2
+BRM,bioreactiveMineral,Bioreactive Minerals
+BRO,copperAluminiumAlloy,Bronze
+BRP,basicRadiationShielding,Basic Radiation Shielding
+BRS,commandBridgeShort,Short-distance Command Bridge
+BSC,bodyScanner,Body Scanner
+BSE,basicStructuralElements,Basic Structural Elements
+BSU,biosphereUnit,Biosphere Unit
+BTA,basicWindow,Basic Window
+BTS,tungstenResource,Bacterial Tungsten Solution
+BWH,basicWhippleShielding,Basic Whipple Shielding
+BWS,workstationBlank,Basic Workstation
+C,carbon,Carbon
+CA,calcium,Calcium
+CAF,caffeinatedBeans,Caffeinated Beans
+CAP,capacitor,Capacitor
+CBL,largeCapacitorBank,Large Capacitor Bank
+CBM,mediumCapacitorBank,Medium Capacitor Bank
+CBS,smallCapacitorBank,Small Capacitor Bank
+CBU,scientistBundle,Scientist Consumable Bundle
+CC,climateController,Climate Controller
+CCD,crowdControlDrone,Crowd Control Drone
+CD,touchScreen,Capacitive Display
+CF,ceramicFabric,Ceramic Fabric
+CHA,combustionChamber,Combustion Chamber
+CL,chlorine,Chlorine
+CLI,caliche,Caliche
+CMK,coreModuleKit,Core Module Kit
+COF,pioneerLuxuryDrink,Caffeinated Infusion
+COM,communicationSystem,Communication System
+COT,cottonProcessed,Cotton Processed
+CPU,cryopreservationUnit,Cryopreservation Unit
+CQL,crewQuarters,Crew Quarters (Large)
+CQM,crewQuartersMed,Crew Quarters (Medium)
+CQS,crewQuartersSmall,Crew Quarters (Small)
+CQT,crewQuartersTiny,Crew Quarters (Tiny)
+CRU,cryoUnit,Cryogenic Unit
+CST,cryogenicFluid,Cryogenic Stabilizer
+CTF,ceramicTungstenFabric,Ceramic Tungsten Fabric
+CU,copper,Copper
+CUO,copperOre,Copper Ore
+DA,dataAnalyzer,Data Analyzer
+DCH,droneChassis,Drone Chassis
+DCL,largeDeviceCover,Large Device Cover
+DCM,mediumDeviceCover,Medium Device Cover
+DCS,smallDeviceCover,Small Device Cover
+DD,distributedDatabase,Distributed Database
+DDT,pesticides,DDT Plant Agent
+DEC,decorativeElements,Decorative Elements
+DIS,twoDimensionalDisplay,Two Dimensional Display
+DOU,droneOperationsUnit,Drone Operations Unit
+DRF,droneFrame,Drone Frame
+DV,dataVisualizer,Data Visualizer
+DW,drinkingWater,Drinking Water
+EBU,engineerBundle,Engineer Consumable Bundle
+EDC,entertainmentDataCore,Entertainment Data Core
+EES,enrichedEinsteinium,Enriched Einsteinium
+ENG,standardEngine,Standard Engine
+EPO,epoxy,Epoxy
+ES,einsteinium,Einsteinium
+ETC,enrichedTechnetium,Enriched Technetium
+EXO,settlerClothing,Exoskeleton Work Suit
+F,fluorine,Fluorine
+FAL,aluminiumIronAlloy,Aluminium Iron Alloy
+FAN,coolingFan,Cooling Fan
+FC,flowControl,Flow Control
+FE,iron,Iron
+FEO,ironOre,Iron Ore
+FET,ironTitaniumAlloy,Iron Titanium Alloy
+FF,ftlFuel,FTL Fuel
+FFC,ftlFieldController,FTL Field Controller
+FIM,engineerFood,Flavoured Insta-Meal
+FIR,fissionReactor,Fission Reactor
+FLO,floatingTank,Floating Tank
+FLP,fluidPiping,Fluid Piping
+FLX,flux,Flux
+FOD,allPurposeFodder,All Purpose Fodder
+FSE,fuelSavingEngine,Fuel Saving Engine
+FUN,entertainmentUnit,Entertainment Unit
+GAL,galerite,Galerite
+GC,gasContainer,Gas Container
+GCH,glassCombustionChamber,Glass Combustion Chamber
+GEN,glassEngine,Glass Engine
+GIN,engineerLuxuryDrink,Einsteinium-Infused Gin
+GL,translucentMaterial,Glass
+GNZ,glassNozzle,Glass Nozzle
+GRA,grapes,Wine-Quality Grapes
+GRN,carbohydrateGrains,High-Carb Grains
+GV,gasVent,Gas Vent
+GWS,gatewaySegment,Gateway Segment
+H,hydrogen,Hydrogen
+H2O,water,Water
+HAB,habitatUnit,Habitat Unit
+HAL,halite,Halite
+HAM,habitationModule,Habitation Module
+HCB,hugeCargoBay,Huge Cargo Bay
+HCC,redGoldConnectors,High-Capacity Connectors
+HCP,hydrocarbonPlants,Hydrocarbon Plants
+HD,holographicDisplay,Holographic Display
+HE,helium,Helium
+HE3,helium3,Helium-3 Isotope
+HER,herbs,Spicy Herbs
+HEX,heliotropeExtract,Heliotrope Extract
+HHP,hardenedHullPlate,Hardened Hull Plate
+HMS,technicianClothing,HazMat Work Suit
+HNZ,hyperthrustNozzle,Hyperthrust Nozzle
+HOG,holographicGlasses,Holographic Glasses
+HOP,antibacterialTreeFlowers,Flowery Hops
+HPC,touchDeviceBlank,Handheld Personal Console
+HPR,highPowerReactor,High Power Reactor
+HSE,hardenedStructuralElements,Hardened Structural Elements
+HSS,engineerClothing,Smart Space Suit
+HTE,hyperthrustEngine,Hyperthrust Engine
+HYR,hyperPowerReactor,Hyper Power Reactor
+I,iodine,Iodine
+IDC,informationDataCore,Information Data Core
+IMM,informationManagementSystem,Information Management System
+IND,indigo,Indigo
+INS,insuFoam,Insu Foam
+JUI,sedativeSubstance,Sedative Substance
+KOM,settlerLuxuryDrink,Kombucha
+KR,krypton,Krypton
+KRE,kryptonium,Kryptonium
+KV,kevlar,Kevlar
+LBH,lightweightBulkhead,Lightweight Bulkhead
+LC,scientistClothing,AI-Assisted Lab Coat
+LCB,largeCargoBay,Large Cargo Bay
+LCR,liquidCrystals,Liquid Crystals
+LD,localDatabase,Local Database
+LDE,lightweightDeckElements,Lightweight Deck Elements
+LDI,laserDiode,Laser Diode
+LES,liquidEinsteinium,Liquid Einsteinium
+LFE,largeEmitter,Large Emitter
+LFL,largeFtlTank,Large FTL Tank
+LFP,lowHeatFuelPump,Low Heat Fuel Pump
+LHP,lightweightHullPlate,Lightweight Hull Plate
+LI,lithium,Lithium
+LIO,lithiumOre,Lithium Ore
+LIS,lifeSupportSystem,Life Support System
+LIT,neonLightingSystem,Neon Lighting System
+LOG,logisticsSystem,Logistics System
+LSE,lightweightStructuralElements,Lightweight Structural Elements
+LSL,largeStlTank,Large STL Tank
+LST,limestone,Limestone
+LTA,lightweightWindow,Lightweight Window
+LU,laboratoryUnit,Laboratory Unit
+MAG,magnetite,Magnetite
+MAI,carbohydrateMaize,Carbohydrate Maize
+MB,motherBoard,Mother Board
+MCB,mediumCargoBay,Medium Cargo Bay
+MCG,mineralConstructionGranulate,Mineral Construction Granulate
+MEA,scientistFood,Quality Meat Meal
+MED,technicianHealth,Basic Medical Kit
+MFE,mediumEmitter,Medium FTL Emitter
+MFK,fastenerKitMedium,Medium Fastener Kit
+MFL,mediumFtlTank,Medium FTL Tank
+MG,magnesium,Magnesium
+MGC,magneticFloor,Magnetic Ground Cover
+MGS,magnesite,Magnesite
+MHL,metalHalideLamp,Metal Halide Lamp
+MHP,microHeadphones,Micro Headphones
+MLI,machineLearningInterface,Machine Learning Interface
+MPC,microProcessor,Micro Processor
+MSL,mediumStlTank,Medium STL Tank
+MTC,megaTubeCoating,Mega Tube Coating
+MTP,meat,Meat Tissue Patties
+MUS,mushrooms,Mushrooms
+MWF,waferMedium,Medium Wafer
+N,nitrogen,Nitrogen
+NA,sodium,Sodium
+NAB,sodiumBorohydride,Sodium Borohydride
+NCS,nanoCarbonSheeting,Nano Carbon Sheeting
+NE,neon,Neon
+NF,networkingFramework,Networking Framework
+NFI,nanoFiber,Nano Fiber
+NG,nanoGlass,Nano Glass
+NL,nylon,Nylon
+NN,neuralNetwork,Neural Network
+NOZ,basicNozzle,Basic Nozzle
+NR,nanoResin,Nano Resin
+NS,nutrientSolution,Nutrient Solution
+NST,scientistLuxuryHealth,NeuroStimulants
+NUT,fattyNuts,Triglyceride Nuts
+NV1,navigation1,Navigation Module MK1
+NV2,navigation2,Navigation Module MK2
+O,oxygen,Oxygen
+OFF,officeSupplies,Office Supplies
+OLF,olfactorySubstances,Olfactory Substances
+OS,operatingSystem,Operating System
+OVE,pioneerClothing,Basic Overalls
+PBU,pioneerBundle,Pioneer Consumable Bundle
+PCB,printedCircuitBoard,Printed Circuit Board
+PDA,engineerTools,Personal Data Assistant
+PE,polyEthylene,Poly Ethylene
+PFE,premiumFertilizer,Premium Fertilizer
+PFG,polarityFieldGenerator,Polarity Field Generator
+PG,polymerGranulate,Polymer Granulate
+PIB,pineberries,Pineberries
+PK,painkillers,Painkillers
+POW,powerCell,Power Cell
+PPA,proteinPaste,Protein Paste
+PSH,pressureShielding,Pressure Shielding
+PSL,largePlasticsBoard,Large Plastics Board
+PSM,mediumPlasticsBoard,Medium Plastics Board
+PSS,smallPlasticsBoard,Small Plastics Board
+PT,settlerTools,Power Tools
+PWO,pioneerLuxuryClothing,Padded Work Overall
+QCR,quickChargeReactor,Quick Charge Reactor
+RAD,radioDevice,Radio Device
+RAG,radioisotopeGenerator,Radioisotope Generator
+RAM,memoryBank,Memory Bank
+RAT,rations,Basic Rations
+RBH,reinforcedBulkhead,Reinforced Bulkhead
+RCO,cottonRaw,Raw Cotton Fiber
+RCS,reactorControlSystem,Reactor Control System
+RCT,standardReactor,Standard Reactor
+RDE,reinforcedDeckElements,Reinforced Deck Elements
+RDL,largeShipRepairDroneUnit,Large Ship Repair Drone Unit
+RDS,smallShipRepairDroneUnit,Small Ship Repair Drone Unit
+RE,rhenium,Rhenium
+REA,chemicalReagents,Chemical Reagents
+RED,rescueDrone,Rescue Drone
+REO,rheniumOre,Rhenium Ore
+REP,settlerLuxuryTools,Repair Kit
+RG,reinforcedTranslucentMaterial,Reinforced Translucent Material
+RGO,goldCopperAlloy,Gold Copper Alloy
+RHP,reinforcedHullPlate,Reinforced Hull Plate
+ROM,nonVolatileMemory,Non Volatile Memory
+RSE,reinforcedStructuralElements,Reinforced Structural Elements
+RSH,radiationShielding,Radiation Shielding
+RSI,silkRaw,Raw Silk Strains
+RTA,reinforcedWindow,Reinforced Window
+S,sulfur,Sulfur
+SA,searchAlgorithm,Search Algorithm
+SAL,sortingAlgorithm,Sorting Algorithm
+SAR,sensorArray,Sensor Array
+SBU,settlerBundle,Settler Consumable Bundle
+SC,technicianLuxuryHealth,Stem Cell Treatment
+SCB,smallCargoBay,Small Cargo Bay
+SCN,technicianTools,Multi-Purpose Scanner
+SCR,sulfurCrystals,Sulfur Crystals
+SDM,shockwaveDampeningModule,Shockwave Dampening Module
+SDR,surgicalDrone,Surgical Drone
+SEA,sealant,Sealant
+SEN,sensor,Sensor
+SEQ,surgicalEquipment,Surgical Equipment
+SF,stlFuel,STL Fuel
+SFE,smallEmitter,Small Emitter
+SFK,fastenerKitSmall,Small Fastener Kit
+SFL,smallFtlTank,Small FTL Tank
+SI,silicon,Silicon
+SIL,silkProcessed,Silk Processed
+SIO,siliconOre,Silicon Ore
+SNM,universeMap,Spatial Navigation Map
+SOI,artificialSoil,Artificial Soil
+SOL,solarCell,Solar Cell
+SP,solarPanel,Solar Panel
+SPT,spaceTether,Space Tether
+SRD,shipRepairDrone,Ship Repair Drone
+SRP,specializedRadiationShielding,Specialized Radiation Shielding
+SSC,structuralSpacecraftComponent,Structural Spacecraft Component
+SSL,smallStlTank,Small STL Tank
+SST,singularityStabilizer,Singularity Stabilizer
+STL,steel,Steel
+STR,medicalStretcher,Medical Stretcher
+STS,stabilitySupportSystem,Stability Support System
+SU,surgeryUnit,Surgery Unit
+SUD,surveillanceDrone,Surveillance Drone
+SUN,safetyUniform,Safety Uniform
+SWF,waferSmall,Small Wafer
+TA,tantalum,Tantalum
+TAC,targetingComputer,Targeting Computer
+TAI,tantalite,Tantalite
+TBU,technicianBundle,Technician Consumable Bundle
+TC,technetium,Technetium
+TCB,tinyCargoBay,Tiny Cargo Bay
+TCL,tclAcid,TCL Acid
+TCO,technetiumOxide,Technetium Oxide
+TCS,technetiumStabilizers,Technetium Stabilizers
+TCU,traumaCareUnit,Trauma Care Unit
+THF,thermoFluid,Thermo Fluid
+THP,basicThermalProtectionMaterial,Basic Thermal Protection Material
+TI,titanium,Titanium
+TIO,titaniumOre,Titanium Ore
+TK,technoKevlar,Techno Kevlar
+TOR,torusSegment,Torus Segment
+TPU,tensorProcessingUnit,Tensor Processing Unit
+TRA,audioTransmitter,Audio Transmitter
+TRN,transistor,Transistor
+TRS,tensionReliefStructure,Tension Relief Structure
+TRU,truss,Truss
+TS,tectosilisite,Tectosilisite
+TSH,thermalShielding,Thermal Shielding
+TUB,testTubes,Test Tubes
+UTS,universalToolset,Universal Toolset
+VCB,highVolumeCargoBay,High Volume Cargo Bay
+VEG,fattyVegetables,Fatty Vegetables
+VF,vortexStimulationFuel,Vortex Stimulation Fuel
+VFT,vortexFuelTank,Vortex Fuel Tank
+VG,engineerLuxuryHealth,VitaGel
+VIT,vitaEssence,Vita Essence
+VOE,vortexEngine,Vortex Engine
+VOR,vortexReactor,Vortex Reactor
+VSC,verySmallCargoBay,Very Small Cargo Bay
+W,wolfram,Wolfram
+WAI,weakArtificalIntelligence,Weak Artificial Intelligence
+WAL,tungstenAluminiumAlloy,Tungsten Aluminium Alloy
+WCB,highLoadCargoBay,High Load Cargo Bay
+WIN,scientistLuxuryDrink,Smart Zinfandel
+WM,windowManager,Window Manager
+WOR,handcraftWorkshopUnit,Handcraft Workshop Unit
+WR,waterRecycler,Water Recycler
+WRH,wolfrhenium,Wolfrhenium
+WS,scientistTools,Scientific Work Station
+ZIR,zircon,Zircon
+ZR,zirconium,Zirconium
