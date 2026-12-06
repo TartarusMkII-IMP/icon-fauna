@@ -1,0 +1,112 @@
+# Fauna settings: TEMPLATE
+#
+# This file is a template, and it is safe to upload to GitHub because it holds no secrets.
+# To use it:
+#   1. Copy this file and name the copy  config.toml  (in the same folder).
+#   2. In config.toml, replace PASTE_TOKEN_HERE with the bot token.
+# config.toml is listed in .gitignore, so it is never uploaded and the token stays on your computer.
+#
+# The IDs below are for the TEST server. For the live ICON server, swap in ICON's IDs in config.toml.
+# Lines starting with # are comments. Fauna ignores them.
+
+
+# ---------------------------------------------------------------------------
+# DISCORD CONNECTION
+# ---------------------------------------------------------------------------
+[discord]
+# The bot token. SECRET: only ever put the real one in config.toml, never here and never in chat.
+token = "PASTE_TOKEN_HERE"
+
+# The server (guild) Fauna works in. Her slash commands are registered only here.
+guild_id = 544207942669303809
+
+
+# ---------------------------------------------------------------------------
+# CHANNELS (right-click a channel in Discord > Copy Channel ID)
+# ---------------------------------------------------------------------------
+[channels]
+# Where the welcome post for new members goes.
+welcome = 1579103935057363074
+
+# The rules channel. The welcome post links to it.
+rules = 1579103964291408002
+
+# Where health alerts go (failed price pull, stale data, data current again).
+# Reminder: only moderators can post here, so give Fauna the moderator role or a custom
+# role that lets her post in this channel.
+admin = 1579107452396503040
+
+
+# ---------------------------------------------------------------------------
+# ROLES AND PEOPLE
+# ---------------------------------------------------------------------------
+[roles]
+# Members with this role can use the moderator commands.
+moderator = 1579104065642569829
+
+[users]
+# The owner. Only this user can use /faunasay.
+owner = 87596565149028352
+
+
+# ---------------------------------------------------------------------------
+# PRICE DATA (refined-prices)
+# ---------------------------------------------------------------------------
+[prices]
+# Where the price file is downloaded from. Fauna never calls FIO.
+source_url = "https://refined-prun.github.io/refined-prices/all.json"
+
+# How often to download a fresh copy, in hours.
+pull_every_hours = 6
+
+# Data older than this many days counts as stale (out of date).
+stale_after_days = 2
+
+# The market /mat uses when none is given.
+default_market = "IC1"
+
+# Target production as a share of the estimated daily volume. 0.10 means 10%.
+target_share = 0.10
+
+
+# ---------------------------------------------------------------------------
+# COOLDOWNS (in seconds)
+# ---------------------------------------------------------------------------
+[cooldowns]
+# How long one person waits between /mat commands.
+mat = 20
+
+# How long between forced price pulls (moderator command).
+force_pull = 20
+
+# How long between text replies to word triggers, per channel. Emoji reactions have no cooldown.
+trigger_text = 15
+
+
+# ---------------------------------------------------------------------------
+# EMOJIS
+# ---------------------------------------------------------------------------
+[emojis]
+# The ICON logo emoji, used for the "Insitor" word trigger (set up in Step 7).
+# A custom emoji only works if it belongs to a server Fauna is in.
+insitor = 1526856504924307567
+
+
+# ---------------------------------------------------------------------------
+# PHRASES: WELCOME POST
+# ---------------------------------------------------------------------------
+[phrases.welcome]
+# {user} becomes an @mention of the new member. {rules} becomes a link to the rules channel.
+text = "Hello {user}, welcome to the Insitor Cooperative Operations Network! Our rules are here: {rules}. Please remember to update your name to the correct format: [CLAN] User Name | company code. So for example, [ICON] TartarusMkII | IMP. You can change your nickname by typing /nick in any channel. Thanks!"
+
+
+# ---------------------------------------------------------------------------
+# CREDITS TEXT (shown by /faunacredits)
+# ---------------------------------------------------------------------------
+[credits]
+# Placeholder text. Rewrite it whenever you like. Use \n for a new line.
+text = "Fauna was built for the ICON community. Price data: refined-prices by razenpok. Item names and categories: ManhimOne. Material list: FIO. Thank you to everyone who helped."
+
+
+# Other phrases (/mat replies, moderator replies, alerts, help text, word triggers) are added
+# in the build steps that use them, after you have approved the wording.
