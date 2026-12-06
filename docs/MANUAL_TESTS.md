@@ -1,0 +1,68 @@
+# Fauna manual tests (Part B)
+
+These checks need the bot connected to Discord, so Tartarus runs them on his own PC with the **test bot's**
+token against the **test server**. Claude Code cannot do them. Claude Code tells Tartarus which items are
+ready at the end of each build step; Tartarus reports the result (pass, fail, or what he saw; the error
+log can be pasted, because it never contains the token).
+
+How to run the bot on the PC (PowerShell, from the repo folder, after pulling the branch):
+`python -m venv .venv`, `.venv\Scripts\Activate.ps1`, `pip install -r requirements.txt`,
+copy `config.example.toml` to `config.toml`, paste the test bot token into `config.toml`, then
+`python -m fauna`. Only one copy of the bot may run per token. Stop it (Ctrl+C) before running another.
+
+Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
+
+## After step 1: config and data pull
+- [ ] B1. Start the bot: it downloads the price file and prints the status flag `healthy`.
+- [ ] B2. Look at `data/prices.json`: it exists and is about 1.4 MB.
+- [ ] B3. Fauna shows as online in the test server's member list.
+
+## After step 2: `/mat`
+- [ ] B4. `/mat rat` (no market given, so IC1 is used): the embed shows the full name, 7-day VWAP, 7-day
+  volume, estimated daily volume, the 10% target, and the footer "Data updated @ [time] via refined-prices".
+- [ ] B5. `/mat rat nc1` (another market) works, and the market dropdown offers all six codes.
+- [ ] B6. `/mat` with a made-up ticker: "Unknown ticker. Please try again."
+- [ ] B7. `/mat` for an item with no trades in 7 days: "No trades in 7d".
+- [ ] B8. Run `/mat` twice within 20 seconds: the second gets an ephemeral cooldown reply (only you see it).
+- [ ] B9. The reply is public (others can see the embed) and the embed looks good on a phone.
+
+## After step 3: welcome post
+- [ ] B10. Have someone else join the test server: the welcome post appears in the welcome channel with an
+  @mention of them and a working link to the rules channel.
+- [ ] B11. Add a bot to the test server: Fauna ignores it.
+- [ ] B12. The joining person receives no DM from Fauna.
+
+## After step 4: moderator commands and toggles
+- [ ] B13. As a moderator: the data-age check, the forced data pull and each feature toggle work.
+- [ ] B14. As a non-moderator: the same commands are refused.
+- [ ] B15. Toggle the welcome off, have someone join (nothing is posted), then toggle it back on.
+- [ ] B16. Restart the bot: the toggles and the data status are remembered.
+
+## After step 5: health alerts
+- [ ] B17. Simulate stale data (lower the stale threshold in your `config.toml`): `/mat` adds the stale
+  warning and one admin notice is posted; restore it and one recovery notice is posted.
+- [ ] B18. Simulate a failed pull (break the source address in `config.toml`): an admin alert is posted
+  for every failed pull; restore it.
+- [ ] B19. Restart while data is stale: the stale notice is not posted again.
+
+## After step 6: `/faunasay`, `/faunacredits`, `/faunahelp`
+- [ ] B20. `/faunasay` works for Tartarus and posts the text in the chosen channel as Fauna.
+- [ ] B21. `/faunasay` is refused for anyone else.
+- [ ] B22. `/faunacredits` prints the credits text from the config file; change the text, restart, and check
+  it updates.
+- [ ] B23. `/faunahelp` as a regular member: one ephemeral message with the public commands only.
+- [ ] B24. `/faunahelp` as a moderator: two separate ephemeral messages (the second does not replace the
+  first); `/faunasay` is listed only for Tartarus.
+
+## After step 7: word triggers
+- [ ] B25. A message with a trigger word gets its reaction or response ("Fauna" gets the eyes emoji).
+- [ ] B26. A message with two triggers gets only the first in the list; bots are ignored.
+- [ ] B27. A second text response in the same channel within the cooldown is skipped while reactions still
+  work; changing the cooldown value in `config.toml` takes effect after a restart.
+- [ ] B28. The "Insitor" emoji reaction: it appears, or (if the emoji is not available in the test server)
+  the error log shows an entry with the trigger name, the emoji ID and Discord's error, and the bot keeps
+  running.
+
+## Final pass (step 8)
+- [ ] B29. Run every item above once more in one sitting.
+- [ ] B30. The error log has entries for the failures you caused, and no token or member information.
