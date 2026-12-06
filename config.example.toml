@@ -192,5 +192,51 @@ stale = "⚠ Price data is stale: the newest data is more than {days} days old. 
 current = "✅ Price data is current again."
 
 
-# Other phrases (help text, word triggers) are added
+# ---------------------------------------------------------------------------
+# PHRASES: /faunasay (owner only)
+# ---------------------------------------------------------------------------
+[phrases.say]
+description = "Owner only: post a message as Fauna."
+channel_description = "Where to post"
+text_description = "What to say"
+# Only the owner sees this, after the message is posted.
+posted = "Posted."
+refused = "Sorry, this command is for the owner only."
+
+
+# ---------------------------------------------------------------------------
+# PHRASES: /faunacredits (the credits text itself is in [credits] above)
+# ---------------------------------------------------------------------------
+[phrases.credits]
+description = "Show the credits."
+
+
+# ---------------------------------------------------------------------------
+# PHRASES: /faunahelp
+# ---------------------------------------------------------------------------
+[phrases.help]
+description = "Show the commands you can use."
+public_header = "**Commands**"
+moderator_header = "**Moderator commands**"
+# Shown to the owner when they are not also a moderator.
+owner_header = "**Owner command**"
+# How each line looks. {command} = name, {usage} = what to type after it, {description} = below.
+line = "**/{command}**{usage}: {description}"
+# Added after a line when the command has an example.
+example = " Example: `{example}`"
+
+# One description per command (and an example where it helps).
+mat = "Look up the 7-day price and volume of a material."
+mat_example = "/mat rat nc1"
+faunacredits = "Show the credits."
+faunahelp = "Show this list."
+faunastatus = "Show the price data status and feature switches."
+faunapull = "Download fresh price data now."
+faunatoggle = "Switch a feature on or off."
+faunatoggle_example = "/faunatoggle welcome off"
+faunasay = "Post a message as Fauna."
+faunasay_example = "/faunasay #general Hello!"
+
+
+# Other phrases (word triggers) are added
 # in the build steps that use them, after you have approved the wording.
