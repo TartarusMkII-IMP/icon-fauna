@@ -5,18 +5,22 @@ What happens at start-up (Step 1):
   2. Load and check config.toml. If something is wrong, explain it in plain words and stop.
   3. Load the item names from data/materials.csv. If the file is wrong, explain and stop.
   4. Load the saved state and work out the price data status from the copy we already have.
-  5. Download fresh prices now, then every few hours, printing the status each time.
-Connecting to Discord is added in Step 2. Stop Fauna with Ctrl+C.
+  5. Connect to Discord, register the slash commands for the server, and start the price
+     download (now, then every few hours), printing the status each time.
+Stop Fauna with Ctrl+C. Only run one copy per bot token.
 """
 
-import asyncio
 import logging
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import aiohttp
+import discord
+
 from fauna import config as config_module
 from fauna import names, prices, state as state_module
+from fauna.bot import FaunaBot
 
 # The project folder is the folder that holds the `fauna` folder.
 # All files are found from here, so it works no matter where you start the command from.
@@ -94,19 +98,39 @@ def main() -> int:
     state_module.save_state(STATE_PATH, state)
     print("At start-up, before downloading: " + describe(current, state["status"]))
 
-    # Step 5: download now and every few hours. Each pull prints its result.
-    def after_pull(new_prices, status):
-        """Called after every pull attempt. In Step 2 this also hands the data to /mat."""
-        print(f"[{utc_now():%Y-%m-%d %H:%M} UTC] Pull done. " + describe(new_prices, status))
+    # Step 5: connect to Discord. The price download runs inside Fauna once she is connected.
+    if config_module.token_is_placeholder(config):
+        print("Fauna cannot start: config.toml still has the placeholder token.\n"
+              f"Open config.toml and replace {config_module.TOKEN_PLACEHOLDER} with the bot token.",
+              file=sys.stderr)
+        return 1
 
+    def after_pull(new_prices, status):
+        """Called after every pull attempt: print the result in the window."""
+        print(f"[{utc_now():%Y-%m-%d %H:%M} UTC] Price pull done. " + describe(new_prices, status))
+
+    fauna = FaunaBot(config, materials, current, state,
+                     {"prices": PRICES_PATH, "state": STATE_PATH}, on_pull=after_pull)
     every = config["prices"]["pull_every_hours"]
-    print(f"Downloading prices now, then every {every} hours. Press Ctrl+C to stop.")
+    print(f"Connecting to Discord. Prices are downloaded now, then every {every} hours. "
+          "Press Ctrl+C to stop.")
     try:
-        asyncio.run(prices.run_price_updater(
-            config, PRICES_PATH, STATE_PATH, state, after_pull, utc_now
-        ))
-    except KeyboardInterrupt:
-        print("Fauna stopped.")
+        # log_handler=None: keep our own error log set-up instead of discord.py's.
+        fauna.run(config["discord"]["token"], log_handler=None)
+    except discord.LoginFailure:
+        print("Fauna could not log in: Discord did not accept the token in config.toml.\n"
+              "Check that you copied the whole token, for the right bot.", file=sys.stderr)
+        return 1
+    except discord.PrivilegedIntentsRequired:
+        print("Fauna could not connect: the Server Members and Message Content intents must be\n"
+              "switched on for this bot in the Discord developer portal (Bot page).",
+              file=sys.stderr)
+        return 1
+    except (aiohttp.ClientError, OSError) as error:
+        logging.getLogger("fauna").error("Could not connect to Discord: %s", error)
+        print("Fauna could not reach Discord. Check this computer's internet connection,\n"
+              "then start her again.", file=sys.stderr)
+        return 1
     return 0
 
 

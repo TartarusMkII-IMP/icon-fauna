@@ -174,7 +174,8 @@ Examples: `/mat rat` (uses IC1) and `/mat rat nc1`. Public reply as an **embed**
   (`AverageTraded7D`), and **target production = 10% of the estimated daily volume** (decimal, two
   places; the 10% is a config value).
 - If the item had no trades in 7 days, show `No trades in 7d` in place of the numbers.
-- Footer: `Data updated @ [time] via refined-prices`.
+- Footer: `Data updated via refined-prices`, plus the embed's own timestamp (that entry's `Timestamp`),
+  which Discord shows after the footer in each reader's local time (decided 2026-12-06).
 - If the status flag is `stale`, add a warning line to the reply saying the data is out of date.
 - Unknown ticker (in neither `materials.csv` nor the price data): `Unknown ticker. Please try again.`
 - Ticker known but there is no entry on that exchange, or a needed field is missing: `Failed lookup`,
@@ -325,8 +326,8 @@ information. Update `CLAUDE.md` if anything about running or testing changed.
 ## 6. Questions to settle (ask Tartarus at the step shown, then record the answer)
 
 1. **`/mat` options (settled).** Tartarus decided: `/mat [ticker] [optional market]`, defaulting to IC1. Nothing to ask.
-2. **Footer time (step 2).** Use that entry's `Timestamp` (when refined-prices last updated it), shown as
-   `YYYY-MM-DD HH:MM UTC`. Confirm.
+2. **Footer time (settled 2026-12-06).** Use that entry's `Timestamp` as the embed timestamp, so Discord
+   shows it in each reader's local time after the footer text.
 3. **Moderator command names (step 4).** Propose names and let him pick.
 4. **Trigger matching (step 7).** Default: case-insensitive, whole words or phrases. Confirm, and get the
    emoji ID for "Insitor".

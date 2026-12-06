@@ -19,7 +19,8 @@ Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 
 ## After step 2: `/mat`
 - [ ] B4. `/mat rat` (no market given, so IC1 is used): the embed shows the full name, 7-day VWAP, 7-day
-  volume, estimated daily volume, the 10% target, and the footer "Data updated @ [time] via refined-prices".
+  volume, estimated daily volume, the 10% target, and the footer "Data updated via refined-prices • [time]", where the time is shown in
+  your own local time (Discord converts it for each reader).
 - [ ] B5. `/mat rat nc1` (another market) works, and the market dropdown offers all six codes.
 - [ ] B6. `/mat` with a made-up ticker: "Unknown ticker. Please try again."
 - [ ] B7. `/mat` for an item with no trades in 7 days: "No trades in 7d".
