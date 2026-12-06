@@ -51,7 +51,8 @@ you are doing, and add robust comments to code.
  
 ## Ending each reply
 When your turn changed something, end the reply with one line: a light, then what you changed in at most
-10 plain words (as Tartarus would notice it, not file names), then an emoji for the kind.
+10 plain words (as Tartarus would notice it, not file names), then an emoji for the kind, then, if the
+change is in a pull request, a link to it (the link does not count toward the 10 words).
 - Light: 🟢 nothing works differently, 🟡 something works differently, 🔴 needs his eyes.
 - Kind: 🩹 small fix, 📝 note saved, 🆕 something new, 🔧 changed how something works.
 - Never make a change sound bigger or smaller than it was. If nothing changed, add no line.

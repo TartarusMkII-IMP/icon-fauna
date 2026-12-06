@@ -1,7 +1,6 @@
 """Tests for /faunasay, /faunacredits and /faunahelp. Discord is replaced by fakes."""
 
 import asyncio
-from types import SimpleNamespace
 
 import pytest
 

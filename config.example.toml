@@ -84,15 +84,6 @@ trigger_text = 15
 
 
 # ---------------------------------------------------------------------------
-# EMOJIS
-# ---------------------------------------------------------------------------
-[emojis]
-# The ICON logo emoji, used for the "Insitor" word trigger (set up in Step 7).
-# A custom emoji only works if it belongs to a server Fauna is in.
-insitor = 1526856504924307567
-
-
-# ---------------------------------------------------------------------------
 # PHRASES: WELCOME POST
 # ---------------------------------------------------------------------------
 [phrases.welcome]
@@ -238,5 +229,32 @@ faunasay = "Post a message as Fauna."
 faunasay_example = "/faunasay #general Hello!"
 
 
-# Other phrases (word triggers) are added
-# in the build steps that use them, after you have approved the wording.
+# ---------------------------------------------------------------------------
+# WORD TRIGGERS  (keep this section at the END of the file)
+# ---------------------------------------------------------------------------
+# When a message contains one of a trigger's words, Fauna answers with ONE response picked at
+# random from that trigger's reactions and messages together.
+# - Matching ignores capitals and also matches inside longer words ("Faunas" matches "fauna").
+# - Triggers are checked from top to bottom; only the FIRST match fires, once per message.
+# - Bots (and Fauna herself) are ignored.
+# - reactions: emoji Fauna adds to the message. No cooldown.
+#   A normal emoji is written as itself, e.g. "👀".
+#   A server emoji is written <:name:ID>, e.g. "<:ICLOGO:1526856504924307567>". It only works
+#   if the emoji belongs to a server Fauna is in.
+# - messages: short replies Fauna posts in the channel. These share a per-channel cooldown
+#   ([cooldowns] trigger_text). Leave the list empty ([]) for reaction-only triggers.
+#
+# To add a trigger, copy one [[triggers]] block below and change it.
+
+[[triggers]]
+name = "fauna"
+words = ["fauna"]
+reactions = ["👀"]
+messages = []
+
+[[triggers]]
+name = "insitor"
+words = ["insitor"]
+# ICLOGO name to be confirmed in the live test (B28).
+reactions = ["<:ICLOGO:1526856504924307567>"]
+messages = []
