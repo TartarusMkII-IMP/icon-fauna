@@ -175,14 +175,14 @@ async def fetch_url(url: str, timeout_seconds: float = 60) -> bytes:
             return await response.read()
 
 
-async def download_prices(url: str, destination: Path, fetch=fetch_url) -> PriceData:
+async def download_prices(url: str, destination: Path, fetch=None) -> PriceData:
     """Download all.json and swap it in for our local copy, safely.
 
     Steps: download -> check it (parse_prices) -> write to a temporary file -> swap it in.
     If any step fails, an error is raised and the existing copy is left exactly as it was.
     `fetch` can be replaced by a fake in tests, so no internet is needed to test this.
     """
-    raw = await fetch(url)
+    raw = await (fetch or fetch_url)(url)  # the real download unless a fake one is given
     prices = parse_prices(raw)  # raises PriceFileError if the download is not usable
 
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -197,7 +197,7 @@ async def download_prices(url: str, destination: Path, fetch=fetch_url) -> Price
     return prices
 
 
-async def pull_once(config: dict, price_path: Path, state: dict, now: datetime, fetch=fetch_url):
+async def pull_once(config: dict, price_path: Path, state: dict, now: datetime, fetch=None):
     """Try one price pull and update the state. Returns (PriceData or None, status).
 
     On success the new data is returned. On failure the error is logged and the old copy
@@ -220,17 +220,13 @@ async def pull_once(config: dict, price_path: Path, state: dict, now: datetime, 
     return prices, state["status"]
 
 
-async def run_price_updater(config, price_path, state_path, state, on_pull, clock, fetch=fetch_url):
-    """Pull prices now, then again every prices.pull_every_hours, until Fauna stops.
+async def run_price_updater(pull, wait_seconds: float, enabled=lambda: True):
+    """Run `pull` now, then again every `wait_seconds`, until Fauna stops.
 
-    After each pull it saves the state and calls on_pull(prices, status), so the rest of Fauna
-    can use the new data. `clock` returns the current time (a fake one can be used in tests).
+    `enabled` is asked before each scheduled pull: when a moderator switches the price pull
+    off, the scheduled pulls (and so their failure alerts) are skipped until it is on again.
     """
-    from fauna.state import save_state
-
-    wait_seconds = config["prices"]["pull_every_hours"] * 3600
     while True:
-        prices, status = await pull_once(config, price_path, state, clock(), fetch)
-        save_state(state_path, state)
-        on_pull(prices, status)
+        if enabled():
+            await pull()
         await asyncio.sleep(wait_seconds)

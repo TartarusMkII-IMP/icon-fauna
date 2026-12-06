@@ -15,7 +15,8 @@ import discord
 from discord import app_commands
 
 from fauna import prices as prices_module
-from fauna.features import mat
+from fauna.features import admin, mat, welcome
+from fauna.state import feature_enabled, save_state
 
 log = logging.getLogger("fauna")
 
@@ -65,7 +66,29 @@ class FaunaBot(discord.Client):
         self.guild = discord.Object(id=config["discord"]["guild_id"])  # the one server
         self.tree = app_commands.CommandTree(self)  # holds the slash commands
         self._updater_task = None
+        self._pull_lock = asyncio.Lock()
+        self.extra_events = {}  # event name -> list of feature functions to run for it
         self.setup_features()
+
+    def add_listener(self, function, event_name: str) -> None:
+        """Let a feature run `function` whenever a Discord event happens, e.g. "on_member_join".
+
+        Several features can listen to the same event (the welcome post and, later, alerts).
+        """
+        self.extra_events.setdefault(event_name, []).append(function)
+
+    def dispatch(self, event, /, *args, **kwargs) -> None:
+        """discord.py calls this for every event. We also run the features' listeners.
+
+        This mirrors how discord.py's own "commands.Bot" adds listeners.
+        """
+        super().dispatch(event, *args, **kwargs)
+        for function in self.extra_events.get("on_" + event, []):
+            self._schedule_event(function, "on_" + event, *args, **kwargs)
+
+    def now_utc(self) -> datetime:
+        """The current date and time in UTC."""
+        return utc_now()
 
     def clock_seconds(self) -> float:
         """A steady clock in seconds, used for cooldowns."""
@@ -74,6 +97,8 @@ class FaunaBot(discord.Client):
     def setup_features(self) -> None:
         """Plug in each feature. Later steps add their features here."""
         mat.setup(self)
+        welcome.setup(self)
+        admin.setup(self)
 
     def receive_prices(self, new_prices, status) -> None:
         """Called after every pull attempt: keep the newest data for /mat to use."""
@@ -81,6 +106,22 @@ class FaunaBot(discord.Client):
             self.prices = new_prices
         if self.on_pull:
             self.on_pull(new_prices, status)
+
+    async def pull_now(self) -> str:
+        """Download prices once (scheduled or forced by a moderator) and return the status.
+
+        The lock makes sure two pulls never run at the same time.
+        """
+        async with self._pull_lock:
+            new_prices, status = await prices_module.pull_once(
+                self.config, self.paths["prices"], self.state, self.now_utc())
+            save_state(self.paths["state"], self.state)
+            self.receive_prices(new_prices, status)
+            return status
+
+    def save(self) -> None:
+        """Save the state (status, switches) to data/state.json."""
+        save_state(self.paths["state"], self.state)
 
     async def setup_hook(self) -> None:
         """Runs once while Fauna logs in, before she starts receiving events.
@@ -90,8 +131,9 @@ class FaunaBot(discord.Client):
         """
         await self.tree.sync(guild=self.guild)
         self._updater_task = asyncio.create_task(prices_module.run_price_updater(
-            self.config, self.paths["prices"], self.paths["state"], self.state,
-            self.receive_prices, utc_now,
+            self.pull_now,
+            self.config["prices"]["pull_every_hours"] * 3600,
+            enabled=lambda: feature_enabled(self.state, "pricepull"),
         ))
         # If the updater ever stops because of an unexpected error, write it to the error log.
         self._updater_task.add_done_callback(_log_if_crashed)

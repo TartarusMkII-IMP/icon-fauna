@@ -59,3 +59,8 @@ def save_state(path: Path, state: dict) -> None:
     with open(temp_path, "w", encoding="utf-8") as file:
         json.dump(state, file, indent=2)
     os.replace(temp_path, path)
+
+
+def feature_enabled(state: dict, feature: str) -> bool:
+    """True if a feature is switched on. Every feature is on unless a moderator switched it off."""
+    return state.get("features", {}).get(feature, True) is not False

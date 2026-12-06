@@ -162,22 +162,30 @@ def test_every_ticker_in_the_real_prices_has_a_name():
     assert {entry["MaterialTicker"] for entry in data} <= set(materials)
 
 
-def test_updater_pulls_saves_state_and_reports(tmp_path, monkeypatch):
-    """The 6-hour loop: pull, save state.json, report, then wait. We stop it at the first wait."""
-    class StopLoop(Exception):
-        pass
+class StopLoop(Exception):
+    """Used to stop the never-ending updater loop at its first wait."""
+
+
+def run_updater_once(monkeypatch, enabled):
+    """Run the updater until its first wait and return how many pulls happened and the wait."""
+    pulls, waits = [], []
+
+    async def pull():
+        pulls.append(1)
 
     async def stop_instead_of_waiting(seconds):
-        assert seconds == 6 * 3600  # it waits pull_every_hours
+        waits.append(seconds)
         raise StopLoop
 
     monkeypatch.setattr(prices.asyncio, "sleep", stop_instead_of_waiting)
-    config = {"prices": dict(CONFIG["prices"], pull_every_hours=6)}
-    state = {"last_pull_ok": None, "last_pull_time": None, "status": None}
-    reports = []
     with pytest.raises(StopLoop):
-        asyncio.run(prices.run_price_updater(
-            config, tmp_path / "prices.json", tmp_path / "state.json", state,
-            lambda data, status: reports.append(status), lambda: FRESH_TIME, fake_fetch(SAMPLE)))
-    assert reports == [HEALTHY]
-    assert json.loads((tmp_path / "state.json").read_text())["status"] == HEALTHY
+        asyncio.run(prices.run_price_updater(pull, 6 * 3600, enabled=lambda: enabled))
+    return len(pulls), waits
+
+
+def test_updater_pulls_then_waits_6_hours(monkeypatch):
+    assert run_updater_once(monkeypatch, enabled=True) == (1, [6 * 3600])
+
+
+def test_updater_skips_pulls_while_switched_off(monkeypatch):
+    assert run_updater_once(monkeypatch, enabled=False) == (0, [6 * 3600])

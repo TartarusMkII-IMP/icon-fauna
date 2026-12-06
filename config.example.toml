@@ -139,5 +139,46 @@ no_data = "Failed lookup: price data has not been downloaded yet."
 cooldown = "Please wait {seconds} more seconds before using /mat again."
 
 
-# Other phrases (moderator replies, alerts, help text, word triggers) are added
+# ---------------------------------------------------------------------------
+# PHRASES: shared by all features
+# ---------------------------------------------------------------------------
+[phrases.common]
+# The reply when a moderator has switched a feature off.
+disabled = "This function is currently disabled."
+
+
+# ---------------------------------------------------------------------------
+# PHRASES: moderator commands (/faunastatus, /faunapull, /faunatoggle)
+# ---------------------------------------------------------------------------
+[phrases.admin]
+# Command descriptions in Discord's command picker (100 characters at most).
+status_description = "Moderators: show the price data status and feature switches."
+pull_description = "Moderators: download fresh price data now."
+toggle_description = "Moderators: switch a Fauna feature on or off."
+toggle_feature_description = "The feature to switch"
+toggle_setting_description = "On or off"
+
+# The reply to anyone who is not a moderator.
+refused = "Sorry, this command is for moderators only."
+
+# /faunastatus lines. {time} is shown in each reader's local time.
+status_line = "**Price data status:** {status}"
+newest_line = "**Newest data:** {time}, {age} old"
+newest_none = "**Newest data:** none downloaded yet"
+last_pull_line = "**Last pull:** {time}, {result}"
+last_pull_none = "**Last pull:** none yet"
+pull_worked = "worked"
+pull_failed = "failed"
+features_line = "**Features:** {features}"
+
+# /faunapull
+pull_started = "Pulling fresh price data now…"
+pull_finished = "Pull finished. Price data status: {status}."
+pull_cooldown = "Please wait {seconds} more seconds before pulling again."
+
+# /faunatoggle. {feature} = the feature's name, {setting} = on or off.
+toggled = "{feature} is now {setting}."
+
+
+# Other phrases (alerts, help text, word triggers) are added
 # in the build steps that use them, after you have approved the wording.

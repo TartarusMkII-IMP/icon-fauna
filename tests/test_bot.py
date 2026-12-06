@@ -18,7 +18,8 @@ def bot(example_config_path, tmp_path):
 
 def test_mat_registered_for_the_one_server_only(bot):
     commands = bot.tree.get_commands(guild=bot.guild)
-    assert [command.name for command in commands] == ["mat"]
+    assert sorted(command.name for command in commands) == [
+        "faunapull", "faunastatus", "faunatoggle", "mat"]
     assert bot.tree.get_commands() == []  # nothing registered globally
 
 

@@ -19,6 +19,7 @@ from discord import app_commands
 from fauna import prices as prices_module
 from fauna.config import EXCHANGES
 from fauna.names import display_name
+from fauna.state import feature_enabled
 
 # Embed side colour: a soft glowing green, to match Fauna's look.
 EMBED_COLOUR = 0x3DDC84
@@ -178,6 +179,10 @@ def setup(bot) -> None:
     async def mat(interaction: discord.Interaction, ticker: str,
                   market: app_commands.Choice[str] | None = None):
         """Runs when someone uses /mat."""
+        if not feature_enabled(bot.state, "mat"):
+            await interaction.response.send_message(
+                bot.config["phrases"]["common"]["disabled"], ephemeral=True)
+            return
         now = bot.clock_seconds()
         wait = cooldown.seconds_left(interaction.user.id, now)
         if wait:

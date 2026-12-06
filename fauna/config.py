@@ -49,6 +49,18 @@ REQUIRED_SETTINGS += [
     ("phrases.mat", key, "text", f"a /mat phrase ({key})") for key in MAT_PHRASES
 ]
 
+# The moderator command phrases.
+ADMIN_PHRASES = [
+    "status_description", "pull_description", "toggle_description",
+    "toggle_feature_description", "toggle_setting_description", "refused", "status_line",
+    "newest_line", "newest_none", "last_pull_line", "last_pull_none", "pull_worked",
+    "pull_failed", "features_line", "pull_started", "pull_finished", "pull_cooldown", "toggled",
+]
+REQUIRED_SETTINGS += [
+    ("phrases.admin", key, "text", f"a moderator command phrase ({key})") for key in ADMIN_PHRASES
+]
+REQUIRED_SETTINGS.append(("phrases.common", "disabled", "text", "the 'feature disabled' reply"))
+
 
 class ConfigError(Exception):
     """Raised when config.toml is missing or has a problem. The message is meant for people."""
@@ -116,11 +128,17 @@ def validate_config(data: dict) -> list[str]:
     if _kind_is_right(share, "number") and share > 1:
         problems.append("[prices] target_share should be between 0 and 1 (0.10 means 10%).")
     # Discord refuses command and option descriptions longer than 100 characters.
-    mat_phrases = _get_section(data, "phrases.mat") or {}
-    for key in ("description", "ticker_description", "market_description"):
-        value = mat_phrases.get(key)
-        if isinstance(value, str) and len(value) > 100:
-            problems.append(f"[phrases.mat] {key} is {len(value)} characters; Discord allows 100.")
+    for section_name, keys in (
+        ("phrases.mat", ("description", "ticker_description", "market_description")),
+        ("phrases.admin", ("status_description", "pull_description", "toggle_description",
+                           "toggle_feature_description", "toggle_setting_description")),
+    ):
+        section = _get_section(data, section_name) or {}
+        for key in keys:
+            value = section.get(key)
+            if isinstance(value, str) and len(value) > 100:
+                problems.append(
+                    f"[{section_name}] {key} is {len(value)} characters; Discord allows 100.")
     for key in ("pull_every_hours", "stale_after_days"):
         value = prices.get(key)
         if _kind_is_right(value, "number") and value == 0:
