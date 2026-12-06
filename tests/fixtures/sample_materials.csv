@@ -1,0 +1,5 @@
+ticker,fio_name,readable_name,category
+RAT,rations,Basic Rations,Consumables (Basic)
+DW,drinkingWater,Drinking Water,Consumables (Basic)
+AAR,antennaArray,Antenna Array,Electronic Devices
+H2O,water,Water,Liquids
