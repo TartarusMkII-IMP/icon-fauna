@@ -1,4 +1,101 @@
-"""Creates the Discord connection and plugs in each feature.
+"""Creates Fauna's Discord connection and plugs in each feature.
 
-Built in Step 2, when Fauna first connects to Discord.
+FaunaBot is the "client": the part that logs in to Discord and receives events.
+It also holds the shared things every feature needs: the settings, the item names,
+the latest price data and the saved state. Features are added in setup_features().
 """
+
+import asyncio
+import logging
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import discord
+from discord import app_commands
+
+from fauna import prices as prices_module
+from fauna.features import mat
+
+log = logging.getLogger("fauna")
+
+
+def _log_if_crashed(task: asyncio.Task) -> None:
+    """Write the error to the log if a background task stopped because of an error."""
+    if not task.cancelled() and task.exception() is not None:
+        log.error("The price updater stopped because of an error: %r", task.exception())
+
+
+def utc_now() -> datetime:
+    """The current time in UTC (the time zone the price data uses)."""
+    return datetime.now(timezone.utc)
+
+
+def make_intents() -> discord.Intents:
+    """The kinds of Discord events Fauna asks for.
+
+    guilds: basic server information. members (privileged): to see people joining, for the
+    welcome post. message_content (privileged): to read messages for word triggers (nothing is
+    stored). Both privileged ones must be switched on in the Discord developer portal.
+    """
+    intents = discord.Intents.none()
+    intents.guilds = True
+    intents.members = True
+    intents.guild_messages = True
+    intents.message_content = True
+    return intents
+
+
+class FaunaBot(discord.Client):
+    """Fauna herself: the Discord connection plus the data her features share."""
+
+    def __init__(self, config, materials, prices_data, state, paths, on_pull=None):
+        super().__init__(
+            intents=make_intents(),
+            # By default nobody can be pinged by Fauna's messages. Features that need a
+            # mention (the welcome post, /faunasay) allow it on that one message only.
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+        self.config = config
+        self.materials = materials
+        self.prices = prices_data       # the latest PriceData (None if nothing downloaded yet)
+        self.state = state              # the saved state (status flag etc.)
+        self.paths = paths              # where prices.json and state.json live
+        self.on_pull = on_pull          # optional: called after each pull (prints the status)
+        self.guild = discord.Object(id=config["discord"]["guild_id"])  # the one server
+        self.tree = app_commands.CommandTree(self)  # holds the slash commands
+        self._updater_task = None
+        self.setup_features()
+
+    def clock_seconds(self) -> float:
+        """A steady clock in seconds, used for cooldowns."""
+        return time.monotonic()
+
+    def setup_features(self) -> None:
+        """Plug in each feature. Later steps add their features here."""
+        mat.setup(self)
+
+    def receive_prices(self, new_prices, status) -> None:
+        """Called after every pull attempt: keep the newest data for /mat to use."""
+        if new_prices is not None:
+            self.prices = new_prices
+        if self.on_pull:
+            self.on_pull(new_prices, status)
+
+    async def setup_hook(self) -> None:
+        """Runs once while Fauna logs in, before she starts receiving events.
+
+        1. Register the slash commands with the one server (guild-scoped, so they update at once).
+        2. Start the price updater (pull now, then every few hours) in the background.
+        """
+        await self.tree.sync(guild=self.guild)
+        self._updater_task = asyncio.create_task(prices_module.run_price_updater(
+            self.config, self.paths["prices"], self.paths["state"], self.state,
+            self.receive_prices, utc_now,
+        ))
+        # If the updater ever stops because of an unexpected error, write it to the error log.
+        self._updater_task.add_done_callback(_log_if_crashed)
+
+    async def on_ready(self) -> None:
+        """Runs when Fauna is connected and ready."""
+        print(f"Fauna is online as {self.user}. Slash commands are registered for the server.")

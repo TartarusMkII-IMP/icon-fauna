@@ -39,6 +39,16 @@ REQUIRED_SETTINGS = [
     ("credits", "text", "text", "the /faunacredits text"),
 ]
 
+# The /mat phrases. Each one must be present and not empty.
+MAT_PHRASES = [
+    "description", "ticker_description", "market_description", "title", "vwap_label",
+    "volume_label", "daily_label", "target_label", "no_trades", "footer", "stale_warning",
+    "unknown_ticker", "no_entry", "no_data", "cooldown",
+]
+REQUIRED_SETTINGS += [
+    ("phrases.mat", key, "text", f"a /mat phrase ({key})") for key in MAT_PHRASES
+]
+
 
 class ConfigError(Exception):
     """Raised when config.toml is missing or has a problem. The message is meant for people."""
@@ -105,6 +115,12 @@ def validate_config(data: dict) -> list[str]:
     share = prices.get("target_share")
     if _kind_is_right(share, "number") and share > 1:
         problems.append("[prices] target_share should be between 0 and 1 (0.10 means 10%).")
+    # Discord refuses command and option descriptions longer than 100 characters.
+    mat_phrases = _get_section(data, "phrases.mat") or {}
+    for key in ("description", "ticker_description", "market_description"):
+        value = mat_phrases.get(key)
+        if isinstance(value, str) and len(value) > 100:
+            problems.append(f"[phrases.mat] {key} is {len(value)} characters; Discord allows 100.")
     for key in ("pull_every_hours", "stale_after_days"):
         value = prices.get(key)
         if _kind_is_right(value, "number") and value == 0:

@@ -23,3 +23,13 @@ def test_wrong_materials_file_stops_and_asks(tmp_path, monkeypatch, example_conf
     message = capsys.readouterr().err
     assert "expected columns" in message
     assert "ask Tartarus" in message
+
+
+def test_placeholder_token_stops_with_plain_message(monkeypatch, example_config_path, tmp_path, capsys):
+    """With the template's placeholder token, Fauna explains and does not try to connect."""
+    monkeypatch.setattr(start, "CONFIG_PATH", example_config_path)
+    monkeypatch.setattr(start, "LOG_PATH", tmp_path / "logs" / "errors.log")
+    monkeypatch.setattr(start, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setattr(start, "PRICES_PATH", tmp_path / "prices.json")
+    assert start.main() == 1
+    assert "placeholder token" in capsys.readouterr().err

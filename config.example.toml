@@ -108,5 +108,36 @@ text = "Hello {user}, welcome to the Insitor Cooperative Operations Network! Our
 text = "Fauna was built for the ICON community. Price data: refined-prices by razenpok. Item names and categories: ManhimOne. Material list: FIO. Thank you to everyone who helped."
 
 
-# Other phrases (/mat replies, moderator replies, alerts, help text, word triggers) are added
+# ---------------------------------------------------------------------------
+# PHRASES: /mat (price lookup)
+# ---------------------------------------------------------------------------
+[phrases.mat]
+# The command's description in Discord's command picker, and its two options.
+description = "Look up the 7-day price and volume of a material."
+ticker_description = "Material ticker, for example RAT"
+market_description = "Market (default IC1)"
+
+# The reply card. {name} = readable name, {ticker} = ticker, {market} = market code.
+title = "{name} ({ticker}) · {market}"
+vwap_label = "7-day average price (VWAP)"
+volume_label = "7-day volume"
+daily_label = "Estimated daily volume"
+# {percent} becomes the target share as a percentage, e.g. 10.
+target_label = "{percent}%"
+no_trades = "No trades in 7d"
+# Discord adds the update time (in each reader's own local time) after this footer text.
+footer = "Data updated via refined-prices"
+# Shown above the numbers when the data is stale. {days} = prices.stale_after_days.
+stale_warning = "⚠ Notice: this price data is more than {days} days old and may be out of date."
+
+# Failure messages.
+unknown_ticker = "Unknown ticker. Please try again."
+# {full_ticker} is e.g. CMK.IC1
+no_entry = "Failed lookup: no entry for {full_ticker}."
+no_data = "Failed lookup: price data has not been downloaded yet."
+# Only the person who ran /mat sees this. {seconds} = seconds left to wait.
+cooldown = "Please wait {seconds} more seconds before using /mat again."
+
+
+# Other phrases (moderator replies, alerts, help text, word triggers) are added
 # in the build steps that use them, after you have approved the wording.
