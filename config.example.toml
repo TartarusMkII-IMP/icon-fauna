@@ -172,13 +172,25 @@ pull_failed = "failed"
 features_line = "**Features:** {features}"
 
 # /faunapull
-pull_started = "Pulling fresh price data now…"
-pull_finished = "Pull finished. Price data status: {status}."
+pull_started = "I am pulling fresh price data now…"
+pull_finished = "Pull finished. My price data status: {status}."
 pull_cooldown = "Please wait {seconds} more seconds before pulling again."
 
 # /faunatoggle. {feature} = the feature's name, {setting} = on or off.
 toggled = "{feature} is now {setting}."
 
 
-# Other phrases (alerts, help text, word triggers) are added
+# ---------------------------------------------------------------------------
+# PHRASES: health alerts (posted in the admin channel)
+# ---------------------------------------------------------------------------
+[phrases.alerts]
+# After every failed pull (not while the scheduled pull is switched off).
+pull_failed = "⚠ Price data pull failed. I am still using the last good copy. To stop these alerts, switch off scheduled price pulls with /faunatoggle pricepull off."
+# Once, when the data first goes stale. {days} = prices.stale_after_days.
+stale = "⚠ Price data is stale: the newest data is more than {days} days old. /mat replies will show a warning until it updates."
+# Once, when the data is current again.
+current = "✅ Price data is current again."
+
+
+# Other phrases (help text, word triggers) are added
 # in the build steps that use them, after you have approved the wording.

@@ -113,6 +113,12 @@ def bot(config, tmp_path, monkeypatch):
 
     monkeypatch.setattr(prices_module, "fetch_url", fake_fetch)
     monkeypatch.setattr(bot, "now_utc", lambda: NOW)  # a fixed "now", so the data is fresh
+    bot.posted = []
+
+    async def fake_post_admin(text):
+        bot.posted.append(text)
+
+    monkeypatch.setattr(bot, "post_admin", fake_post_admin)
     return bot
 
 
@@ -157,8 +163,8 @@ def test_force_pull_and_its_cooldown(bot, mod_roles, monkeypatch):
     monkeypatch.setattr(bot, "clock_seconds", lambda: clock[0])
     interaction, log = fake_interaction(mod_roles)
     run(bot, "faunapull", interaction)
-    assert log[0] == ("Pulling fresh price data now…", None, True)
-    assert log[1] == ("Pull finished. Price data status: healthy.", None, True)
+    assert log[0] == ("I am pulling fresh price data now…", None, True)
+    assert log[1] == ("Pull finished. My price data status: healthy.", None, True)
     assert bot.paths["prices"].read_bytes() == SAMPLE
     assert load_state(bot.paths["state"])["last_pull_ok"] is True
 
@@ -170,7 +176,7 @@ def test_force_pull_and_its_cooldown(bot, mod_roles, monkeypatch):
     clock[0] += 12
     interaction, log = fake_interaction(mod_roles)
     run(bot, "faunapull", interaction)
-    assert log[0][0] == "Pulling fresh price data now…"
+    assert log[0][0] == "I am pulling fresh price data now…"
 
 
 def test_force_pull_works_while_scheduled_pull_is_off(bot, mod_roles):

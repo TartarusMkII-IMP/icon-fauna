@@ -176,7 +176,9 @@ Examples: `/mat rat` (uses IC1) and `/mat rat nc1`. Public reply as an **embed**
 - If the item had no trades in 7 days, show `No trades in 7d` in place of the numbers.
 - Footer: `Data updated via refined-prices`, plus the embed's own timestamp (that entry's `Timestamp`),
   which Discord shows after the footer in each reader's local time (decided 2026-12-06).
-- If the status flag is `stale`, add a warning line to the reply saying the data is out of date.
+- If the data is stale (newest `Timestamp` older than `stale_after_days`), add a warning line to the reply
+  saying the data is out of date. This is checked from the data itself, so it also shows while pulls are
+  failing (decided 2026-12-06).
 - Unknown ticker (in neither `materials.csv` nor the price data): `Unknown ticker. Please try again.`
 - Ticker known but there is no entry on that exchange, or a needed field is missing: `Failed lookup`,
   followed by which piece of data is missing (for example "no entry for ROM.NC2").
