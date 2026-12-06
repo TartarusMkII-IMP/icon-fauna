@@ -331,8 +331,10 @@ information. Update `CLAUDE.md` if anything about running or testing changed.
 2. **Footer time (settled 2026-12-06).** Use that entry's `Timestamp` as the embed timestamp, so Discord
    shows it in each reader's local time after the footer text.
 3. **Moderator command names (step 4).** Propose names and let him pick.
-4. **Trigger matching (step 7).** Default: case-insensitive, whole words or phrases. Confirm, and get the
-   emoji ID for "Insitor".
+4. **Trigger matching (settled 2026-12-06).** Case-insensitive, and words also match inside longer words
+   (it is for fun, so the odd misfire is fine). "Insitor" gets a *reaction* with the ICLOGO emoji
+   (`<:ICLOGO:1526856504924307567>`; the name is to be confirmed in the live test B28). Text replies will
+   be added later as config entries.
 5. **Phrases (steps 2 to 7).** Show him the default wording once, in one list, before committing it.
 6. **Test config (settled).** Put these values in `config.example.toml` (they are not secret; the token is):
 

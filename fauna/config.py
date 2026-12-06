@@ -34,7 +34,6 @@ REQUIRED_SETTINGS = [
     ("cooldowns", "mat", "number", "the /mat cooldown in seconds"),
     ("cooldowns", "force_pull", "number", "the forced-pull cooldown in seconds"),
     ("cooldowns", "trigger_text", "number", "the word-trigger text cooldown in seconds"),
-    ("emojis", "insitor", "id", "the ICON logo emoji ID"),
     ("phrases.welcome", "text", "text", "the welcome post text"),
     ("credits", "text", "text", "the /faunacredits text"),
 ]
@@ -164,6 +163,33 @@ def validate_config(data: dict) -> list[str]:
     return problems
 
 
+def validate_triggers(data: dict) -> list[str]:
+    """Check the [[triggers]] list and return problems in plain words (empty means all good)."""
+    triggers = data.get("triggers", [])
+    if not isinstance(triggers, list):
+        return ["triggers should be a list of [[triggers]] blocks."]
+    problems = []
+    for number, trigger in enumerate(triggers, start=1):
+        label = f"trigger {number} ({trigger.get('name', 'no name')})" \
+            if isinstance(trigger, dict) else f"trigger {number}"
+        if not isinstance(trigger, dict):
+            problems.append(f"{label} is not written as a [[triggers]] block.")
+            continue
+        if not isinstance(trigger.get("name"), str) or not trigger["name"].strip():
+            problems.append(f"{label} needs a name in quotes.")
+        for key in ("words", "reactions", "messages"):
+            value = trigger.get(key)
+            if not isinstance(value, list) or not all(
+                    isinstance(item, str) and item.strip() for item in value):
+                problems.append(f"{label}: {key} should be a list of texts in quotes, "
+                                f'like ["example"] (or [] for none).')
+        if isinstance(trigger.get("words"), list) and not trigger["words"]:
+            problems.append(f"{label} needs at least one word in words.")
+        if trigger.get("reactions") == [] and trigger.get("messages") == []:
+            problems.append(f"{label} needs at least one reaction or message.")
+    return problems
+
+
 def load_config(path: Path) -> dict:
     """Read config.toml, check it, and return the settings.
 
@@ -191,7 +217,7 @@ def load_config(path: Path) -> dict:
             "Check that line against config.example.toml. Text needs quotes, numbers do not."
         ) from None
 
-    problems = validate_config(data)
+    problems = validate_config(data) + validate_triggers(data)
     if problems:
         listed = "\n".join(f"  - {problem}" for problem in problems)
         raise ConfigError(

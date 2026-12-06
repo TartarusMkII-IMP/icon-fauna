@@ -60,7 +60,7 @@ Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 - [ ] B26. A message with two triggers gets only the first in the list; bots are ignored.
 - [ ] B27. A second text response in the same channel within the cooldown is skipped while reactions still
   work; changing the cooldown value in `config.toml` takes effect after a restart.
-- [ ] B28. The "Insitor" emoji reaction: it appears, or (if the emoji is not available in the test server)
+- [ ] B28. The "Insitor" emoji reaction (check the emoji really is named `ICLOGO`): it appears, or (if the emoji is not available in the test server)
   the error log shows an entry with the trigger name, the emoji ID and Discord's error, and the bot keeps
   running.
 

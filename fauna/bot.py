@@ -15,7 +15,7 @@ import discord
 from discord import app_commands
 
 from fauna import prices as prices_module
-from fauna.features import admin, alerts, credits, help, mat, say, welcome
+from fauna.features import admin, alerts, credits, help, mat, say, triggers, welcome
 from fauna.state import feature_enabled, save_state
 
 log = logging.getLogger("fauna")
@@ -104,6 +104,7 @@ class FaunaBot(discord.Client):
         say.setup(self)
         credits.setup(self)
         help.setup(self)
+        triggers.setup(self)
 
     def receive_prices(self, new_prices, status) -> None:
         """Called after every pull attempt: keep the newest data for /mat to use."""
