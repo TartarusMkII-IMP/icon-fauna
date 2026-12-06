@@ -1,0 +1,6 @@
+# Packages Fauna needs, each pinned to an exact version so every computer gets the same thing.
+# Install them with:  pip install -r requirements.txt
+# Upgrade one at a time, then run the tests and the manual test checklist.
+
+discord.py==2.7.1   # talks to Discord (also brings aiohttp, used to download the price file)
+pytest==9.2.0       # runs the automated tests:  python -m pytest
