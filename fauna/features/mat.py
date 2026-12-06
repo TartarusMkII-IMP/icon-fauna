@@ -57,13 +57,14 @@ def format_number(value, decimals: int = 2) -> str:
     return f"{value:,.{decimals}f}"
 
 
-def build_mat_reply(ticker, market, prices_data, materials, status, config) -> MatCard | MatProblem:
+def build_mat_reply(ticker, market, prices_data, materials, stale, config) -> MatCard | MatProblem:
     """Decide what /mat answers, from plain inputs.
 
     ticker / market: what the person typed (any capitalisation; market may be None for the default)
     prices_data: the loaded PriceData, or None if nothing has been downloaded yet
     materials: the item names from materials.csv
-    status: "healthy", "stale" or "failed"
+    stale: True if the newest price data is older than prices.stale_after_days. This is checked
+           from the data itself, so the warning also shows while pulls are failing.
     config: the loaded settings
     """
     phrases = config["phrases"]["mat"]
@@ -105,7 +106,7 @@ def build_mat_reply(ticker, market, prices_data, materials, status, config) -> M
         card.fields = [(phrases["no_trades"], "​")]  # ​ is an invisible filler value
 
     # 5. Stale data: add the notice.
-    if status == prices_module.STALE:
+    if stale:
         card.warning = phrases["stale_warning"].format(
             days=f"{config['prices']['stale_after_days']:g}")  # :g writes 2.0 as "2"
     return card
@@ -157,6 +158,14 @@ class Cooldown:
 # Part 2: the Discord part
 # ---------------------------------------------------------------------------
 
+def data_is_stale(bot) -> bool:
+    """True if Fauna's current price copy is older than the stale limit."""
+    if bot.prices is None:
+        return False  # no data at all is reported as "Failed lookup" instead
+    return prices_module.is_stale(
+        bot.prices.newest_timestamp, bot.now_utc(), bot.config["prices"]["stale_after_days"])
+
+
 def card_to_embed(card: MatCard) -> discord.Embed:
     """Turn the plain MatCard into a Discord embed."""
     embed = discord.Embed(
@@ -194,7 +203,7 @@ def setup(bot) -> None:
 
         reply = build_mat_reply(
             ticker, market.value if market else None,
-            bot.prices, bot.materials, bot.state["status"], bot.config)
+            bot.prices, bot.materials, data_is_stale(bot), bot.config)
         if isinstance(reply, MatProblem):
             await interaction.response.send_message(reply.text)
         else:

@@ -19,8 +19,8 @@ def config(example_config_path):
     return load_config(example_config_path)
 
 
-def reply(config, ticker, market=None, status="healthy", prices=PRICES):
-    return build_mat_reply(ticker, market, prices, MATERIALS, status, config)
+def reply(config, ticker, market=None, stale=False, prices=PRICES):
+    return build_mat_reply(ticker, market, prices, MATERIALS, stale, config)
 
 
 def test_item_with_trades_default_market_ic1(config):
@@ -80,10 +80,10 @@ def test_no_price_data_yet(config):
 
 
 def test_stale_warning(config):
-    card = reply(config, "rat", status="stale")
+    card = reply(config, "rat", stale=True)
     assert card.warning == ("⚠ Notice: this price data is more than 2 days old "
                             "and may be out of date.")
-    assert reply(config, "rat", status="failed").warning is None
+    assert reply(config, "rat", stale=False).warning is None
 
 
 def test_footer_and_time(config):
@@ -93,7 +93,7 @@ def test_footer_and_time(config):
 
 
 def test_embed_is_built(config):
-    embed = card_to_embed(reply(config, "rat", status="stale"))
+    embed = card_to_embed(reply(config, "rat", stale=True))
     assert embed.title == "Basic Rations (RAT) · IC1"
     assert embed.footer.text == "Data updated via refined-prices"
     assert embed.timestamp is not None  # Discord shows it in each reader's local time

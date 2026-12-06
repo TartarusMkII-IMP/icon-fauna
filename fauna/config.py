@@ -60,6 +60,10 @@ REQUIRED_SETTINGS += [
     ("phrases.admin", key, "text", f"a moderator command phrase ({key})") for key in ADMIN_PHRASES
 ]
 REQUIRED_SETTINGS.append(("phrases.common", "disabled", "text", "the 'feature disabled' reply"))
+REQUIRED_SETTINGS += [
+    ("phrases.alerts", key, "text", f"an admin alert ({key})")
+    for key in ("pull_failed", "stale", "current")
+]
 
 
 class ConfigError(Exception):

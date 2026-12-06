@@ -15,7 +15,7 @@ import discord
 from discord import app_commands
 
 from fauna import prices as prices_module
-from fauna.features import admin, mat, welcome
+from fauna.features import admin, alerts, mat, welcome
 from fauna.state import feature_enabled, save_state
 
 log = logging.getLogger("fauna")
@@ -68,6 +68,7 @@ class FaunaBot(discord.Client):
         self._updater_task = None
         self._pull_lock = asyncio.Lock()
         self.extra_events = {}  # event name -> list of feature functions to run for it
+        self.pull_listeners = []  # feature functions to run after every pull attempt
         self.setup_features()
 
     def add_listener(self, function, event_name: str) -> None:
@@ -99,6 +100,7 @@ class FaunaBot(discord.Client):
         mat.setup(self)
         welcome.setup(self)
         admin.setup(self)
+        alerts.setup(self)
 
     def receive_prices(self, new_prices, status) -> None:
         """Called after every pull attempt: keep the newest data for /mat to use."""
@@ -117,7 +119,31 @@ class FaunaBot(discord.Client):
                 self.config, self.paths["prices"], self.state, self.now_utc())
             save_state(self.paths["state"], self.state)
             self.receive_prices(new_prices, status)
+            for listener in self.pull_listeners:
+                await listener(self.state["last_pull_ok"])
             return status
+
+    def add_pull_listener(self, function) -> None:
+        """Let a feature run `function(pull_ok)` after every pull attempt (used by alerts)."""
+        self.pull_listeners.append(function)
+
+    async def post_admin(self, text: str) -> None:
+        """Post a message in the admin channel. Problems are logged, never crash Fauna.
+
+        Waits until Fauna is fully connected first, because the very first pull starts while
+        she is still logging in.
+        """
+        await self.wait_until_ready()
+        channel_id = self.config["channels"]["admin"]
+        channel = self.get_channel(channel_id)
+        if channel is None:
+            log.error("Admin alert not posted: channel %s was not found (check [channels] admin "
+                      "in config.toml and that Fauna can see it). Alert: %s", channel_id, text)
+            return
+        try:
+            await channel.send(text)  # mentions are off by default, so nobody is pinged
+        except discord.HTTPException as error:
+            log.error("Admin alert not posted in channel %s: %s. Alert: %s", channel_id, error, text)
 
     def save(self) -> None:
         """Save the state (status, switches) to data/state.json."""
