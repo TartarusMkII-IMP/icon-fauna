@@ -42,3 +42,27 @@ def test_new_prices_are_kept_and_failed_pull_keeps_old(bot):
     assert bot.prices == "new data"
     bot.receive_prices(None, "failed")
     assert bot.prices == "new data"
+
+
+def test_command_registration_refused_is_explained(bot, monkeypatch, capsys, caplog):
+    """Wrong server ID or missing invite scope: a plain message, then Fauna stops."""
+    import asyncio
+    from types import SimpleNamespace
+
+    import discord
+
+    async def refuse(guild=None):
+        raise discord.Forbidden(SimpleNamespace(status=403, reason="Forbidden"),
+                                {"code": 50001, "message": "Missing Access"})
+
+    closed = []
+
+    async def fake_close():
+        closed.append(True)
+
+    monkeypatch.setattr(bot.tree, "sync", refuse)
+    monkeypatch.setattr(bot, "close", fake_close)
+    asyncio.run(bot.setup_hook())
+    assert closed == [True]
+    assert "applications.commands" in capsys.readouterr().err
+    assert "Missing Access" in caplog.text

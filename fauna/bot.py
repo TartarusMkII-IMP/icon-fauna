@@ -7,9 +7,9 @@ the latest price data and the saved state. Features are added in setup_features(
 
 import asyncio
 import logging
+import sys
 import time
 from datetime import datetime, timezone
-from pathlib import Path
 
 import discord
 from discord import app_commands
@@ -159,7 +159,19 @@ class FaunaBot(discord.Client):
         1. Register the slash commands with the one server (guild-scoped, so they update at once).
         2. Start the price updater (pull now, then every few hours) in the background.
         """
-        await self.tree.sync(guild=self.guild)
+        try:
+            await self.tree.sync(guild=self.guild)
+        except discord.Forbidden as error:
+            # Usually: Fauna is not in the server with guild_id, or was invited without the
+            # "applications.commands" scope. Without her commands there is no point running.
+            log.error("Could not register slash commands for server %s: %s",
+                      self.config["discord"]["guild_id"], error)
+            print("Fauna could not register her slash commands in the server.\n"
+                  "Check that [discord] guild_id in config.toml is the right server, and that\n"
+                  "Fauna was invited with both the 'bot' and 'applications.commands' scopes.",
+                  file=sys.stderr)
+            await self.close()
+            return
         self._updater_task = asyncio.create_task(prices_module.run_price_updater(
             self.pull_now,
             self.config["prices"]["pull_every_hours"] * 3600,

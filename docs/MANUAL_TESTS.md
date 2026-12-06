@@ -5,6 +5,8 @@ token against the **test server**. Claude Code cannot do them. Claude Code tells
 ready at the end of each build step; Tartarus reports the result (pass, fail, or what he saw; the error
 log can be pasted, because it never contains the token).
 
+For the first time on a new PC, follow `docs/FIRST_RUN.md` step by step instead.
+
 How to run the bot on the PC (PowerShell, from the repo folder, after pulling the branch):
 `python -m venv .venv`, `.venv\Scripts\Activate.ps1`, `pip install -r requirements.txt`,
 copy `config.example.toml` to `config.toml`, paste the test bot token into `config.toml`, then
