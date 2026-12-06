@@ -64,6 +64,17 @@ REQUIRED_SETTINGS += [
     ("phrases.alerts", key, "text", f"an admin alert ({key})")
     for key in ("pull_failed", "stale", "current")
 ]
+REQUIRED_SETTINGS += [
+    ("phrases.say", key, "text", f"a /faunasay phrase ({key})")
+    for key in ("description", "channel_description", "text_description", "posted", "refused")
+]
+REQUIRED_SETTINGS.append(("phrases.credits", "description", "text", "the /faunacredits description"))
+REQUIRED_SETTINGS += [
+    ("phrases.help", key, "text", f"a /faunahelp phrase ({key})")
+    for key in ("description", "public_header", "moderator_header", "owner_header", "line",
+                "example", "mat", "faunacredits", "faunahelp", "faunastatus", "faunapull",
+                "faunatoggle", "faunasay")
+]
 
 
 class ConfigError(Exception):
@@ -136,6 +147,9 @@ def validate_config(data: dict) -> list[str]:
         ("phrases.mat", ("description", "ticker_description", "market_description")),
         ("phrases.admin", ("status_description", "pull_description", "toggle_description",
                            "toggle_feature_description", "toggle_setting_description")),
+        ("phrases.say", ("description", "channel_description", "text_description")),
+        ("phrases.credits", ("description",)),
+        ("phrases.help", ("description",)),
     ):
         section = _get_section(data, section_name) or {}
         for key in keys:
