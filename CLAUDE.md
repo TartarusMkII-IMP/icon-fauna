@@ -15,6 +15,20 @@ you are doing, and add robust comments to code.
 3. `docs/DESIGN_DOC.md`: the original design document, for background only. **If it disagrees with the
    brief, the brief wins.**
 4. `docs/MANUAL_TESTS.md`: the live checks Tartarus runs himself (see "Testing" below).
+
+Before starting, read the files listed below for your task, and don't read others unless you need to. Rely on these files, and do not open the design document without asking the user first. If you think you need it, say what these files don't answer.
+
+| Working on | Read |
+| --- | --- |
+| Changing the design or scope | `docs/topics/overview.md`, `docs/DESIGN_DOC.md` |
+| /mat, price data or health alerts | `docs/topics/mat-and-price-data.md`, `docs/topics/architecture-and-config.md` |
+| Welcome post or word triggers | `docs/topics/welcome-and-triggers.md`, `docs/topics/architecture-and-config.md` |
+| Moderator, owner or help commands | `docs/topics/commands-and-roles.md`, `docs/topics/architecture-and-config.md` |
+| Fauna's wording or persona | `docs/topics/overview.md`, `docs/topics/architecture-and-config.md` |
+| Permissions, intents, stored data or the token | `docs/topics/permissions-data-security.md` |
+| Project structure, config file, logging or a new feature module | `docs/topics/architecture-and-config.md` |
+| Hosting, deploying or upgrading libraries | `docs/topics/hosting-and-maintenance.md` |
+| Testing | `docs/topics/testing.md`, `docs/MANUAL_TESTS.md`, `docs/FIRST_RUN.md` |
  
 ## Hard rules (never break these)
 - **The bot token is a secret.** It lives only in `config.toml`, which is git-ignored. Never put a token
