@@ -9,6 +9,7 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-12 | Design doc now shows the 1.1 `/mat` ticker autocomplete from the brief | Tartarus wants the design doc to match the brief | 11 |
 | 2026-12-12 | Document audit, Tartarus's decisions: `CLAUDE.md` now says the most recent build brief wins over the design doc (ask if unsure), and no other document says who wins | One clear rule in one place | |
 | 2026-12-12 | Design doc: "ask Tartarus before modifying this file", and changes and decisions go in this change log instead; it now names this change log as the change record next to Git history | The doc gave two different rules for when it gets updated, and said Git history was the only change record | |
 | 2026-12-12 | Design doc now shows the 1.1 decisions: `/faunastatus` for everyone (cooldown, no switch, own module `status.py`), `{user}` replies that ping only the author, and `status.py` in the folder layout (also in `CLAUDE.md`) | Tartarus wants the design doc to match the brief | |

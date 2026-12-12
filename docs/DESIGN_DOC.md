@@ -101,6 +101,13 @@ All wording shown here is the default. Every phrase lives in `config.toml` under
 Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
 
 - **ticker** (required): typed freely, capitals ignored.
+  - **Autocomplete (1.1, being built):** as a member types, Discord shows up to 25 suggestions from
+    `data/materials.csv`, each as `TICKER - Readable name` (e.g. `RAT - Basic Rations`). Picking one fills
+    in the ticker. Order: exact ticker match, then tickers starting with the text, then names starting
+    with it, then names containing it (alphabetical by ticker within each group, no duplicates).
+    Nothing is suggested until the first letter is typed. No price lookup while typing, no cooldown, and
+    no suggestions while `/mat` is switched off. Typing a ticker without picking a suggestion still works,
+    and unknown tickers get the usual reply.
 - **market** (optional): a dropdown of the six exchange codes (IC1, NC1, CI1, AI1, CI2, NC2). If left out,
   the default market from config is used (`IC1`).
 - **The reply is a public embed** (a card with a soft green side colour):
