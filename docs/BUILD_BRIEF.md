@@ -16,8 +16,7 @@ recorded in section 6 below. What has changed so far is in `docs/CHANGELOG.md`.
 ## 0. How to work through this brief
 
 1. Before writing any code, read the repo's `CLAUDE.md`, then this whole brief, then
-   `docs/CHANGELOG.md`. Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first. If this brief and `CLAUDE.md`
-   seem to disagree, stop and ask Tartarus.
+   `docs/CHANGELOG.md`. Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first.
 2. Build the steps in section 5 **in order**. Do not start a step until the previous one is finished and
    Tartarus has said to continue.
 3. Any question in section 6 marked **open** must be answered by Tartarus before the step that needs it.
@@ -36,7 +35,7 @@ Work does not wait for Tartarus's PC. Every step has two kinds of checks:
 
 - Each step adds its PC tests to **one list**: the "Fauna 1.1" section at the end of
   `docs/MANUAL_TESTS.md`, numbered C1, C2, C3 and so on. Never scatter them.
-- At the end of each step, say which C items it added. Do not ask Tartarus to run them yet.
+- At the end of each step, say which C items it added.
 - Testing everything at the end is harder than testing step by step, so make each C item say exactly
   what to do and what he should see.
 
@@ -61,8 +60,21 @@ Everything in 1.0 keeps working exactly as before unless a step below says other
 
 Read `CLAUDE.md`: all of its rules still apply. No new dependencies are needed for 1.1; ask before adding any.
 
-The "store almost nothing" rule is under review in the plan (section 8). Until Tartarus decides,
-1.1 stores nothing new.
+Design rules that still apply (from the design document, so you do not need to open it):
+
+- Price data comes only from refined-prices (`https://refined-prun.github.io/refined-prices/all.json`),
+  downloaded to a local copy. Fauna never calls FIO.
+- Fauna may store what her features need, but never the bot token or other sensitive information (such
+  as personal details about members). Ask Tartarus if unsure what counts. 1.1 needs nothing new stored.
+- Ignore other bots, and Fauna herself, everywhere.
+- Only one copy of the bot runs per token; a second copy answers every command twice.
+- Python 3.12 or newer, `discord.py` 2.x, `asyncio`. Slash commands only (`app_commands`); command
+  names are lowercase.
+- Each feature is its own module under `fauna/features/`.
+- Settings, IDs, cooldowns, thresholds, phrases and the credits text live in `config.toml`, in labeled
+  sections, so Tartarus can edit them by hand. Never hard-code them.
+- Log errors only, to `logs/errors.log`, kept forever (no rotation). Never log the token or member
+  information.
 
 ## 3. The features
 
@@ -159,10 +171,12 @@ In 1.0, `/faunastatus` is moderator-only. In 1.1:
 - `/faunapull` and `/faunatoggle` stay moderator-only.
 - Everyone sees the same report as moderators get in 1.0 (Q4).
 - A per-person cooldown, like `/mat`: new config value `[cooldowns] status`, starting at 20 seconds, with
-  an ephemeral "please wait" reply in `[phrases.admin]` (Q5).
+  an ephemeral "please wait" reply (Q5).
+- All of `/faunastatus`'s wording (its description, its report lines and the "please wait" reply) moves
+  out of `[phrases.admin]` into a new `[phrases.status]` section (Q7).
 - It cannot be switched off: no new `/faunatoggle` switch (Q6).
 - Move `/faunastatus` from the moderator list to the public list in `/faunahelp` (one row in the table
-  in `fauna/features/help.py`), and update its descriptions in `[phrases.admin]` and `[phrases.help]` so
+  in `fauna/features/help.py`), and update its descriptions in `[phrases.status]` and `[phrases.help]` so
   they no longer say "Moderators:".
 - Move `/faunastatus` into its own module, `fauna/features/status.py`, since it no longer belongs with
   the moderator commands (decided by Tartarus, 2026-12-12). `/faunapull` and `/faunatoggle` stay in
@@ -189,7 +203,7 @@ tests, which he runs together with the 1.0 checks (B1 to B30) when he is back at
 ```
 docs/TRIGGERS_GUIDE.md          new: how to add triggers by hand (first version exists; checked in step 1)
 fauna/features/triggers.py      {user} in replies (step 1)
-config.example.toml             trigger comment points to the guide; status cooldown; any new wording
+config.example.toml             trigger comment points to the guide; status cooldown; [phrases.status]; any new wording
 fauna/features/mat.py           ticker autocomplete (step 2)
 fauna/features/status.py        new: /faunastatus moved here and opened to everyone (step 3)
 fauna/features/admin.py         /faunastatus removed (step 3)
@@ -221,6 +235,7 @@ Ask at the step shown and record the answer here, with the date.
 4. **`/faunastatus` report (settled 2026-12-12):** members see the same report as moderators.
 5. **`/faunastatus` cooldown (settled 2026-12-12):** yes, per person, like `/mat`.
 6. **`/faunastatus` switch (settled 2026-12-12):** no; it cannot be switched off.
+7. **`/faunastatus` wording (settled 2026-12-12):** it gets its own `[phrases.status]` section.
 
 ## 7. Never do these
 

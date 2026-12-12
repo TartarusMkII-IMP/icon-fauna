@@ -9,6 +9,18 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-12 | Design doc now shows the 1.1 `/mat` ticker autocomplete from the brief | Tartarus wants the design doc to match the brief | 11 |
+| 2026-12-12 | Document audit, Tartarus's decisions: `CLAUDE.md` now says the most recent build brief wins over the design doc (ask if unsure), and no other document says who wins | One clear rule in one place | |
+| 2026-12-12 | Design doc: "ask Tartarus before modifying this file", and changes and decisions go in this change log instead; it now names this change log as the change record next to Git history | The doc gave two different rules for when it gets updated, and said Git history was the only change record | |
+| 2026-12-12 | Design doc now shows the 1.1 decisions: `/faunastatus` for everyone (cooldown, no switch, own module `status.py`), `{user}` replies that ping only the author, and `status.py` in the folder layout (also in `CLAUDE.md`) | Tartarus wants the design doc to match the brief | |
+| 2026-12-12 | Decided: `/faunastatus` wording moves to its own `[phrases.status]` section (brief Q7) | It no longer belongs with the moderator commands | |
+| 2026-12-12 | Design doc: some features have on/off switches, not "every feature except alerts" | The moderator commands and `/faunastatus` have none | |
+| 2026-12-12 | Decided: "store almost nothing" is gone. Fauna may store what her features need, but never the bot token or other sensitive information (ask Tartarus if unsure) | Tartarus's choice; the old list was stricter than what Fauna already stores | |
+| 2026-12-12 | Token: agents copy the template and keep the placeholder; Tartarus pastes the real token into his own `config.toml`. `CLAUDE.md` no longer says to ask him how to supply it | Agents never see or handle the token | |
+| 2026-12-12 | The design doc now says the cloud sandbox "may not be able to" reach Discord and refined-prices, like `CLAUDE.md` | Just in case it can | |
+| 2026-12-12 | `CLAUDE.md` no longer points to the brief's "Questions to settle"; the brief no longer says "do not ask Tartarus to run the PC tests yet" | Tartarus's choice | |
+| 2026-12-12 | Design rules moved out of `CLAUDE.md` (price source, storage, ignoring bots, one copy per token, Python and slash commands, one module per feature, settings in config, error log). They are in the design doc, and the brief's section 2 lists the ones builders need | `CLAUDE.md` is for how to work; design rules belong in the design doc and brief | |
+| 2026-12-12 | The design doc no longer says nothing in 1.1 is built yet | The triggers guide already exists | |
 | 2026-12-12 | The build brief's "Never do these" list no longer restates `CLAUDE.md`'s rules; it keeps only "Never DM anyone", which `CLAUDE.md` does not have | Repeating `CLAUDE.md` is pointless. Tartarus prefers design rules in the brief and design document, with `CLAUDE.md` focused on how to work | 10 |
 | 2026-12-12 | Decided for 1.1: `/faunastatus` moves into its own module, `fauna/features/status.py` (the brief now says so instead of "propose it") | It is no longer a moderator command, so it no longer belongs in `admin.py` | |
 | 2026-12-12 | The build brief no longer restates the rules in `CLAUDE.md`; it just says to read `CLAUDE.md` | Repeating them is pointless and let the two drift apart (the brief listed "no DMs" as a `CLAUDE.md` rule, but `CLAUDE.md` does not have it) | |

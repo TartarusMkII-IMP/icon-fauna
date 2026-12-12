@@ -7,7 +7,7 @@ how she is built, and why. It describes version 1.0 as it was actually built.
 |---|---|
 | Bot | Fauna |
 | Owner | Tartarus (GitHub: TartarusMkII-IMP), for the ICON community |
-| Version described | 1.0 |
+| Version described | 1.0 as built, plus the 1.1 changes already decided in the build brief (marked "1.1") |
 | Status | All 1.0 features built and merged into `main` (2026-12-06). 140 automated tests pass. The live checks on Tartarus's PC (`docs/MANUAL_TESTS.md`, B1 to B30) have not been run yet. Not deployed to ICON yet. |
 | Last updated | 2026-12-12 |
 
@@ -15,15 +15,17 @@ how she is built, and why. It describes version 1.0 as it was actually built.
 
 - This file: what Fauna is and why. Read this first to understand her.
 - `docs/BUILD_BRIEF.md`: the build specification for the current build round (now 1.1). Each round gets
-  a new brief that replaces the last; the 1.0 brief is in the Git history (commit `acdcb89`). If this
-  file and the brief disagree about what is being built, the brief wins (see `CLAUDE.md`), and this file
-  is corrected when the step is done.
+  a new brief that replaces the last; the 1.0 brief is in the Git history (commit `acdcb89`).
 - `docs/TRIGGERS_GUIDE.md`: how to add word triggers and replies by hand.
 - `docs/CHANGELOG.md`: every change and decision, newest first.
 - `docs/MANUAL_TESTS.md`: the live checks Tartarus runs on his PC. `docs/FIRST_RUN.md`: the guide for the
   first run on that PC.
 - `config.example.toml`: the settings template, including every phrase Fauna says.
-- Plans for later versions are not in this file except for a short pointer in section 16.
+- Plans for later versions are not in this file, except the 1.1 changes already decided in the build
+  brief and a short pointer in section 16.
+
+**Ask Tartarus before modifying this file.** Record changes and decisions in `docs/CHANGELOG.md`, not
+here.
 
 ---
 
@@ -34,7 +36,8 @@ Fauna is a private Discord bot for the ICON community in the MMO Prosperous Univ
 - welcomes new members in the welcome channel,
 - answers `/mat` price and volume lookups, using a downloaded copy of the refined-prices data,
 - reacts to a few trigger words,
-- gives moderators a few commands to check her price data and switch her features on and off,
+- lets anyone check the state of her price data (1.1; moderators only in 1.0),
+- gives moderators a few commands to pull fresh price data and switch her features on and off,
 - warns moderators when her price data has a problem.
 
 **What she is not**
@@ -55,15 +58,17 @@ server; the expected number of users is not known and does not matter for 1.0.
 |---|---|---|---|
 | Welcome post (3.1) | a member joins | automatic | everyone in the welcome channel |
 | `/mat [ticker] [market]` price lookup (3.2) | slash command | everyone | everyone (cooldown notice: only the person) |
-| `/faunastatus`, `/faunapull`, `/faunatoggle` (3.3) | slash commands | `@moderator` role | only the moderator |
+| `/faunastatus` (3.3) | slash command | everyone (1.1; moderators only in 1.0) | only the person |
+| `/faunapull`, `/faunatoggle` (3.3) | slash commands | `@moderator` role | only the moderator |
 | Health alerts (3.4) | after each price pull | automatic | everyone who can see the admin channel |
 | `/faunasay [channel] [text]` (3.5) | slash command | owner only | the chosen channel |
 | `/faunacredits` (3.6) | slash command | everyone | everyone |
 | `/faunahelp` (3.7) | slash command | everyone (moderators and the owner see more) | only the person |
 | Word triggers (3.8) | any message | automatic | everyone in the channel |
 
-All command names are lowercase because Discord requires it. Every feature except the health alerts
-has an on/off switch (see 3.3). A switched-off command answers "This function is currently disabled."
+All command names are lowercase because Discord requires it. Fauna uses slash commands only. Some
+features have an on/off switch (see 3.3); others, such as the moderator commands and `/faunastatus`, do
+not. A switched-off command answers "This function is currently disabled."
 (only the person sees it).
 
 ## 3. Features in detail
@@ -96,6 +101,13 @@ All wording shown here is the default. Every phrase lives in `config.toml` under
 Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
 
 - **ticker** (required): typed freely, capitals ignored.
+  - **Autocomplete (1.1, being built):** as a member types, Discord shows up to 25 suggestions from
+    `data/materials.csv`, each as `TICKER - Readable name` (e.g. `RAT - Basic Rations`). Picking one fills
+    in the ticker. Order: exact ticker match, then tickers starting with the text, then names starting
+    with it, then names containing it (alphabetical by ticker within each group, no duplicates).
+    Nothing is suggested until the first letter is typed. No price lookup while typing, no cooldown, and
+    no suggestions while `/mat` is switched off. Typing a ticker without picking a suggestion still works,
+    and unknown tickers get the usual reply.
 - **market** (optional): a dropdown of the six exchange codes (IC1, NC1, CI1, AI1, CI2, NC2). If left out,
   the default market from config is used (`IC1`).
 - **The reply is a public embed** (a card with a soft green side colour):
@@ -120,14 +132,21 @@ Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
   each person once their cooldown is over.
 - Works in every channel where the person can use commands.
 
-### 3.3 Moderator commands
-
-Moderators are members with the `@moderator` role (`[roles] moderator`). Anyone else gets
-`Sorry, this command is for moderators only.` All replies are ephemeral (only the moderator sees them).
+### 3.3 `/faunastatus` and the moderator commands
 
 - **`/faunastatus`:** shows the price data status (healthy, stale or failed), the time and age of the
   newest data, the last pull's time and whether it worked, and every feature switch, e.g.
-  `welcome on · mat on · triggers on · …`. Times are shown in the reader's local time.
+  `welcome on · mat on · triggers on · …`. Times are shown in the reader's local time. The reply is
+  ephemeral (only the person who asked sees it).
+  - **1.1 (being built):** anyone can run it and everyone sees the same report. It has a 20-second
+    per-person cooldown (`[cooldowns] status`) with a "please wait" reply only that person sees. It
+    cannot be switched off. It lives in its own module, `fauna/features/status.py`, and its wording in
+    `[phrases.status]`. In 1.0 it was a moderator command in `fauna/features/admin.py`.
+
+The other two commands are for moderators: members with the `@moderator` role (`[roles] moderator`).
+Anyone else gets `Sorry, this command is for moderators only.` All replies are ephemeral (only the
+moderator sees them).
+
 - **`/faunapull`:** downloads fresh price data now. Replies `I am pulling fresh price data now…`, then
   `Pull finished. My price data status: healthy.` It has one shared 20-second cooldown for all
   moderators together, because the download is shared. It still works while the scheduled pull is
@@ -176,10 +195,10 @@ everyone sees the thanks. The current text is a placeholder for Tartarus to rewr
 
 Anyone can run it. All replies are ephemeral.
 
-- **Everyone** gets one message, `Commands`, listing `/mat`, `/faunacredits` and `/faunahelp`, each with
-  a one-line description and, where useful, an example (e.g. `/mat rat nc1`).
+- **Everyone** gets one message, `Commands`, listing `/mat`, `/faunastatus` (1.1), `/faunacredits` and
+  `/faunahelp`, each with a one-line description and, where useful, an example (e.g. `/mat rat nc1`).
 - **Moderators** also get a second, separate message, `Moderator commands`: the public commands plus
-  `/faunastatus`, `/faunapull` and `/faunatoggle`. It is sent as a follow-up, so it never replaces the
+  `/faunapull` and `/faunatoggle` (in 1.0 this list also held `/faunastatus`). It is sent as a follow-up, so it never replaces the
   first.
 - **The owner** also sees `/faunasay`: in the moderator message if he is a moderator, otherwise in a
   short `Owner command` message of its own.
@@ -198,6 +217,10 @@ Anyone can run it. All replies are ephemeral.
   on purpose: triggers are for fun, so the odd misfire is fine.
 - One response is picked at random from that trigger's reactions and messages together.
 - **Text replies** share a cooldown per channel (15 seconds, config). **Reactions** have no cooldown.
+- **`{user}` in replies (1.1, being built):** a reply may contain `{user}`, which Fauna replaces with a
+  mention of the person who wrote the message, e.g. `Acknowledged, {user}.` That reply can ping only that
+  one person (no @everyone, no roles, nobody else). A reply without `{user}` is sent as written and pings
+  nobody. How to write triggers by hand is in `docs/TRIGGERS_GUIDE.md`.
 - Starting triggers:
   - "fauna": 👀 reaction.
   - "insitor": a reaction with the ICON logo server emoji, `<:ICLOGO:1526856504924307567>` (the name
@@ -275,8 +298,9 @@ refined-prices has tickers only, so readable names come from `data/materials.csv
 - **Role hierarchy:** not a concern, because Fauna manages no roles and changes no nicknames.
 - **Slash commands** are registered to the one server only ("guild-scoped"), so changes show up at once.
   The server ID is in config, so switching between the test server and ICON is a config edit.
-- **Mentions:** by default nothing Fauna posts can ping anyone. Only the welcome post (the new member) and
-  `/faunasay` (as typed) are allowed to.
+- **Mentions:** by default nothing Fauna posts can ping anyone. Only the welcome post (the new member),
+  `/faunasay` (as typed) and, from 1.1, a trigger reply containing `{user}` (only the person who wrote
+  the message) are allowed to.
 
 **IDs.** These live in `config.toml`; the template holds the test server's.
 
@@ -290,18 +314,20 @@ refined-prices has tickers only, so readable names come from `data/materials.csv
 | Owner user | 87596565149028352 | 87596565149028352 |
 | ICON logo emoji | 1526856504924307567 (lives in the ICON server) | same |
 
-## 7. What Fauna stores, and what she does not
+## 7. What Fauna stores
 
-The rule is "store almost nothing". She keeps only:
+Fauna may store what her features need. She must **never** store the bot token or other sensitive
+information (such as personal details about members); ask Tartarus if unsure what counts. Today she
+keeps:
 
 - `data/prices.json`: the price copy.
 - `data/state.json`: the status flag, the last download's time and result, each feature's on/off switch,
-  and whether the stale notice was already posted. Nothing else is allowed into it.
+  and whether the stale notice was already posted.
 - `logs/errors.log`: errors only, kept forever (no rotation). Never the token, never member information.
 - In memory only, lost on restart: the cooldown timers (they hold a user or channel ID briefly and forget
   it when the cooldown ends).
 
-She does **not** store message content, member lists, names of people she welcomed or answered, or command
+Today she does not store message content, member lists, names of people she welcomed or answered, or command
 history. Because nothing per-person is kept, there is nothing to delete or export for a member.
 
 None of these files are uploaded to GitHub (they are in `.gitignore`).
@@ -323,21 +349,26 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
   fauna/prices.py        download, status flag, lookups, the 10% math
   fauna/names.py         loads materials.csv
   fauna/state.py         reads and writes data/state.json
-  fauna/features/        one file per feature: welcome, mat, admin, alerts, say, credits, help, triggers
+  fauna/features/        one file per feature: welcome, mat, admin, status, alerts, say, credits, help,
+                         triggers (status.py is new in 1.1: /faunastatus moves there from admin.py)
   tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
   data/materials.csv     item names (committed)
   data/CREDITS.md        data credits (committed)
   config.example.toml    settings template (committed, no secrets)
+  docs/                  brief, change log, manual tests, guides
   ```
 
-- **Each feature is its own module,** so features can be added or removed without touching the rest.
+- **Each feature is its own module** under `fauna/features/`, so features can be added or removed
+  without touching the rest.
+- **Other bots, and Fauna herself, are ignored everywhere.**
 - **Testable by design:** every feature file has plain functions that make the decisions (no Discord
   inside) and a small Discord part that gathers inputs and sends the result. That is what lets the cloud
   tests check almost everything without connecting to Discord.
 - **Settings (`config.toml`):** one file, edited by hand, in labeled sections: `[discord]` (token, server
   ID), `[channels]`, `[roles]`, `[users]`, `[prices]` (source, pull interval, stale limit, default market,
   target share), `[cooldowns]`, `[credits]`, `[phrases.*]` (all wording, per feature), and `[[triggers]]`
-  at the end. Changes take effect after a restart.
+  at the end. Changes take effect after a restart. Settings, IDs, cooldowns, thresholds, phrases and the
+  credits text are never hard-coded.
 - **Config check at start-up:** Fauna lists every missing or wrong setting at once in plain words and
   stops. She also explains, and stops, if the token is still the placeholder, Discord rejects it, the
   intents are off, Discord cannot be reached, or she cannot register her commands in the server.
@@ -351,6 +382,9 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
   The test bot and the live bot have separate tokens.
 - If a token leaks: reset it in the Discord developer portal (Bot page > Reset Token) and put the new one
   in `config.toml`.
+- **How the token gets in:** Tartarus copies `config.example.toml` to make `config.toml` and pastes the
+  token into it himself. Claude and other agents never see or handle it; in the cloud sandbox,
+  `config.toml` keeps the placeholder.
 - No other keys are needed: refined-prices is a public file.
 - The GitHub repository is private.
 - Access: only Tartarus has the developer portal, the GitHub repository and the machine Fauna runs on.
@@ -363,7 +397,7 @@ Testing is split in two:
 - **Cloud tests (Part A),** run by Claude in the cloud sandbox while building: 140 automated tests
   (`python -m pytest`) with sample data, fake clocks and fake Discord objects, plus a start-up run. They
   cover the data logic and the decisions of every feature. They passed on Python 3.12 and 3.13.
-  The sandbox cannot reach Discord or refined-prices, so it never runs the live bot.
+  The sandbox may not be able to reach Discord or refined-prices, and it never runs the live bot.
 - **PC tests (Part B),** run by Tartarus on his own PC with the test bot in the test server:
   `docs/MANUAL_TESTS.md`, items B1 to B30, grouped by feature. `docs/FIRST_RUN.md` is the step-by-step
   guide for the first run. Claude never gets the token.
@@ -396,7 +430,9 @@ language and runs the cloud tests; Tartarus checks the behavior himself with the
 - No metrics, since no command history is kept.
 - **Backups:** none needed beyond GitHub (decided 2026-12-12). Nothing Fauna stores is precious: the
   price copy downloads again and the feature switches are quick to set again.
-- Git history on GitHub serves as the change record. Fauna does not show a changelog.
+- **Change record:** every change and decision is written in `docs/CHANGELOG.md` (newest first, in plain
+  words, with the reason). Git history on GitHub also keeps every edit. Fauna does not show a changelog
+  to members.
 - If Tartarus stops maintaining her: shut Fauna down and tell members.
 
 ## 13. Policy and licensing
@@ -452,10 +488,11 @@ These are not settled yet. Each says when it needs an answer.
 Ideas and plans for later versions are kept out of this reference until they are built:
 
 - **Fauna 1.1** is planned in its own Claude Doc ("Fauna 1.1" plan). Its build brief is
-  `docs/BUILD_BRIEF.md` (2026-12-12). Nothing in it is built yet.
+  `docs/BUILD_BRIEF.md` (2026-12-12).
 - Smaller ideas go in `docs/IDEAS.md` (per `CLAUDE.md`; the file is created when the first idea is noted).
 
-Changes after 1.0 are recorded in `docs/CHANGELOG.md`. This file is updated only when Tartarus asks.
+**Ask Tartarus before modifying this file.** Record changes and decisions in `docs/CHANGELOG.md`, not
+here.
 
 ## 17. Decision log
 

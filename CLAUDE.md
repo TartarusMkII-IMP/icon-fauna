@@ -17,30 +17,25 @@ you are doing, and add robust comments to code.
 Open `docs/MANUAL_TESTS.md` (the live checks Tartarus runs himself) when you add or list PC tests.
 
 Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first.
+
+If the most recent build brief and the design doc disagree, the brief wins. If unsure, ask Tartarus.
  
 ## Hard rules (never break these)
 - **The bot token is a secret.** It lives only in `config.toml`, which is git-ignored. Never put a token
   in code, commits, logs, error messages, comments, or chat. Never ask Tartarus to paste it to you.
 - **Never commit `config.toml`, `data/prices.json`, `data/state.json`, or anything in `logs/`.** Only
   `config.example.toml` (placeholders) is committed.
-- **Price data comes only from refined-prices** (`https://refined-prun.github.io/refined-prices/all.json`),
-  downloaded to a local copy. Fauna never calls FIO.
-- **Store almost nothing.** Allowed: the price copy, the error log, the data status flag, and each
-  feature's on/off state. Do not store message content, member lists, or command history.
-- **Ignore other bots, and herself,** everywhere.
-- **Run only one copy of the bot per token.** A second copy answers every command twice.
 - **Do not invent item names.** `data/materials.csv` is the source of truth and Tartarus owns it.
   If it is missing or has the wrong columns, stop and ask him for it.
  
 ## How to work with Tartarus
 - Explain things in plain language. Assume he has never used Git, Python or a terminal before.
-- Ask before: installing packages, deleting files, changing the structure in the brief, or pushing
+- Ask before: installing packages, deleting files, changing the folder layout (below), or pushing
   straight to `main`. Reading files and running tests never needs asking.
 - Changes reach `main` only through a pull request; never push straight to `main`. On any other
   branch, you may commit, push and open a pull request without asking first. Tartarus reviews and
   merges.
-- When the brief is ambiguous, ask a short question instead of guessing. Known open points are listed
-  in the brief under "Questions to settle".
+- When the brief is ambiguous, ask a short question instead of guessing.
 - Record every change in `docs/CHANGELOG.md` (newest first, plain words, with the reason), in the same
   commit as the change.
 - At the end of each build step: run the tests, summarize what was built in a few sentences, commit
@@ -73,18 +68,10 @@ change is in a pull request, a link to it (the link does not count toward the 10
   items are ready, and fix what he reports.
  
 ## Code style
-- Python 3.12 or newer, `discord.py` 2.x, `asyncio`. Slash commands only (`app_commands`). Command
-  names are lowercase.
 - Pin every dependency in `requirements.txt`. Upgrade one library at a time, run the tests, then run the
   full test checklist.
 - **Comment for a beginner.** Every module starts with a short docstring saying what it is for.
   Every function has a comment saying what it does and why, in plain language.
-- Each feature is its own module under `fauna/features/`, so features can be added or removed without
-  touching the rest.
-- Settings, IDs, cooldowns, thresholds, phrases and the credits text live in `config.toml`, in clearly
-  labeled sections, so Tartarus can edit them by hand. Do not hard-code them.
-- Log errors only, to `logs/errors.log`, and keep that file forever (no rotation). Never log the token
-  or member information.
  
 ## Commands (Claude Code in the cloud: a Linux sandbox that starts from the GitHub repo)
 - Set up once per session: `python3 -m venv .venv`, then `source .venv/bin/activate`, then
@@ -92,8 +79,9 @@ change is in a pull request, a link to it (the link does not count toward the 10
 - Run the bot: `python -m fauna`
 - Run the tests: `python -m pytest`
 - Git-ignored files (`config.toml`, `data/prices.json`, `data/state.json`, `logs/`) do not exist in a
-  fresh cloud session. Create `config.toml` by copying `config.example.toml`, and ask Tartarus how he
-  wants the bot token supplied. Never ask him to paste the token into chat.
+  fresh cloud session. Create `config.toml` by copying `config.example.toml` and leave the placeholder
+  token in it. Tartarus pastes the real token into his own `config.toml` on his PC, so agents never see
+  or handle it. Never ask him for the token.
 - The sandbox may not be able to reach Discord or the price source, and the bot only runs while the
   session is open. If a connection is blocked, say so plainly and stop; do not try to get around the
   network limits. The data-logic tests do not need a connection.
@@ -106,7 +94,8 @@ change is in a pull request, a link to it (the link does not count toward the 10
   fauna/prices.py        download, status flag, lookups, the 10% math
   fauna/names.py         loads materials.csv
   fauna/state.py         reads and writes data/state.json
-  fauna/features/        one file per feature: welcome, mat, admin, alerts, say, credits, help, triggers
+  fauna/features/        one file per feature: welcome, mat, admin, status, alerts, say, credits, help,
+                         triggers (status.py is new in 1.1: /faunastatus moves there from admin.py)
   tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
   data/materials.csv     item names (committed)
   data/CREDITS.md        data credits (committed)
