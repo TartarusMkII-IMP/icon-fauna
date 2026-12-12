@@ -48,9 +48,12 @@ Lists always use square brackets, with each item in double quotes and commas bet
 - **Only the first matching trigger fires**, once per message. Fauna checks triggers from the top of the
   file down. If a message contains words from two triggers, only the one higher up responds. So put more
   specific triggers above more general ones.
-- **One response is picked at random** from that trigger's reactions and messages together. With one
-  reaction and two messages, she reacts one time in three and replies two times in three. To make replies
-  less frequent, list fewer messages or more reactions.
+- **You choose reaction or reply by which list you fill in:**
+  - only `reactions` filled (`messages = []`): she always reacts;
+  - only `messages` filled (`reactions = []`): she always replies;
+  - both filled: she picks one from all of them, each with an equal chance. With one reaction and two
+    messages, she reacts one time in three and replies two times in three.
+  Within a list, every item has an equal chance.
 - **Replies have a cooldown per channel**: after Fauna posts a reply in a channel, she posts no other
   trigger reply there for 15 seconds (`trigger_text` in the `[cooldowns]` section). If a reply is picked
   during the cooldown, she does nothing that time. Reactions have no cooldown.

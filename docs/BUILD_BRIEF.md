@@ -51,7 +51,7 @@ branch, never straight to `main`) and whether to continue.
 
 | Step | Feature | Plan section | Code change? |
 |---|---|---|---|
-| 1 | A how-to guide for word triggers, so Tartarus can add triggers and replies by hand | 2 | Only if Tartarus picks the `{user}` option (section 6, Q1) |
+| 1 | A how-to guide for word triggers, so Tartarus can add triggers and replies by hand | 2 | No |
 | 2 | Autocomplete on the `/mat` ticker | 3 | Yes |
 | 3 | `/faunastatus` for everyone | 4 | Yes |
 | 4 | Final pass: all cloud tests, the PC test list, the docs | | No |
@@ -83,7 +83,7 @@ refuses a trigger with no words, or with no reactions and no messages. Both star
 
 1. `docs/TRIGGERS_GUIDE.md`: a plain-language how-to for Tartarus, written for someone who has never
    edited a settings file. **A first version was written with this brief (2026-12-12).** Step 1 checks
-   it against the code, adds the test below, and updates it if Q1 or Q2 change anything. It must cover:
+   it against the code, adds the test below, and adds the reply wording once Tartarus gives it (Q2). It must cover:
    - where the triggers are (the end of `config.toml`) and that `config.example.toml` is only the template;
    - what each line of a block means (`name`, `words`, `reactions`, `messages`), with a full example;
    - how to add a trigger, add a reply to an existing trigger, and remove one;
@@ -99,16 +99,18 @@ refuses a trigger with no words, or with no reactions and no messages. Both star
 2. Point to the guide from the comment above `[[triggers]]` in `config.example.toml`.
 3. Text reply wording: Tartarus writes it (section 6, Q2). Put any wording he gives into
    `config.example.toml`.
-4. Only if Tartarus answers yes to Q1: a `{user}` placeholder in trigger messages, which becomes a
-   mention of the person who wrote the message (allowed_mentions: that person only). The bot still
-   stores nothing.
+4. Not in 1.1: a `{user}` placeholder in replies (Q1). Tartarus may want it later; it goes in
+   `docs/IDEAS.md`.
+5. Choosing reaction or reply (Q2): no code change. A trigger with only `reactions` always reacts, one
+   with only `messages` always replies, and one with both picks from all of them with equal chance. The
+   guide must explain this clearly.
 
-**Cloud tests:** the guide's TOML examples load and pass the config check; if `{user}` is built: the
-placeholder is filled in and only that person can be pinged; existing trigger tests still pass.
+**Cloud tests:** the guide's TOML examples load and pass the config check; existing trigger tests still
+pass.
 
 **PC tests to add:** C1. Add a text reply to the `fauna` trigger in `config.toml` by following the guide,
 restart, and say "fauna" a few times: sometimes 👀, sometimes the reply, never two replies within 15
-seconds in one channel. (If `{user}` is built, add a C item for it.)
+seconds in one channel.
 
 ### 3.2 Autocomplete on the `/mat` ticker (step 2)
 
@@ -126,7 +128,7 @@ and an interaction must get its first response within **3 seconds**.
   3. readable names that start with the text;
   4. readable names that contain the text.
   Within each group, alphabetical by ticker; no duplicates.
-- An empty box suggests nothing (or the first 25 alphabetically; see Q3).
+- An empty box suggests nothing. Suggestions start with the first letter typed (Q3).
 - Typing stays free: a member can ignore the suggestions and type any ticker, as in 1.0. Unknown tickers
   still get `Unknown ticker. Please try again.`
 - Autocomplete must not use the `/mat` cooldown, and does nothing while `/mat` is switched off.
@@ -148,9 +150,10 @@ In 1.0, `/faunastatus` is moderator-only. In 1.1:
 
 - Anyone can run `/faunastatus`. The reply stays **ephemeral** (only the person who asked sees it).
 - `/faunapull` and `/faunatoggle` stay moderator-only.
-- What members see, a cooldown, and whether moderators can switch it off depend on Q4 to Q6. Until
-  answered, assume: the same report for everyone, a 20-second per-person cooldown (new config value
-  `[cooldowns] status`), and a new `faunastatus` switch in `/faunatoggle` that starts on.
+- Everyone sees the same report as moderators get in 1.0 (Q4).
+- A per-person cooldown, like `/mat`: new config value `[cooldowns] status`, starting at 20 seconds, with
+  an ephemeral "please wait" reply in `[phrases.admin]` (Q5).
+- It cannot be switched off: no new `/faunatoggle` switch (Q6).
 - Move `/faunastatus` from the moderator list to the public list in `/faunahelp` (one row in the table
   in `fauna/features/help.py`), and update its descriptions in `[phrases.admin]` and `[phrases.help]` so
   they no longer say "Moderators:".
@@ -159,11 +162,13 @@ In 1.0, `/faunastatus` is moderator-only. In 1.1:
 
 **Cloud tests:** a non-moderator gets the report; a moderator still gets it; `/faunapull` and
 `/faunatoggle` still refuse non-moderators; the help lists show `/faunastatus` to everyone; plus the tests
-for whatever Q4 to Q6 decide (shorter report, cooldown, switch).
+for the cooldown with a fake clock (second use within 20 seconds gets the wait message; a different
+person is not affected).
 
 **PC tests to add:** C7. As a regular member, `/faunastatus` shows the report, and only you see it.
 C8. As a regular member, `/faunapull` and `/faunatoggle` are still refused. C9. `/faunahelp` lists
-`/faunastatus` among the public commands. (Plus a C item for the cooldown or switch, if built.)
+`/faunastatus` among the public commands. C10. Run `/faunastatus` twice within 20 seconds: the second
+gets a "please wait" reply only you see.
 
 ### 3.4 Final pass (step 4)
 
@@ -175,8 +180,7 @@ tests, which he runs together with the 1.0 checks (B1 to B30) when he is back at
 
 ```
 docs/TRIGGERS_GUIDE.md          new: how to add triggers by hand (first version exists; checked in step 1)
-config.example.toml             trigger comment points to the guide; any new wording or cooldown
-fauna/features/triggers.py      only if {user} is built (step 1)
+config.example.toml             trigger comment points to the guide; status cooldown; any new wording
 fauna/features/mat.py           ticker autocomplete (step 2)
 fauna/features/admin.py         /faunastatus opened to everyone (step 3), or a new status.py
 fauna/features/help.py          /faunastatus moves to the public list (step 3)
@@ -187,11 +191,11 @@ docs/DESIGN_DOC.md              updated at the end of each step
 
 ## 5. Build order
 
-**Step 1: Word triggers guide** (section 3.1). Needs Q1 answered; Q2 can come later.
+**Step 1: Word triggers guide** (section 3.1). Reply wording (Q2) can come later.
 
-**Step 2: `/mat` autocomplete** (section 3.2). Needs Q3.
+**Step 2: `/mat` autocomplete** (section 3.2).
 
-**Step 3: Public `/faunastatus`** (section 3.3). Needs Q4 to Q6.
+**Step 3: Public `/faunastatus`** (section 3.3).
 
 **Step 4: Final pass** (section 3.4).
 
@@ -199,18 +203,17 @@ docs/DESIGN_DOC.md              updated at the end of each step
 
 Ask at the step shown and record the answer here, with the date.
 
-1. **Step 1, open.** Should trigger replies be able to name the person, e.g. `Acknowledged, {user}.`?
-   That is a small code change. Without it, replies are fixed text.
-2. **Step 1, open (can come later).** The text replies for the `fauna` and `insitor` triggers, in Fauna's
-   voice. Also: should replies be rarer than reactions? Today every response in a trigger has an equal
-   chance, so one reaction plus two replies means a reply two times in three. Making replies rarer would
-   be a code change.
-3. **Step 2, open.** When the ticker box is empty, show nothing, or the first 25 items alphabetically?
-4. **Step 3, open.** Do members see the same report as moderators, or a shorter one (for example
-   without the list of feature switches)?
-5. **Step 3, open.** Should `/faunastatus` have a per-person cooldown, like `/mat`?
-6. **Step 3, open.** Now that it is public, should moderators be able to switch `/faunastatus` off with
-   `/faunatoggle`, like the other public commands?
+1. **`{user}` in replies (settled 2026-12-12): not in 1.1.** Tartarus may want it later. What it would
+   take: trigger messages accept `{user}`, which Fauna fills in with a mention of the person who wrote
+   the message; the reply's allowed mentions permit that one person only; a test for both; and the guide
+   explains it. About 20 lines of code plus tests.
+2. **Reaction or reply (settled 2026-12-12):** Tartarus controls it by which list he fills in. Any choice
+   after that has equal chance. No code change. **Still open (can come later):** the reply wording for
+   the `fauna` and `insitor` triggers.
+3. **Empty ticker box (settled 2026-12-12):** show nothing until the first letter is typed.
+4. **`/faunastatus` report (settled 2026-12-12):** members see the same report as moderators.
+5. **`/faunastatus` cooldown (settled 2026-12-12):** yes, per person, like `/mat`.
+6. **`/faunastatus` switch (settled 2026-12-12):** no; it cannot be switched off.
 
 ## 7. Never do these
 
