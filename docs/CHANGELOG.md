@@ -9,6 +9,7 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-12 | Builders who add an idea to `docs/IDEAS.md` must tell Tartarus directly | He may not notice a new idea otherwise | 9 |
 | 2026-12-12 | Added this change log. Builders read `CLAUDE.md`, the build brief and this file before starting, and record every change here. The manual tests are opened only when adding PC tests. Nothing tells builders to open the design document; they ask Tartarus first if they must | Keep the change history in one short file that every builder reads, instead of in the long design document | 9 |
 | 2026-12-12 | `CLAUDE.md` and the build brief no longer tell builders to read the design document first | Tartarus wants builders to read only what they need | 9 |
 | 2026-12-12 | Decided for 1.1: trigger replies can contain `{user}`, which mentions (and pings only) the person who wrote the message | Tartarus wants replies that name the person | 8 |

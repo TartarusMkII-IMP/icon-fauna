@@ -44,7 +44,8 @@ Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first.
   with a clear message, then ask whether to push and whether to move to the next step. In the cloud,
   work that is not pushed can be lost when the session ends, so recommend pushing (to the working
   branch, never straight to `main`).
-- Do not add features beyond the brief. Ideas for later go in `docs/IDEAS.md`, not in the code.
+- Do not add features beyond the brief. Ideas for later go in `docs/IDEAS.md`, not in the code. If you add
+  anything to `docs/IDEAS.md`, tell Tartarus directly in your reply, because he may not notice it otherwise.
  
 ## Honesty and asking questions
 - When you make a claim, say whether you **inferred** it or **confirmed** it (from logs, test output, the
