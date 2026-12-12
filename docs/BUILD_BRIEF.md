@@ -5,7 +5,7 @@ brief that replaces the previous one. The 1.0 brief is kept in the Git history (
 this file in commit `acdcb89`).
 
 Sources: sections 2, 3 and 4 of the "Fauna 1.1 Feature Plan" (a Claude Doc), and Tartarus's answers
-recorded in section 6 below. Fauna 1.0 as built is described in `docs/DESIGN_DOC.md`.
+recorded in section 6 below. What has changed so far is in `docs/CHANGELOG.md`.
 
 | | |
 |---|---|
@@ -15,8 +15,8 @@ recorded in section 6 below. Fauna 1.0 as built is described in `docs/DESIGN_DOC
 
 ## 0. How to work through this brief
 
-1. Read the repo's `CLAUDE.md` first, then this whole brief, before writing any code. If
-   `docs/DESIGN_DOC.md` disagrees with this brief about 1.1, **this brief wins**. If this brief and `CLAUDE.md`
+1. Before writing any code, read the repo's `CLAUDE.md`, then this whole brief, then
+   `docs/CHANGELOG.md`. Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first. If this brief and `CLAUDE.md`
    seem to disagree, stop and ask Tartarus.
 2. Build the steps in section 5 **in order**. Do not start a step until the previous one is finished and
    Tartarus has said to continue.
@@ -43,8 +43,7 @@ Work does not wait for Tartarus's PC. Every step has two kinds of checks:
 ### 0.2 End of each step
 
 Run the cloud tests, summarize in a few plain sentences what was built and what the tests proved,
-update `docs/DESIGN_DOC.md` (the feature's description moves into its sections 2 and 3, and a line goes
-in the decision log), commit with a clear message, and ask Tartarus whether to push (to the working
+add the step's entries to `docs/CHANGELOG.md` (what changed and why, in plain words), commit with a clear message, and ask Tartarus whether to push (to the working
 branch, never straight to `main`) and whether to continue.
 
 ## 1. What 1.1 adds
@@ -184,7 +183,7 @@ gets a "please wait" reply only you see.
 ### 3.4 Final pass (step 4)
 
 Run every cloud test. Check that `docs/MANUAL_TESTS.md` has the complete 1.1 list (C1 onward) in one
-place, and that `docs/DESIGN_DOC.md` describes 1.1. Then tell Tartarus the round is ready for its PC
+place, and that `docs/CHANGELOG.md` records every 1.1 change and decision. Then tell Tartarus the round is ready for its PC
 tests, which he runs together with the 1.0 checks (B1 to B30) when he is back at the PC.
 
 ## 4. Files touched in 1.1
@@ -198,7 +197,7 @@ fauna/features/admin.py         /faunastatus opened to everyone (step 3), or a n
 fauna/features/help.py          /faunastatus moves to the public list (step 3)
 tests/                          new tests for each step
 docs/MANUAL_TESTS.md            new "Fauna 1.1" section, C1 onward
-docs/DESIGN_DOC.md              updated at the end of each step
+docs/CHANGELOG.md               an entry for every change, in the same commit
 ```
 
 ## 5. Build order

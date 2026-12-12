@@ -19,6 +19,7 @@ how she is built, and why. It describes version 1.0 as it was actually built.
   file and the brief disagree about what is being built, the brief wins (see `CLAUDE.md`), and this file
   is corrected when the step is done.
 - `docs/TRIGGERS_GUIDE.md`: how to add word triggers and replies by hand.
+- `docs/CHANGELOG.md`: every change and decision, newest first.
 - `docs/MANUAL_TESTS.md`: the live checks Tartarus runs on his PC. `docs/FIRST_RUN.md`: the guide for the
   first run on that PC.
 - `config.example.toml`: the settings template, including every phrase Fauna says.
@@ -454,43 +455,11 @@ Ideas and plans for later versions are kept out of this reference until they are
   `docs/BUILD_BRIEF.md` (2026-12-12). Nothing in it is built yet.
 - Smaller ideas go in `docs/IDEAS.md` (per `CLAUDE.md`; the file is created when the first idea is noted).
 
-Once a 1.1 feature is built, its description moves into sections 2 and 3 of this file.
+Changes after 1.0 are recorded in `docs/CHANGELOG.md`. This file is updated only when Tartarus asks.
 
 ## 17. Decision log
 
-| Date | Decision | Reasoning | Alternatives considered |
-|---|---|---|---|
-| 2026-12-02 | Private bot for the ICON Discord only | Tartarus controls the server; no public-bot verification or privacy policy needed | Public bot anyone can invite |
-| 2026-12-02 | Named Fauna: a sci-fi AI persona, but a plain bot with no AI | Fits the theme; gentle but mechanical voice | A real AI assistant |
-| 2026-12-02 | Prices come only from refined-prices, pulled to our own copy every 6 hours; no FIO calls | razenpok already pulls FIO regularly for everyone; no database lookup per command | Querying FIO directly |
-| 2026-12-02 | Data is stale after 2 days: a warning on /mat plus a one-time admin notice; every failed pull alerts admins | 7-day averages don't need precision; refined-prices gaps of about 24 hours would trip a tighter limit | Stale at 24 hours |
-| 2026-12-02 | /mat reply is a public embed that credits refined-prices in the footer | Visible to everyone; an embed leaves room for images later | Plain message |
-| 2026-12-02 | 20-second per-person cooldown on /mat, with an ephemeral "too soon" reply | Limits spam without cluttering the channel | Global cooldown; self-deleting message |
-| 2026-12-02 | No DMs: only a welcome post with an @mention in the welcome channel | Same message without Discord's rule on contacting users | Intro DM; opt-in DM button |
-| 2026-12-02 | No member data kept; rejoiners get a new welcome; other bots ignored | Simplicity | A list of welcomed users |
-| 2026-12-02 | Moderators get the admin commands and a switch for every feature; /faunasay is owner only | Tartarus trusts the moderators | Admin-only for everything |
-| 2026-12-02 | Python, agent-written with explanatory comments, built with Claude Code | Tartarus wants to learn from the code | JavaScript (discord.js) |
-| 2026-12-02 | Settings, phrases and credits text live in one config file in labeled sections; token entered by hand | Easy to find and edit; token never in the code or on GitHub | Settings inside the code |
-| 2026-12-02 | Develop in Claude Code in the cloud with a separate test server and test bot; private GitHub repo; deploy later to a friend's server | Keeps ICON untouched while testing; GitHub allows rollback | Testing in a channel in ICON |
-| 2026-12-02 | Word triggers moved into 1.0; only the first matching trigger fires; per-channel text cooldown | Simple enough for the first version | Parked for later |
-| 2026-12-02 | Friend's server, with a shell login for deploying; OS still unknown | Enough access to deploy | Hosting elsewhere |
-| 2026-12-02 | Assume permission from razenpok to use refined-prices; credit razenpok | Low load and credit given | Asking first |
-| 2026-12-02 | Error log kept forever in its own file | Errors only, so it stays small | Rotating log |
-| 2026-12-02 | Item names in materials.csv with exactly four columns (ticker, fio_name, readable_name, category); names and categories from ManhimOne's hand-checked list; credits outside the CSV | More accurate than our own review; the file may be shared with the community | Our own table; extra columns |
-| 2026-12-02 | A build brief (`docs/BUILD_BRIEF.md`) and `CLAUDE.md` guide the build; the brief wins over this file | One precise specification for the agent | Building straight from this file |
-| 2026-12-06 | /mat footer time is the embed's own timestamp, shown in each reader's local time | Discord can't convert times inside footer text, but converts the embed timestamp | A fixed UTC time in the footer text |
-| 2026-12-06 | The target row on /mat is labeled just "10%" | Shorter | "Target production (10%)" |
-| 2026-12-06 | The /mat market is a dropdown of the six exchange codes | No typos; shows the choices | Typed market code |
-| 2026-12-06 | Moderator commands named /faunastatus, /faunapull, /faunatoggle | Chosen by Tartarus from Claude's proposal | |
-| 2026-12-06 | /faunapull still works while the scheduled pull is switched off | Moderators can always pull by hand | Blocked while off |
-| 2026-12-06 | The stale warning and notice are worked out from the data's age, not the status flag | During a long outage the flag says "failed", which would have hidden the warning | Using the flag only |
-| 2026-12-06 | Messages others can see are in Fauna's first person, but sparingly | Fits a classic, mechanical AI | Neutral wording; frequent self-reference |
-| 2026-12-06 | Triggers ignore capitals and match inside longer words | Triggers are for fun; misfires are fine | Whole words only |
-| 2026-12-06 | "Insitor" gets a reaction with the ICLOGO emoji, not a posted emoji | Tartarus's choice; text replies come later | Posting the emoji as a reply |
-| 2026-12-06 | The price download runs inside the bot, not as a separate job | One program to start and keep running | A separate updater process |
-| 2026-12-12 | In ICON, Fauna gets the normal moderator role plus a custom moderator role | Many permissions, but nothing dangerous or that cannot be cleaned up | A minimal custom role only |
-| 2026-12-12 | No backups beyond GitHub; no success criteria needed | Nothing stored is precious; a small community bot | Scheduled backups; measured goals |
-| 2026-12-12 | This document rewritten from a Q&A template into a reference matching the built 1.0 | The template no longer matched what was built | Patching the old template |
+Moved to `docs/CHANGELOG.md` on 2026-12-12. Every change and decision is recorded there from now on.
 
 ## Revision history
 

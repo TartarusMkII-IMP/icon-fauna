@@ -12,7 +12,10 @@ you are doing, and add robust comments to code.
 2. `docs/BUILD_BRIEF.md`: the full specification, the build order, and the checks for each step.
    Build strictly in that order. Do not start a step until the previous one is finished and Tartarus has
    said to continue.
-3. `docs/MANUAL_TESTS.md`: the live checks Tartarus runs himself (see "Testing" below).
+3. `docs/CHANGELOG.md`: every change and decision so far, newest first.
+4. `docs/MANUAL_TESTS.md`: the live checks Tartarus runs himself (see "Testing" below).
+
+Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first.
  
 ## Hard rules (never break these)
 - **The bot token is a secret.** It lives only in `config.toml`, which is git-ignored. Never put a token
@@ -34,6 +37,8 @@ you are doing, and add robust comments to code.
   GitHub. Reading files and running tests never needs asking.
 - When the brief is ambiguous, ask a short question instead of guessing. Known open points are listed
   in the brief under "Questions to settle".
+- Record every change in `docs/CHANGELOG.md` (newest first, plain words, with the reason), in the same
+  commit as the change.
 - At the end of each build step: run the tests, summarize what was built in a few sentences, commit
   with a clear message, then ask whether to push and whether to move to the next step. In the cloud,
   work that is not pushed can be lost when the session ends, so recommend pushing (to the working
@@ -88,5 +93,20 @@ change is in a pull request, a link to it (the link does not count toward the 10
 - The sandbox may not be able to reach Discord or the price source, and the bot only runs while the
   session is open. If a connection is blocked, say so plainly and stop; do not try to get around the
   network limits. The data-logic tests do not need a connection.
-- The folder layout is in `docs/DESIGN_DOC.md`, section 8.
+- Folder layout:
+
+  ```
+  fauna/__main__.py      starts Fauna, with plain-language start-up checks
+  fauna/bot.py           the Discord connection; plugs in each feature; runs the price download
+  fauna/config.py        loads and checks config.toml
+  fauna/prices.py        download, status flag, lookups, the 10% math
+  fauna/names.py         loads materials.csv
+  fauna/state.py         reads and writes data/state.json
+  fauna/features/        one file per feature: welcome, mat, admin, alerts, say, credits, help, triggers
+  tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
+  data/materials.csv     item names (committed)
+  data/CREDITS.md        data credits (committed)
+  config.example.toml    settings template (committed, no secrets)
+  docs/                  brief, change log, manual tests, guides
+  ```
  
