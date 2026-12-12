@@ -13,7 +13,8 @@ you are doing, and add robust comments to code.
    Build strictly in that order. Do not start a step until the previous one is finished and Tartarus has
    said to continue.
 3. `docs/CHANGELOG.md`: every change and decision so far, newest first.
-4. `docs/MANUAL_TESTS.md`: the live checks Tartarus runs himself (see "Testing" below).
+
+Open `docs/MANUAL_TESTS.md` (the live checks Tartarus runs himself) when you add or list PC tests.
 
 Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first.
  

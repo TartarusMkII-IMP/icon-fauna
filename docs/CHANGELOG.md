@@ -2,17 +2,14 @@
 
 Every change to Fauna is recorded here: what changed, when, and why. Newest first.
 
-**For builders:** read this file before you start, together with `CLAUDE.md` and
-`docs/BUILD_BRIEF.md`. Add an entry for every change you make (code, settings, wording, tests that
-matter, and documents that change how Fauna or the build works), in the same commit as the change.
-Write it in plain words, as Tartarus would notice it. Record decisions Tartarus makes too, with the
-reason. Do not open `docs/DESIGN_DOC.md` to do this.
+**For builders:** log every change here (code, settings, wording, and documents that change how Fauna
+or the build works) in the same commit, in plain words with the reason. Record Tartarus's decisions too.
 
 ## 1.1 (being built)
 
 | Date | Change | Why | PR |
 |---|---|---|---|
-| 2026-12-12 | Added this change log. Builders now read `CLAUDE.md`, the build brief and this file before starting, and record every change here. Nothing tells them to open the design document; they ask Tartarus first if they must | Keep the change history in one short file that every builder reads, instead of in the long design document | 9 |
+| 2026-12-12 | Added this change log. Builders read `CLAUDE.md`, the build brief and this file before starting, and record every change here. The manual tests are opened only when adding PC tests. Nothing tells builders to open the design document; they ask Tartarus first if they must | Keep the change history in one short file that every builder reads, instead of in the long design document | 9 |
 | 2026-12-12 | `CLAUDE.md` and the build brief no longer tell builders to read the design document first | Tartarus wants builders to read only what they need | 9 |
 | 2026-12-12 | Decided for 1.1: trigger replies can contain `{user}`, which mentions (and pings only) the person who wrote the message | Tartarus wants replies that name the person | 8 |
 | 2026-12-12 | Decided for 1.1: Tartarus chooses reaction or reply per trigger by which list he fills in; any choice after that has an equal chance. No code change | Already how triggers work | 8 |
