@@ -9,6 +9,9 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-12 | Decided for 1.1: `/faunastatus` moves into its own module, `fauna/features/status.py` (the brief now says so instead of "propose it") | It is no longer a moderator command, so it no longer belongs in `admin.py` | |
+| 2026-12-12 | The build brief no longer restates the rules in `CLAUDE.md`; it just says to read `CLAUDE.md` | Repeating them is pointless and let the two drift apart (the brief listed "no DMs" as a `CLAUDE.md` rule, but `CLAUDE.md` does not have it) | |
+| 2026-12-12 | Pushing: changes reach `main` only through a pull request. On any other branch, builders may commit, push and open a pull request without asking. `CLAUDE.md` and the brief no longer say to ask before pushing | Tartarus's choice; he reviews and merges | |
 | 2026-12-12 | Builders who add an idea to `docs/IDEAS.md` must tell Tartarus directly | He may not notice a new idea otherwise | 9 |
 | 2026-12-12 | Added this change log. Builders read `CLAUDE.md`, the build brief and this file before starting, and record every change here. The manual tests are opened only when adding PC tests. Nothing tells builders to open the design document; they ask Tartarus first if they must | Keep the change history in one short file that every builder reads, instead of in the long design document | 9 |
 | 2026-12-12 | `CLAUDE.md` and the build brief no longer tell builders to read the design document first | Tartarus wants builders to read only what they need | 9 |
