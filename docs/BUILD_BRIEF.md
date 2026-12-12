@@ -43,8 +43,8 @@ Work does not wait for Tartarus's PC. Every step has two kinds of checks:
 ### 0.2 End of each step
 
 Run the cloud tests, summarize in a few plain sentences what was built and what the tests proved,
-add the step's entries to `docs/CHANGELOG.md` (what changed and why, in plain words), commit with a clear message, and ask Tartarus whether to push (to the working
-branch, never straight to `main`) and whether to continue.
+add the step's entries to `docs/CHANGELOG.md` (what changed and why, in plain words), commit with a clear message, push to the working branch (changes reach `main` only through a pull
+request, as `CLAUDE.md` says), and ask Tartarus whether to continue.
 
 ## 1. What 1.1 adds
 
@@ -59,10 +59,7 @@ Everything in 1.0 keeps working exactly as before unless a step below says other
 
 ## 2. Unchanged rules
 
-All the hard rules in `CLAUDE.md` still apply: no AI, prices only from refined-prices, store almost
-nothing, ignore bots, one copy per token, no DMs, the token only in `config.toml`, every phrase in
-`config.toml`, errors only in `logs/errors.log`, each feature in its own module with plain testable
-functions apart from the Discord calls. No new dependencies are needed for 1.1; ask before adding any.
+Read `CLAUDE.md`: all of its rules still apply. No new dependencies are needed for 1.1; ask before adding any.
 
 The "store almost nothing" rule is under review in the plan (section 8). Until Tartarus decides,
 1.1 stores nothing new.
@@ -167,8 +164,9 @@ In 1.0, `/faunastatus` is moderator-only. In 1.1:
 - Move `/faunastatus` from the moderator list to the public list in `/faunahelp` (one row in the table
   in `fauna/features/help.py`), and update its descriptions in `[phrases.admin]` and `[phrases.help]` so
   they no longer say "Moderators:".
-- Consider moving `/faunastatus` into its own module (`fauna/features/status.py`), since it no longer
-  belongs with the moderator commands. Propose it to Tartarus first.
+- Move `/faunastatus` into its own module, `fauna/features/status.py`, since it no longer belongs with
+  the moderator commands (decided by Tartarus, 2026-12-12). `/faunapull` and `/faunatoggle` stay in
+  `fauna/features/admin.py`.
 
 **Cloud tests:** a non-moderator gets the report; a moderator still gets it; `/faunapull` and
 `/faunatoggle` still refuse non-moderators; the help lists show `/faunastatus` to everyone; plus the tests
@@ -193,7 +191,8 @@ docs/TRIGGERS_GUIDE.md          new: how to add triggers by hand (first version 
 fauna/features/triggers.py      {user} in replies (step 1)
 config.example.toml             trigger comment points to the guide; status cooldown; any new wording
 fauna/features/mat.py           ticker autocomplete (step 2)
-fauna/features/admin.py         /faunastatus opened to everyone (step 3), or a new status.py
+fauna/features/status.py        new: /faunastatus moved here and opened to everyone (step 3)
+fauna/features/admin.py         /faunastatus removed (step 3)
 fauna/features/help.py          /faunastatus moves to the public list (step 3)
 tests/                          new tests for each step
 docs/MANUAL_TESTS.md            new "Fauna 1.1" section, C1 onward
@@ -225,10 +224,6 @@ Ask at the step shown and record the answer here, with the date.
 
 ## 7. Never do these
 
-- Never use or add an AI/LLM feature.
+The hard rules in `CLAUDE.md` apply (see section 2). In addition:
+
 - Never DM anyone.
-- Never store or log message content, member lists or command history.
-- Never call FIO or any other price source.
-- Never put the token anywhere except `config.toml`.
-- Never commit anything listed as ignored in `CLAUDE.md`.
-- Never run two copies of the bot on one token.

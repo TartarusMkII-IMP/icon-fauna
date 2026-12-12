@@ -34,16 +34,18 @@ Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first.
  
 ## How to work with Tartarus
 - Explain things in plain language. Assume he has never used Git, Python or a terminal before.
-- Ask before: installing packages, deleting files, changing the structure in the brief, or pushing to
-  GitHub. Reading files and running tests never needs asking.
+- Ask before: installing packages, deleting files, changing the structure in the brief, or pushing
+  straight to `main`. Reading files and running tests never needs asking.
+- Changes reach `main` only through a pull request; never push straight to `main`. On any other
+  branch, you may commit, push and open a pull request without asking first. Tartarus reviews and
+  merges.
 - When the brief is ambiguous, ask a short question instead of guessing. Known open points are listed
   in the brief under "Questions to settle".
 - Record every change in `docs/CHANGELOG.md` (newest first, plain words, with the reason), in the same
   commit as the change.
 - At the end of each build step: run the tests, summarize what was built in a few sentences, commit
-  with a clear message, then ask whether to push and whether to move to the next step. In the cloud,
-  work that is not pushed can be lost when the session ends, so recommend pushing (to the working
-  branch, never straight to `main`).
+  with a clear message, push to the working branch (in the cloud, work that is not pushed can be lost
+  when the session ends), then ask whether to move to the next step.
 - Do not add features beyond the brief. Ideas for later go in `docs/IDEAS.md`, not in the code. If you add
   anything to `docs/IDEAS.md`, tell Tartarus directly in your reply, because he may not notice it otherwise.
  
