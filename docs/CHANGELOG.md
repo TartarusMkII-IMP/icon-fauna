@@ -1,0 +1,76 @@
+# Fauna change log
+
+Every change to Fauna is recorded here: what changed, when, and why. Newest first.
+
+**For builders:** log every change here (code, settings, wording, and documents that change how Fauna
+or the build works) in the same commit, in plain words with the reason. Record Tartarus's decisions too.
+
+## 1.1 (being built)
+
+| Date | Change | Why | PR |
+|---|---|---|---|
+| 2026-12-12 | Builders who add an idea to `docs/IDEAS.md` must tell Tartarus directly | He may not notice a new idea otherwise | 9 |
+| 2026-12-12 | Added this change log. Builders read `CLAUDE.md`, the build brief and this file before starting, and record every change here. The manual tests are opened only when adding PC tests. Nothing tells builders to open the design document; they ask Tartarus first if they must | Keep the change history in one short file that every builder reads, instead of in the long design document | 9 |
+| 2026-12-12 | `CLAUDE.md` and the build brief no longer tell builders to read the design document first | Tartarus wants builders to read only what they need | 9 |
+| 2026-12-12 | Decided for 1.1: trigger replies can contain `{user}`, which mentions (and pings only) the person who wrote the message | Tartarus wants replies that name the person | 8 |
+| 2026-12-12 | Decided for 1.1: Tartarus chooses reaction or reply per trigger by which list he fills in; any choice after that has an equal chance. No code change | Already how triggers work | 8 |
+| 2026-12-12 | Decided for 1.1: `/mat` ticker suggestions start at the first letter typed (nothing for an empty box) | Tartarus's choice | 8 |
+| 2026-12-12 | Decided for 1.1: `/faunastatus` for everyone, the same report as moderators get, a 20-second per-person cooldown, and no on/off switch | Tartarus's choice | 8 |
+| 2026-12-12 | New build brief for 1.1 (replaces the 1.0 brief, which stays in the Git history at commit `acdcb89`) and a how-to guide for adding word triggers by hand (`docs/TRIGGERS_GUIDE.md`) | Each build round gets a new brief; Tartarus wants to add triggers himself | 8 |
+| 2026-12-07 | Decided: 1.1 work does not wait for the 1.0 PC test. Tests come in two classes: cloud tests Claude runs while building, and PC tests grouped into one list that Tartarus runs at the end | More work gets done while Tartarus is away from the PC | |
+
+## 1.0
+
+### Build history
+
+| Date | Change | PR |
+|---|---|---|
+| 2026-12-12 | Design document rewritten as a reference for 1.0, with Tartarus's answers on roles, welcome text and backups | |
+| 2026-12-06 | First-run guide for the PC test (`docs/FIRST_RUN.md`) | 7 |
+| 2026-12-06 | Step 7: word triggers (reactions and replies, per-channel text cooldown) | 7 |
+| 2026-12-06 | Step 6: `/faunasay`, `/faunacredits` and `/faunahelp` | 6 |
+| 2026-12-06 | Step 5: health alerts in the admin channel | 5 |
+| 2026-12-06 | Step 4: moderator commands (`/faunastatus`, `/faunapull`, `/faunatoggle`) and feature switches | 4 |
+| 2026-12-06 | Step 3: welcome post for new members | 4 |
+| 2026-12-06 | Step 2: `/mat` price lookup and the Discord connection | 3 |
+| 2026-12-06 | Step 1: settings loading, price download, status flag and item names | 2 |
+| 2026-12-06 | Step 0: project setup | 1 |
+| 2026-12-02 | Design document, build brief, manual tests, `CLAUDE.md` and `data/materials.csv` added | |
+
+### Decisions
+
+Copied from the design document's decision log on 2026-12-12. New decisions go in the sections above.
+
+| Date | Decision | Why | Instead of |
+|---|---|---|---|
+| 2026-12-12 | This document rewritten from a Q&A template into a reference matching the built 1.0 | The template no longer matched what was built | Patching the old template |
+| 2026-12-12 | No backups beyond GitHub; no success criteria needed | Nothing stored is precious; a small community bot | Scheduled backups; measured goals |
+| 2026-12-12 | In ICON, Fauna gets the normal moderator role plus a custom moderator role | Many permissions, but nothing dangerous or that cannot be cleaned up | A minimal custom role only |
+| 2026-12-06 | The price download runs inside the bot, not as a separate job | One program to start and keep running | A separate updater process |
+| 2026-12-06 | "Insitor" gets a reaction with the ICLOGO emoji, not a posted emoji | Tartarus's choice; text replies come later | Posting the emoji as a reply |
+| 2026-12-06 | Triggers ignore capitals and match inside longer words | Triggers are for fun; misfires are fine | Whole words only |
+| 2026-12-06 | Messages others can see are in Fauna's first person, but sparingly | Fits a classic, mechanical AI | Neutral wording; frequent self-reference |
+| 2026-12-06 | The stale warning and notice are worked out from the data's age, not the status flag | During a long outage the flag says "failed", which would have hidden the warning | Using the flag only |
+| 2026-12-06 | /faunapull still works while the scheduled pull is switched off | Moderators can always pull by hand | Blocked while off |
+| 2026-12-06 | Moderator commands named /faunastatus, /faunapull, /faunatoggle | Chosen by Tartarus from Claude's proposal | |
+| 2026-12-06 | The /mat market is a dropdown of the six exchange codes | No typos; shows the choices | Typed market code |
+| 2026-12-06 | The target row on /mat is labeled just "10%" | Shorter | "Target production (10%)" |
+| 2026-12-06 | /mat footer time is the embed's own timestamp, shown in each reader's local time | Discord can't convert times inside footer text, but converts the embed timestamp | A fixed UTC time in the footer text |
+| 2026-12-02 | A build brief (`docs/BUILD_BRIEF.md`) and `CLAUDE.md` guide the build; the brief wins over this file | One precise specification for the agent | Building straight from this file |
+| 2026-12-02 | Item names in materials.csv with exactly four columns (ticker, fio_name, readable_name, category); names and categories from ManhimOne's hand-checked list; credits outside the CSV | More accurate than our own review; the file may be shared with the community | Our own table; extra columns |
+| 2026-12-02 | Error log kept forever in its own file | Errors only, so it stays small | Rotating log |
+| 2026-12-02 | Assume permission from razenpok to use refined-prices; credit razenpok | Low load and credit given | Asking first |
+| 2026-12-02 | Friend's server, with a shell login for deploying; OS still unknown | Enough access to deploy | Hosting elsewhere |
+| 2026-12-02 | Word triggers moved into 1.0; only the first matching trigger fires; per-channel text cooldown | Simple enough for the first version | Parked for later |
+| 2026-12-02 | Develop in Claude Code in the cloud with a separate test server and test bot; private GitHub repo; deploy later to a friend's server | Keeps ICON untouched while testing; GitHub allows rollback | Testing in a channel in ICON |
+| 2026-12-02 | Settings, phrases and credits text live in one config file in labeled sections; token entered by hand | Easy to find and edit; token never in the code or on GitHub | Settings inside the code |
+| 2026-12-02 | Python, agent-written with explanatory comments, built with Claude Code | Tartarus wants to learn from the code | JavaScript (discord.js) |
+| 2026-12-02 | Moderators get the admin commands and a switch for every feature; /faunasay is owner only | Tartarus trusts the moderators | Admin-only for everything |
+| 2026-12-02 | No member data kept; rejoiners get a new welcome; other bots ignored | Simplicity | A list of welcomed users |
+| 2026-12-02 | No DMs: only a welcome post with an @mention in the welcome channel | Same message without Discord's rule on contacting users | Intro DM; opt-in DM button |
+| 2026-12-02 | 20-second per-person cooldown on /mat, with an ephemeral "too soon" reply | Limits spam without cluttering the channel | Global cooldown; self-deleting message |
+| 2026-12-02 | /mat reply is a public embed that credits refined-prices in the footer | Visible to everyone; an embed leaves room for images later | Plain message |
+| 2026-12-02 | Data is stale after 2 days: a warning on /mat plus a one-time admin notice; every failed pull alerts admins | 7-day averages don't need precision; refined-prices gaps of about 24 hours would trip a tighter limit | Stale at 24 hours |
+| 2026-12-02 | Prices come only from refined-prices, pulled to our own copy every 6 hours; no FIO calls | razenpok already pulls FIO regularly for everyone; no database lookup per command | Querying FIO directly |
+| 2026-12-02 | Named Fauna: a sci-fi AI persona, but a plain bot with no AI | Fits the theme; gentle but mechanical voice | A real AI assistant |
+| 2026-12-02 | Private bot for the ICON Discord only | Tartarus controls the server; no public-bot verification or privacy policy needed | Public bot anyone can invite |
