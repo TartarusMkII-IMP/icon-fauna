@@ -15,8 +15,8 @@ recorded in section 6 below. Fauna 1.0 as built is described in `docs/DESIGN_DOC
 
 ## 0. How to work through this brief
 
-1. Read `CLAUDE.md` first, then `docs/DESIGN_DOC.md` (what 1.0 does), then this whole brief, before
-   writing any code. Where they disagree about 1.1, **this brief wins**. If this brief and `CLAUDE.md`
+1. Read the repo's `CLAUDE.md` first, then this whole brief, before writing any code. If
+   `docs/DESIGN_DOC.md` disagrees with this brief about 1.1, **this brief wins**. If this brief and `CLAUDE.md`
    seem to disagree, stop and ask Tartarus.
 2. Build the steps in section 5 **in order**. Do not start a step until the previous one is finished and
    Tartarus has said to continue.

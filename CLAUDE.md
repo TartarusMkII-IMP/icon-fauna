@@ -12,9 +12,7 @@ you are doing, and add robust comments to code.
 2. `docs/BUILD_BRIEF.md`: the full specification, the build order, and the checks for each step.
    Build strictly in that order. Do not start a step until the previous one is finished and Tartarus has
    said to continue.
-3. `docs/DESIGN_DOC.md`: the original design document, for background only. **If it disagrees with the
-   brief, the brief wins.**
-4. `docs/MANUAL_TESTS.md`: the live checks Tartarus runs himself (see "Testing" below).
+3. `docs/MANUAL_TESTS.md`: the live checks Tartarus runs himself (see "Testing" below).
  
 ## Hard rules (never break these)
 - **The bot token is a secret.** It lives only in `config.toml`, which is git-ignored. Never put a token
