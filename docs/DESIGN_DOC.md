@@ -79,6 +79,8 @@ All wording shown here is the default. Every phrase lives in `config.toml` under
   > example, [ICON] TartarusMkII | IMP. You can change your nickname by typing /nick in any channel.
   > Thanks!
 
+  This wording is a placeholder. Tartarus will edit it by hand in `config.toml` when Fauna is deployed
+  to ICON.
 - The post can ping only the new member: no @everyone, no roles, nobody else.
 - Bots that join are ignored. Nobody is DMed.
 - The nickname format is only a reminder; Fauna does not enforce it.
@@ -259,8 +261,11 @@ refined-prices has tickers only, so readable names come from `data/materials.csv
 - **Bot permissions:** View Channels, Send Messages, Embed Links, Read Message History, Add Reactions,
   Mention Everyone. Nothing else, and no Administrator. Permission number for the invite link: `216128`.
 - **Scopes** for the invite link: `bot` and `applications.commands`.
-- **Admin channel:** only moderators can post there, so Fauna needs a role that can (the moderator role, or
-  better a custom role with only what she needs; a reminder is in the config file).
+- **Roles in ICON (decided 2026-12-12):** Fauna gets the normal moderator role and a custom moderator
+  role. Together they give her many permissions, but nothing dangerous and nothing Tartarus could not
+  clean up. The moderator role is also what lets her post in the admin channel. The permission list
+  above is what her own code needs; anything more comes from these roles. In the test server she only
+  needs a role that can post in the alerts channel.
 - **Gateway intents:** server information and messages, plus two privileged ones that must be switched on
   in the developer portal: **Server Members** (to see people join) and **Message Content** (to read
   messages for word triggers). Discord only requires approval for these at 100+ servers.
@@ -386,6 +391,8 @@ language and runs the cloud tests; Tartarus checks the behavior himself with the
 - Dependencies are pinned. Every few months, or when something breaks, upgrade one library at a time with
   Claude, run the cloud tests, then the PC tests.
 - No metrics, since no command history is kept.
+- **Backups:** none needed beyond GitHub (decided 2026-12-12). Nothing Fauna stores is precious: the
+  price copy downloads again and the feature switches are quick to set again.
 - Git history on GitHub serves as the change record. Fauna does not show a changelog.
 - If Tartarus stops maintaining her: shut Fauna down and tell members.
 
@@ -406,7 +413,7 @@ Likelihood and impact are first-pass estimates for Tartarus to adjust.
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Token leak | Low | High: someone could act as Fauna | Token only in `config.toml`, never on GitHub or in chat; private repo; reset it in the developer portal if it leaks |
-| Fauna's role is broader than she needs (moderator role) | Low | Medium | Use a custom role with only the permissions she needs; a reminder is in the config file |
+| Fauna's roles give her more than her code needs (moderator plus custom moderator role) | Low | Medium | Accepted on purpose: the roles hold nothing dangerous or that Tartarus could not clean up; her code only uses the six permissions in section 6 |
 | refined-prices stops updating, changes format, or goes away | Medium | High: /mat has no fresh data | Last good copy stays in use; stale warning and admin alerts; a broken download is rejected; "Failed lookup" names what is missing; ask razenpok. Switching to FIO would need a redesign |
 | Discord API or policy change | Low | Medium | Pinned versions; slash commands only; no DMs; upgrade one library at a time with the tests |
 | Abuse or spam of features | Low | Low | 20-second /mat cooldown; moderator switches; triggers ignore bots and have a per-channel text cooldown |
@@ -426,21 +433,16 @@ These are not settled yet. Each says when it needs an answer.
 **Before going live in ICON**
 
 2. **ICON's server (guild) ID** is not recorded anywhere yet. It is needed in the live `config.toml`.
-3. **Fauna's role in ICON:** the moderator role, or a custom role with only the permissions she needs
-   (recommended)?
-4. **The friend's server:** its operating system, how Tartarus logs in, how Fauna is installed and
+3. **The friend's server:** its operating system, how Tartarus logs in, how Fauna is installed and
    started there, and what restarts her after a crash or a reboot.
-5. **The Carl-bot welcome:** how to adjust it so new members get only one welcome.
+4. **The Carl-bot welcome:** how to adjust it so new members get only one welcome.
+5. **Welcome text:** a placeholder for now; Tartarus edits it by hand at deployment.
 6. **Credits text:** the current text is a placeholder for Tartarus to rewrite.
 7. **Profile picture:** still to be made and added by hand.
 
 **Whenever convenient**
 
 8. **Trigger text replies:** the feature is built, but there is no wording yet.
-9. **Success criteria:** how will we know Fauna is doing her job (for example, fewer price questions to
-   moderators)? Never filled in.
-10. **Backups:** nothing Fauna stores is precious (the price copy re-downloads; the state is a few
-    switches), so backups may not be needed beyond GitHub. Confirm.
 
 ## 16. After 1.0 (not part of 1.0)
 
@@ -484,6 +486,8 @@ Once a 1.1 feature is built, its description moves into sections 2 and 3 of this
 | 2026-12-06 | Triggers ignore capitals and match inside longer words | Triggers are for fun; misfires are fine | Whole words only |
 | 2026-12-06 | "Insitor" gets a reaction with the ICLOGO emoji, not a posted emoji | Tartarus's choice; text replies come later | Posting the emoji as a reply |
 | 2026-12-06 | The price download runs inside the bot, not as a separate job | One program to start and keep running | A separate updater process |
+| 2026-12-12 | In ICON, Fauna gets the normal moderator role plus a custom moderator role | Many permissions, but nothing dangerous or that cannot be cleaned up | A minimal custom role only |
+| 2026-12-12 | No backups beyond GitHub; no success criteria needed | Nothing stored is precious; a small community bot | Scheduled backups; measured goals |
 | 2026-12-12 | This document rewritten from a Q&A template into a reference matching the built 1.0 | The template no longer matched what was built | Patching the old template |
 
 ## Revision history
