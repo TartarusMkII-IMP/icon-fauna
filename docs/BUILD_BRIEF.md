@@ -51,7 +51,7 @@ branch, never straight to `main`) and whether to continue.
 
 | Step | Feature | Plan section | Code change? |
 |---|---|---|---|
-| 1 | A how-to guide for word triggers, so Tartarus can add triggers and replies by hand | 2 | No |
+| 1 | Word triggers: a how-to guide, and `{user}` in replies | 2 | Yes, small |
 | 2 | Autocomplete on the `/mat` ticker | 3 | Yes |
 | 3 | `/faunastatus` for everyone | 4 | Yes |
 | 4 | Final pass: all cloud tests, the PC test list, the docs | | No |
@@ -99,18 +99,29 @@ refuses a trigger with no words, or with no reactions and no messages. Both star
 2. Point to the guide from the comment above `[[triggers]]` in `config.example.toml`.
 3. Text reply wording: Tartarus writes it (section 6, Q2). Put any wording he gives into
    `config.example.toml`.
-4. Not in 1.1: a `{user}` placeholder in replies (Q1). Tartarus may want it later; it goes in
-   `docs/IDEAS.md`.
+4. A `{user}` placeholder in trigger replies (Q1), e.g. `Acknowledged, {user}.`
+   - Fauna replaces `{user}` with a mention of the person who wrote the message. A reply without
+     `{user}` is sent exactly as written.
+   - That reply may ping **only that one person**: no @everyone, no roles, no one else, even if the
+     reply text contains other mentions. Set `allowed_mentions` for it; all other replies keep the
+     bot-wide "ping nobody" default.
+   - Filling in the text is a plain function (reply text and the author's ID in, finished text out), so
+     it can be tested without Discord. Nothing about the person is stored.
+   - Add a section to `docs/TRIGGERS_GUIDE.md`, and update the guide's line that says replies can't ping
+     anyone.
 5. Choosing reaction or reply (Q2): no code change. A trigger with only `reactions` always reacts, one
    with only `messages` always replies, and one with both picks from all of them with equal chance. The
    guide must explain this clearly.
 
-**Cloud tests:** the guide's TOML examples load and pass the config check; existing trigger tests still
-pass.
+**Cloud tests:** the guide's TOML examples load and pass the config check; `{user}` is replaced with the
+author's mention (also when it appears twice); a reply without `{user}` is unchanged; the allowed
+mentions for a `{user}` reply permit only the author, and other replies permit no one; existing trigger
+tests still pass.
 
 **PC tests to add:** C1. Add a text reply to the `fauna` trigger in `config.toml` by following the guide,
 restart, and say "fauna" a few times: sometimes 👀, sometimes the reply, never two replies within 15
-seconds in one channel.
+seconds in one channel. C1b. Add a reply with `{user}`, restart, and trigger it: the reply mentions
+you (and pings you). Put `@everyone` in a test reply too: it must not ping everyone.
 
 ### 3.2 Autocomplete on the `/mat` ticker (step 2)
 
@@ -180,6 +191,7 @@ tests, which he runs together with the 1.0 checks (B1 to B30) when he is back at
 
 ```
 docs/TRIGGERS_GUIDE.md          new: how to add triggers by hand (first version exists; checked in step 1)
+fauna/features/triggers.py      {user} in replies (step 1)
 config.example.toml             trigger comment points to the guide; status cooldown; any new wording
 fauna/features/mat.py           ticker autocomplete (step 2)
 fauna/features/admin.py         /faunastatus opened to everyone (step 3), or a new status.py
@@ -191,7 +203,7 @@ docs/DESIGN_DOC.md              updated at the end of each step
 
 ## 5. Build order
 
-**Step 1: Word triggers guide** (section 3.1). Reply wording (Q2) can come later.
+**Step 1: Word triggers guide and `{user}`** (section 3.1). Reply wording (Q2) can come later.
 
 **Step 2: `/mat` autocomplete** (section 3.2).
 
@@ -203,10 +215,7 @@ docs/DESIGN_DOC.md              updated at the end of each step
 
 Ask at the step shown and record the answer here, with the date.
 
-1. **`{user}` in replies (settled 2026-12-12): not in 1.1.** Tartarus may want it later. What it would
-   take: trigger messages accept `{user}`, which Fauna fills in with a mention of the person who wrote
-   the message; the reply's allowed mentions permit that one person only; a test for both; and the guide
-   explains it. About 20 lines of code plus tests.
+1. **`{user}` in replies (settled 2026-12-12): yes, in 1.1** (step 1, section 3.1 item 4).
 2. **Reaction or reply (settled 2026-12-12):** Tartarus controls it by which list he fills in. Any choice
    after that has equal chance. No code change. **Still open (can come later):** the reply wording for
    the `fauna` and `insitor` triggers.
