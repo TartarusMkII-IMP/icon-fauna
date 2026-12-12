@@ -14,9 +14,11 @@ how she is built, and why. It describes version 1.0 as it was actually built.
 **How the documents fit together**
 
 - This file: what Fauna is and why. Read this first to understand her.
-- `docs/BUILD_BRIEF.md`: the step-by-step build specification that 1.0 was built from. If this file and
-  the brief disagree about how 1.0 should behave, the brief wins (see `CLAUDE.md`), and this file should
-  be corrected.
+- `docs/BUILD_BRIEF.md`: the build specification for the current build round (now 1.1). Each round gets
+  a new brief that replaces the last; the 1.0 brief is in the Git history (commit `acdcb89`). If this
+  file and the brief disagree about what is being built, the brief wins (see `CLAUDE.md`), and this file
+  is corrected when the step is done.
+- `docs/TRIGGERS_GUIDE.md`: how to add word triggers and replies by hand.
 - `docs/MANUAL_TESTS.md`: the live checks Tartarus runs on his PC. `docs/FIRST_RUN.md`: the guide for the
   first run on that PC.
 - `config.example.toml`: the settings template, including every phrase Fauna says.
@@ -448,8 +450,8 @@ These are not settled yet. Each says when it needs an answer.
 
 Ideas and plans for later versions are kept out of this reference until they are built:
 
-- **Fauna 1.1** is being planned in its own Claude Doc ("Fauna 1.1" plan). Nothing in it is approved or
-  built yet.
+- **Fauna 1.1** is planned in its own Claude Doc ("Fauna 1.1" plan). Its build brief is
+  `docs/BUILD_BRIEF.md` (2026-12-12). Nothing in it is built yet.
 - Smaller ideas go in `docs/IDEAS.md` (per `CLAUDE.md`; the file is created when the first idea is noted).
 
 Once a 1.1 feature is built, its description moves into sections 2 and 3 of this file.

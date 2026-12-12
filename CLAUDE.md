@@ -90,5 +90,5 @@ change is in a pull request, a link to it (the link does not count toward the 10
 - The sandbox may not be able to reach Discord or the price source, and the bot only runs while the
   session is open. If a connection is blocked, say so plainly and stop; do not try to get around the
   network limits. The data-logic tests do not need a connection.
-- The folder layout is in `docs/BUILD_BRIEF.md`, section 2.
+- The folder layout is in `docs/DESIGN_DOC.md`, section 8.
  
