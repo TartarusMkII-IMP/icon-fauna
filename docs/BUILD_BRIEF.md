@@ -224,10 +224,6 @@ Ask at the step shown and record the answer here, with the date.
 
 ## 7. Never do these
 
-- Never use or add an AI/LLM feature.
+The hard rules in `CLAUDE.md` apply (see section 2). In addition:
+
 - Never DM anyone.
-- Never store or log message content, member lists or command history.
-- Never call FIO or any other price source.
-- Never put the token anywhere except `config.toml`.
-- Never commit anything listed as ignored in `CLAUDE.md`.
-- Never run two copies of the bot on one token.

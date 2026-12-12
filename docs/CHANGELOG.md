@@ -9,6 +9,7 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-12 | The build brief's "Never do these" list no longer restates `CLAUDE.md`'s rules; it keeps only "Never DM anyone", which `CLAUDE.md` does not have | Repeating `CLAUDE.md` is pointless. Tartarus prefers design rules in the brief and design document, with `CLAUDE.md` focused on how to work | 10 |
 | 2026-12-12 | Decided for 1.1: `/faunastatus` moves into its own module, `fauna/features/status.py` (the brief now says so instead of "propose it") | It is no longer a moderator command, so it no longer belongs in `admin.py` | |
 | 2026-12-12 | The build brief no longer restates the rules in `CLAUDE.md`; it just says to read `CLAUDE.md` | Repeating them is pointless and let the two drift apart (the brief listed "no DMs" as a `CLAUDE.md` rule, but `CLAUDE.md` does not have it) | |
 | 2026-12-12 | Pushing: changes reach `main` only through a pull request. On any other branch, builders may commit, push and open a pull request without asking. `CLAUDE.md` and the brief no longer say to ask before pushing | Tartarus's choice; he reviews and merges | |
