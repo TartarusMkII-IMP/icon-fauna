@@ -1,255 +1,493 @@
-# Discord Bot "Fauna" Design Doc
+# Fauna design document
 
-A pre-planning checklist. Fill in the blanks, check things off, and mark anything you're unsure about as an open question in Section 15. Skip what doesn't apply, but skip it on purpose.
+**What this is:** the reference description of Fauna, the ICON community's Discord bot: what she does,
+how she is built, and why. It describes version 1.0 as it was actually built.
 
-**Bot name:** Fauna  **Owner: **ICON  **Status:** Draft  **Last updated:** 2026-12-02
+| | |
+|---|---|
+| Bot | Fauna |
+| Owner | Tartarus (GitHub: TartarusMkII-IMP), for the ICON community |
+| Version described | 1.0 |
+| Status | All 1.0 features built and merged into `main` (2026-12-06). 140 automated tests pass. The live checks on Tartarus's PC (`docs/MANUAL_TESTS.md`, B1 to B30) have not been run yet. Not deployed to ICON yet. |
+| Last updated | 2026-12-12 |
 
-## 1. Purpose and Scope
+**How the documents fit together**
 
-- [ ] One-sentence pitch: This bot helps ICON Discord members check Prosperous Universe (PrUn) prices and plan bases with the production math, and it greets new users.
-- [ ] The problem it solves: price checks and base-planning math (e.g. how much of an item to produce and still stay profitable).
-- [ ] Success criteria (how will you know it's working? e.g. fewer mod pings, more event signups)
-- [ ] Non-goals: not actually AI (no LLM or free-form language understanding); it only presents an assistant-style persona and handles basic interaction.
-- [ ] Private: built only for the ICON Discord, which you control. Not a public bot, so no invite-for-anyone, verification, or public privacy policy needs for now.
-- [ ] Is it a hobby project, a community tool, or something you might maintain long term?
+- This file: what Fauna is and why. Read this first to understand her.
+- `docs/BUILD_BRIEF.md`: the step-by-step build specification that 1.0 was built from. If this file and
+  the brief disagree about how 1.0 should behave, the brief wins (see `CLAUDE.md`), and this file should
+  be corrected.
+- `docs/MANUAL_TESTS.md`: the live checks Tartarus runs on his PC. `docs/FIRST_RUN.md`: the guide for the
+  first run on that PC.
+- `config.example.toml`: the settings template, including every phrase Fauna says.
+- Plans for later versions are not in this file except for a short pointer in section 16.
 
-## 2. Users and Audience
+---
 
-- [ ] Who uses it: everyone in the ICON Discord, including new members arriving for the first time
-- [ ] Expected scale: one server (ICON); scale is not known yet and does not need to be settled for v1
-- [ ] Who can see or trigger what: /mat, /faunacredits and /faunahelp are open to everyone (/faunahelp shows moderators an extra list); moderator-only commands are listed in Section 9, and /faunasay is for you only
-- [ ] Languages or accessibility needs
-- [ ] Age and sensitivity of the audience (affects safety and data choices)
+## 1. Summary
 
-## 3. Features and Commands
+Fauna is a private Discord bot for the ICON community in the MMO Prosperous Universe (PrUn). She:
 
-List each feature as its own item, then fill in the sub-checklist.
+- welcomes new members in the welcome channel,
+- answers `/mat` price and volume lookups, using a downloaded copy of the refined-prices data,
+- reacts to a few trigger words,
+- gives moderators a few commands to check her price data and switch her features on and off,
+- warns moderators when her price data has a problem.
 
-- [ ] Core features (v1): a welcome post in #welcome-mat that @mentions the new member, a /mat price and volume lookup (no DMs), and word triggers
-- [ ] FaunaSay command (owner only): you run it with a plain-text message and Fauna posts it as herself, as though you speak through her. Only your user ID (87596565149028352) can use it, checked on every use. Typed as /faunasay \[channel\] \[text\] (Discord requires lowercase command names). It posts the text in the chosen channel. Mentions work as typed, including @everyone, as long as Fauna has the Mention Everyone permission; there are no extra checks and no handling for a failed post, since you will see it and check her permissions yourself. The channel is chosen with Discord's channel picker, not typed as an ID.
-- [ ] FaunaCredits command: anyone can run it (typed as /faunacredits). Fauna prints a credits message thanking the people who have helped. The text is pre-written in the config file, in its own clearly labeled spot so it is easy to find; a placeholder for now
+**What she is not**
 
-  FaunaHelp command: anyone can run it (typed as /faunahelp). Fauna checks the roles of the person who ran it and replies with ephemeral messages (only they see them), each command with a one-line description and an example (for example /mat rat nc1). Everyone gets a first message listing the public commands. Members with the @moderator role get a second, separate ephemeral message listing the usual public commands plus the moderator-only ones; the second message does not replace the first. Ordinary members get only the first. /faunasay is listed only for you (the owner)
-- [ ] Word triggers: Fauna reads messages and, when one contains a trigger word or phrase from a list in the config file, responds with an emoji reaction or a posted message (including server emojis), chosen at random from the responses listed for that trigger. Each message fires only the first matching trigger in the list. Examples: "Fauna" gets an eyes emoji reaction; "Insitor" gets the matching server emoji posted. Fauna ignores bots, including herself. Text responses have a cooldown per channel, set by a variable in the config file (starting at 15 seconds); emoji reactions have none, if possible. Adding a trigger means adding an entry to the list in the config file
-- [ ] Nice-to-have features (v2+): fuller base-planning math (v1 /mat only shows the 10% production target); other future capabilities not yet defined
-- [ ] /mat output: full item name (e.g. basic rations), 7-day VWAP on the chosen market (IC1 in the example), 7-day volume, and 7-day volume divided by 7 as an estimate of daily volume (fields VWAP7D, Traded7D, AverageTraded7D), then the embed footer: "Data updated @ \[time\] via refined-prices". It also shows 10% of the estimated daily volume as the target production. Items with no trades in 7 days (empty or zero values) show "No trades in 7d" instead. If the data is stale (over 2 days old), the reply adds a warning saying so. Failure behavior: Fauna prints a message explaining that it can't do something
-- [ ] Interaction types to use: slash commands for v1 (e.g. /mat rat); others (autocomplete, buttons): \_\_\_\_
-- [ ] Passive behavior: on member join, post a welcome in #welcome-mat (ID 1523593036578295870) that @mentions the new member, and send no DM. The welcome points to the rules (#rules, ID 1523592383667900446) and gives a general mention of the nickname format "\[CLAN\] User Name | company code" (example: "\[ICON\] TartarusMkII | IMP"), with no enforcement. Bots that join are ignored
-- [ ] Command naming: /mat, the same name as the in-game command, taking a material ticker and an optional market code; if no market is given it defaults to IC1 (e.g. /mat rat, or /mat rat nc1)
-- [ ] Cooldowns: /mat has a 20-second cooldown per person. If someone runs it too soon, Fauna replies with an ephemeral message (only they see it), so nothing needs to be deleted
-- [ ] Scheduled or recurring jobs (reminders, announcements, cleanups)
-- [ ] Integrations: price data from refined-prices (our own periodically downloaded copy of all.json, not FIO), using the 7-day volume weighted average. Default market IC1, with the option to choose another market. all.json has a section per exchange code (IC1 Hortus, NC1 Moria, CI1 Benten, AI1 Antares I). Verified in the file: each entry has VWAP7D, Traded7D and AverageTraded7D (empty when an item had no trades in 7 days). The file also covers CI2 (Arclight) and NC2 (Hubur). Gap: it has tickers only, no full item names, so names come from data/materials.csv with four columns: ticker, fio\_name, readable\_name, category (see the decision log). Limits, costs, keys: no key or cost. The file is about 1.4 MB, pulled 4 times a day (roughly 170 MB a month), tiny next to GitHub's soft 100 GB a month limit for Pages sites
+- **Not AI.** No language models, no free-form understanding. She is a plain bot that presents a
+  sci-fi AI persona.
+- **Not public.** She is built for the one ICON server, which Tartarus controls. No invite-for-anyone,
+  no Discord verification, no public privacy policy.
+- **She never sends direct messages (DMs).** She only posts in server channels and replies to commands
+  (an "ephemeral" reply, which only the person who ran the command can see, is not a DM).
 
-**Welcome post (#welcome-mat), where {User} becomes an @mention of the new member:**
+**Audience:** everyone in the ICON Discord, including new members arriving for the first time. One
+server; the expected number of users is not known and does not matter for 1.0.
 
-> Hello {User}, welcome to the Insitor Cooperative Operations Network! Our rules are here: (link to rules channel). Please remember to update your name to the correct format: (CORP) (Usr Name) | (Company). So for example, \[ICON\] TartarusMkII | IMP. You can change your nickname by typing /nick in any channel. Thanks!
+## 2. Features at a glance
 
-Rules channel: #rules (ID 1523592383667900446).
+| Feature | How it starts | Who can use it | Reply visible to |
+|---|---|---|---|
+| Welcome post (3.1) | a member joins | automatic | everyone in the welcome channel |
+| `/mat [ticker] [market]` price lookup (3.2) | slash command | everyone | everyone (cooldown notice: only the person) |
+| `/faunastatus`, `/faunapull`, `/faunatoggle` (3.3) | slash commands | `@moderator` role | only the moderator |
+| Health alerts (3.4) | after each price pull | automatic | everyone who can see the admin channel |
+| `/faunasay [channel] [text]` (3.5) | slash command | owner only | the chosen channel |
+| `/faunacredits` (3.6) | slash command | everyone | everyone |
+| `/faunahelp` (3.7) | slash command | everyone (moderators and the owner see more) | only the person |
+| Word triggers (3.8) | any message | automatic | everyone in the channel |
 
-**Feature table (copy one row per feature):**
+All command names are lowercase because Discord requires it. Every feature except the health alerts
+has an on/off switch (see 3.3). A switched-off command answers "This function is currently disabled."
+(only the person sees it).
 
-| Feature | Trigger | Who can use it | Inputs | Output | Priority |
-| --- | --- | --- | --- | --- | --- |
-|  |  |  |  |  | v1 / v2 |
+## 3. Features in detail
 
-## 4. Permissions, Intents, and Access
+All wording shown here is the default. Every phrase lives in `config.toml` under a labeled
+`[phrases.*]` section, so Tartarus can change it by hand and restart Fauna.
 
-- [ ] Minimum bot permissions: View Channel and Send Messages in #welcome-mat (ID 1523593036578295870) and in #admin-discussion-public (ID 1523600334793216070; only moderators can post there, so Fauna will be given the moderator role or a custom role; a reminder of this is kept in the config file), and no Administrator. Anything else: Embed Links (for the /mat embeds), Mention Everyone (so @everyone in /faunasay messages works; you check her permissions yourself); for word triggers: Read Message History, Add Reactions, and Send Messages wherever they work
-- [ ] OAuth2 scopes: `bot` and `applications.commands` at minimum
-- [ ] Gateway intents: Server Members (privileged), needed to detect new members joining for the welcome post. It is enabled in the developer portal, and approval is only required at 100+ servers
-- [ ] Message Content intent (privileged): needed in v1 so Fauna can read messages for word triggers. Switch it on in the developer portal; approval is only required at 100+ servers. She reads the text but stores none of it
-- [ ] Role hierarchy: not a concern for v1, since Fauna doesn't manage roles or change nicknames
-- [ ] Per-command permissions: /mat works in every channel where users can post, for everyone; admin and testing commands are moderator-only (role @moderator, ID 1524648130656731268); the FaunaSay command is for you only (user ID 87596565149028352)
-- [ ] DMs vs. servers: Fauna sends no DMs and only posts in server channels
-- [ ] Invite link generated with the exact permission set
+### 3.1 Welcome post
 
-## 5. Data and Storage
+- When someone joins, Fauna posts in the welcome channel (`[channels] welcome`), mentioning the new
+  member and linking the rules channel (`[channels] rules`).
+- Default text (`{user}` becomes an @mention, `{rules}` a link to the rules channel):
 
-- [ ] What data is stored: the price copy of all.json, an error log, the data status flag, and each feature's on/off state. Fauna remembers only the name of the user who triggered a welcome or a command, and discards it after the response
-- [ ] What data is NOT stored on purpose: any other per-user data, message content, and command history
-- [ ] Storage choice: our own local copy of the refined-prices all.json, refreshed every 6 hours by a job running alongside the bot; Fauna reads that copy for /mat, so no FIO calls
-- [ ] Data model: the all.json entries, keyed by FullTicker (e.g. RAT.IC1)
-- [ ] Per-server vs. global configuration: one server only; channel IDs (#welcome-mat, #rules, #admin-discussion-public) are kept in config
-- [ ] Retention: user names are discarded after each response; error log retention: \_\_\_\_
-- [ ] User data deletion or export: nothing per-user is kept, so none needed
-- [ ] Backups and restore testing
-- [ ] Migration plan for schema changes
+  > Hello {user}, welcome to the Insitor Cooperative Operations Network! Our rules are here: {rules}.
+  > Please remember to update your name to the correct format: [CLAN] User Name | company code. So for
+  > example, [ICON] TartarusMkII | IMP. You can change your nickname by typing /nick in any channel.
+  > Thanks!
 
-## 6. Architecture and Tech Stack
+- The post can ping only the new member: no @everyone, no roles, nobody else.
+- Bots that join are ignored. Nobody is DMed.
+- The nickname format is only a reminder; Fauna does not enforce it.
+- Someone who leaves and rejoins is welcomed again. Fauna keeps no list of welcomed people.
+- If the channel is missing or she cannot post there, she writes it to the error log (no member details)
+  and carries on.
 
-- [ ] Language and library: Python; library to confirm (discord.py is the usual choice)
-- [ ] Project structure: all settings (channel and role IDs, cooldowns, pull interval, stale threshold, default market) live in one separate config file that is easy to find. Fauna's phrases and message texts each live in their own clearly labeled section. All of it can be edited quickly by hand. Each feature is its own module, so new ones can be added later without reworking the rest
-- [ ] Processes: the Fauna bot plus a separate updater job that refreshes the price copy every 6 hours. One server, so no sharding
-- [ ] Config management: the bot token is a placeholder that you, as administrator, enter manually on deployment; it never goes in the code or in a chat. The test bot and the live Fauna each have their own token. Channel and role IDs live in the config file
-- [ ] Dependency list and version pinning
-- [ ] Error handling strategy: global handler, user-facing error messages, logged details
-- [ ] Async and concurrency concerns (blocking calls, long-running tasks, timeouts)
-- [ ] Handling Discord's rate limits and the 3-second interaction response window (defer for slow commands)
-- [ ] Version control: GitHub (account TartarusMkII-IMP), in a private repository, with a walkthrough planned since it's new to you
-- [ ] Building with AI agents: the code is agent-written, with comments on each section explaining its purpose and how it works, so you can read it and learn from it. How it is reviewed and tested before deploying: \_\_\_\_
+### 3.2 `/mat [ticker] [market]`
 
-## 7. User Experience and Interaction Design
+Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
 
-- [ ] Tone and personality: Fauna, themed as a sci-fi AI or virtual intelligence, though it is only a bot and not an actual agent. Her voice is gentle but still mechanical, like a classic sci-fi AI. Appearance: her profile picture is meant to look like a virtual anthropomorphic doe with a glowing green overlay, to be provided by hand later; the species may change
-- [ ] Response style: /mat replies are public, visible to everyone. Replies are embeds, since Fauna may later produce an embedded image; the "Data updated" line goes in the embed footer
-- [ ] Embed style: colors, icons, footer conventions
-- [ ] Help command or onboarding flow for new users
-- [ ] Confirmation steps for destructive actions
-- [ ] Error messages: unknown ticker: "Unknown ticker. Please try again." Failed lookup: "Failed lookup", followed by which piece of data is missing
-- [ ] Pagination or long-output handling (message length limit is 2,000 characters; embeds have their own limits)
-- [ ] Accessibility: readable without color, emoji-only meaning avoided, alt text where relevant
-- [ ] Mobile layout check (many members use phones)
+- **ticker** (required): typed freely, capitals ignored.
+- **market** (optional): a dropdown of the six exchange codes (IC1, NC1, CI1, AI1, CI2, NC2). If left out,
+  the default market from config is used (`IC1`).
+- **The reply is a public embed** (a card with a soft green side colour):
+  - Title: readable name, ticker and market, e.g. `Basic Rations (RAT) · IC1`.
+  - Fields: `7-day average price (VWAP)`, `7-day volume`, `Estimated daily volume`, and `10%`
+    (the target production: 10% of the estimated daily volume, two decimals). Numbers have thousands
+    separators, e.g. `81,824.14`. The 10% is a config value (`target_share`).
+  - Footer: `Data updated via refined-prices`, followed by the time refined-prices last updated that
+    entry. Discord shows that time in each reader's own local time zone.
+- **No trades in 7 days** (empty values, or a volume of 0): the numbers are replaced by
+  `No trades in 7d`. An empty value is never shown as a price of 0.
+- **Stale data** (the newest data is more than 2 days old): a warning line is added above the numbers:
+  `⚠ Notice: this price data is more than 2 days old and may be out of date.` This is worked out from
+  the age of the data itself, so it also shows while downloads are failing.
+- **Failure messages** (public, plain text):
+  - Ticker in neither the item list nor the price data: `Unknown ticker. Please try again.`
+  - Known ticker, but no entry on that market: `Failed lookup: no entry for CMK.IC1.`
+    (CMK is a real example: it is in the item list but has no price entries.)
+  - No price data downloaded yet: `Failed lookup: price data has not been downloaded yet.`
+- **Cooldown:** 20 seconds per person (config). Too soon gets an ephemeral reply:
+  `Please wait 12 more seconds before using /mat again.` The timers are kept in memory only and forget
+  each person once their cooldown is over.
+- Works in every channel where the person can use commands.
 
-## 8. Moderation, Safety, and Abuse Prevention
+### 3.3 Moderator commands
 
-- [ ] Abuse: /mat spam is limited by the 20-second cooldown per person. The welcome post happens once per join, so no cap is needed, and Carl-bot protects the server otherwise. A member who leaves and rejoins gets a new welcome, for simplicity: Fauna keeps no list of welcomed users. She ignores other bots joining
-- [ ] Input validation: unknown tickers get "Unknown ticker. Please try again."
-- [ ] Allowed mentions settings so the bot can't be tricked into mass pings
-- [ ] Audit logging for moderator-facing actions
-- [ ] Blacklist or block list for abusive users or servers
-- [ ] Escalation path: who handles reports about the bot
-- [ ] Handling of sensitive content (NSFW channels, age-gated spaces)
-- [ ] Any automated enforcement: false positive handling and appeal path
+Moderators are members with the `@moderator` role (`[roles] moderator`). Anyone else gets
+`Sorry, this command is for moderators only.` All replies are ephemeral (only the moderator sees them).
 
-## 9. Configuration and Administration
+- **`/faunastatus`:** shows the price data status (healthy, stale or failed), the time and age of the
+  newest data, the last pull's time and whether it worked, and every feature switch, e.g.
+  `welcome on · mat on · triggers on · …`. Times are shown in the reader's local time.
+- **`/faunapull`:** downloads fresh price data now. Replies `I am pulling fresh price data now…`, then
+  `Pull finished. My price data status: healthy.` It has one shared 20-second cooldown for all
+  moderators together, because the download is shared. It still works while the scheduled pull is
+  switched off, so moderators can always pull by hand.
+- **`/faunatoggle [feature] [on/off]`:** the feature is picked from a dropdown: `welcome`, `mat`,
+  `triggers`, `faunasay`, `faunacredits`, `faunahelp`, `pricepull`. Replies e.g. `welcome is now off.`
+  Switches are saved and survive a restart. Every feature starts switched on.
+  - Switching off `pricepull` stops the scheduled 6-hourly downloads, and with them the failed-pull
+    alerts.
+  - The moderator commands themselves cannot be switched off.
 
-- [ ] Settings moderators can change: per-feature on/off toggles, by command. Everything else (IDs, phrases) is edited by hand
-- [ ] How they change them: setup command, config command group, web dashboard (later)
-- [ ] Sensible defaults so the bot works with minimal setup
-- [ ] Per-feature on/off: every feature has a moderator-only command to toggle it
-- [ ] Admin-only commands: moderators only (role @moderator, ID 1524648130656731268). They include checking the age of the refined-prices data and any commands made for testing functions. A command to make the system pull new price data from refined-prices right now, also moderator-only, with a 20-second cooldown
-- [ ] Changelog: kept for our own purposes and packaged with the system; Fauna does not present it
+### 3.4 Health alerts
 
-## 10. Hosting and Deployment
+Fauna posts in the admin channel (`[channels] admin`: public to view, only moderators can post). These
+are normal posts that ping nobody.
 
-- [ ] Where it runs: built and tested in Claude Code in the cloud (a Linux sandbox that starts from the GitHub repo) during development, then on server space offered by a friend once it's ready
-- [ ] Budget: server space is offered by a friend
-- [ ] Process management and auto-restart: depends on the friend's server; to come back to: \_\_\_\_
-- [ ] Environments: Fauna and her system are built and tested in Claude Code in the cloud at first (the sandbox only runs her while a session is open, and it may not be able to reach Discord or the price source; if it cannot, we pick another place to test, such as a PC). Test location: a separate test server with a separate test bot (its own token); the channel IDs are swapped in the config file
-- [ ] Deployment steps: to write once we know the friend's server (a remote login is likely). To come back to: its operating system, how you log in, how the bot restarts, \_\_\_\_
-- [ ] Slash command registration strategy (guild-scoped while testing, global when ready; global updates can take time to propagate)
-- [ ] Rollback: code kept in GitHub (new to you, so a walkthrough is planned), so a broken update can be reverted
-- [ ] Uptime: meant to be up 24/7 on the friend's server, where you can use your instance freely
+- **After every failed pull** (while `pricepull` is on):
+  `⚠ Price data pull failed. I am still using the last good copy. To stop these alerts, switch off
+  scheduled price pulls with /faunatoggle pricepull off.`
+- **Once, when the data first goes stale:**
+  `⚠ Price data is stale: the newest data is more than 2 days old. /mat replies will show a warning
+  until it updates.`
+- **Once, when it is current again:** `✅ Price data is current again.`
+- The stale notice is never repeated while the data stays stale, even across a restart (remembered in
+  `data/state.json`).
+- If the admin channel cannot be found or posted in, the alert is written to the error log instead.
 
-## 11. Security
+### 3.5 `/faunasay [channel] [text]`
 
-- [ ] Bot token: a placeholder that you fill in manually on deployment, kept out of GitHub
-- [ ] Token rotation procedure if it leaks
-- [ ] `.gitignore` covers env files and local databases
-- [ ] Principle of least privilege for hosting accounts, database users, and API keys
-- [ ] Third-party API keys: none needed so far, since refined-prices is a public file
-- [ ] Dependency updates and vulnerability checks
-- [ ] Logs never contain the token or member information
-- [ ] Access: only you, for the developer portal, the GitHub repository, and the server Fauna runs from. Other moderators only run the moderator commands in Discord
+- Owner only: the user ID in `[users] owner` (Tartarus, 87596565149028352), checked on every use.
+  Anyone else gets `Sorry, this command is for the owner only.`
+- The channel is picked with Discord's channel picker. Fauna posts the text exactly as typed, as herself.
+  Then only the owner sees `Posted.`
+- Mentions work as typed, including @everyone, if Fauna has the Mention Everyone permission. There are no
+  extra checks: this is the owner's tool, and Tartarus checks her permissions himself.
 
-## 12. Compliance and Policy
+### 3.6 `/faunacredits`
 
-- [ ] Read and follow Discord's Developer Terms of Service and Developer Policy. Decided: Fauna sends no DMs, so the policy's rule against contacting users without their explicit permission (July 8, 2024 version) isn't a concern
-- [ ] Privacy policy and terms of service (needed for public bots and for verification)
-- [ ] Message content and user data usage disclosed honestly
-- [ ] Rules for storing or processing message content, especially anything involving AI or third-party services
-- [ ] Handling of minors' data and regional privacy laws (GDPR, CCPA) if public
-- [ ] Bot verification requirements at 75+ servers, and privileged intent approval at 100+
-- [ ] Licensing: refined-prices has no license of its own; the refined-prun extension repo is MIT-licensed, and the extension itself loads all.json from refined-prun.github.io/refined-prices (the URL we'd use). Open: ask razenpok to confirm bot use is fine
+Anyone can run it. Fauna posts the credits text from `config.toml` (`[credits] text`), publicly so
+everyone sees the thanks. The current text is a placeholder for Tartarus to rewrite:
 
-## 13. Testing and Quality
+> Fauna was built for the ICON community. Price data: refined-prices by razenpok. Item names and
+> categories: ManhimOne. Material list: FIO. Thank you to everyone who helped.
 
-- [ ] Test server with the test bot (its own token), including a role standing in for @moderator so the moderator commands can be tried
-- [ ] Manual test checklist per feature (happy path, edge cases, bad input)
-- [ ] Permission tests: does it behave correctly when the bot lacks a permission?
-- [ ] Automated tests: a small set covering the data logic only (reading all.json, empty values, the 10% math, the stale check), run with one command and kept a small share of the project
-- [ ] Load or spam test for rate-limit behavior
-- [ ] Failure tests: database down, API down, Discord outage, restart mid-task
-- [ ] Welcome flow test: ask someone else to join the test server (no spare account of your own). After testing there, no further trial period in ICON is planned
+### 3.7 `/faunahelp`
 
-**Full test checklist (run in the test server with the test bot):**
+Anyone can run it. All replies are ephemeral.
 
-- [ ] Start the bot and the data pull; Fauna shows as online in the member list
-- [ ] Have someone join: the welcome post appears in the welcome channel with an @mention and the rules link
-- [ ] Add a bot to the server: Fauna ignores it
-- [ ] /mat rat (no market given, so IC1 is used): the embed shows the full name, 7-day VWAP, 7-day volume, estimated daily volume, the 10% target, and the footer "Data updated @ \[time\] via refined-prices"
-- [ ] /mat with another market code (e.g. /mat rat nc1) works
-- [ ] /mat with a made-up ticker: "Unknown ticker. Please try again."
-- [ ] /mat for an item with no trades in 7 days: "No trades in 7d"
-- [ ] Run /mat twice within 20 seconds: the second gets an ephemeral cooldown reply
-- [ ] As a moderator: the data-age check, forced data pull, and each feature toggle work; as a non-moderator they are refused
-- [ ] Toggle the welcome off, have someone join (nothing is posted), then toggle it back on
-- [ ] Simulate stale data (e.g. lower the stale threshold in the test config): /mat adds the stale warning and one admin notice is posted; restore it and one recovery notice is posted
-- [ ] Simulate a failed pull (break the source address): an admin alert is posted; restore it
-- [ ] Restart the bot: the toggles and the data status are remembered
-- [ ] /faunasay: works for you, is refused for anyone else, and posts the text in the chosen channel as Fauna
-- [ ] /faunacredits prints the credits text from the config file; change the text in the config file, restart, and check it updates
+- **Everyone** gets one message, `Commands`, listing `/mat`, `/faunacredits` and `/faunahelp`, each with
+  a one-line description and, where useful, an example (e.g. `/mat rat nc1`).
+- **Moderators** also get a second, separate message, `Moderator commands`: the public commands plus
+  `/faunastatus`, `/faunapull` and `/faunatoggle`. It is sent as a follow-up, so it never replaces the
+  first.
+- **The owner** also sees `/faunasay`: in the moderator message if he is a moderator, otherwise in a
+  short `Owner command` message of its own.
+- The lists come from one table in the code (`fauna/features/help.py`), so a new command means one new
+  row. A test fails if a command is ever added without a help line. The descriptions live in
+  `[phrases.help]` in config.
 
-  /faunahelp: a regular member gets one ephemeral message listing the public commands; a moderator gets that plus a second, separate ephemeral message with the moderator commands (the second does not replace the first); /faunasay is listed only for the owner
-- [ ] Word triggers: a message with a trigger word gets its reaction or response; a message with two triggers gets only the first in the list; bots are ignored; a second text response in the same channel within the cooldown is skipped while reactions still work; changing the cooldown value in the config file takes effect after a restart
-- [ ] Check the error log has entries for the failures you caused, and no token or member information
+### 3.8 Word triggers
 
-## 14. Monitoring, Maintenance, and Support
+- Triggers are listed in `config.toml` as `[[triggers]]` blocks at the end of the file. Each has a name,
+  the words to look for, a list of emoji reactions and a list of text messages. Adding a trigger means
+  copying a block, nothing else.
+- On each message in the server: bots (including Fauna) are ignored. Triggers are checked from top to
+  bottom, and **only the first match fires**, once per message.
+- **Matching ignores capitals and also matches inside longer words** ("Faunas" matches "fauna"). This is
+  on purpose: triggers are for fun, so the odd misfire is fine.
+- One response is picked at random from that trigger's reactions and messages together.
+- **Text replies** share a cooldown per channel (15 seconds, config). **Reactions** have no cooldown.
+- Starting triggers:
+  - "fauna": 👀 reaction.
+  - "insitor": a reaction with the ICON logo server emoji, `<:ICLOGO:1526856504924307567>` (the name
+    `ICLOGO` is still to be confirmed, see section 15).
+- No text replies are configured yet. The feature supports them; Tartarus will add wording later.
+- If a reaction or reply fails (for example a server emoji from a server Fauna is not in), the error log
+  records the trigger name, the emoji or text, and Discord's reason. Fauna keeps running.
+- Fauna reads the message text to check it, but stores none of it.
 
-- [ ] Logging: errors only, for now
-- [ ] Error alerts: every 6 hours the system tries to download from refined-prices, then a check sets a status flag: healthy, stale (timestamps in the file over 2 days old), or download failed. If the feed fails, we wait for refined-prices to return. Fauna alerts admins after every failed pull, in case it signals a larger problem; a moderator can temporarily disable the data pull to stop the alerts. She also posts once when the data first goes stale, and once more when an update is current again, posting a notice in #admin-discussion-public (ID 1523600334793216070)
-- [ ] Health checks: no outside monitoring. You check whether Fauna shows as online in the member list and responds; the server's process manager restarts her after a crash (to settle with your friend's server)
-- [ ] Metrics: none for now, since no command history is kept
-- [ ] Support: players tell you directly about problems and feature requests; Fauna handles none of it
-- [ ] Maintenance: dependency versions are pinned. Revisit every few months or when something breaks, using Claude Code to upgrade one library at a time, run the tests, then run the full test checklist in Section 13
-- [ ] Plan for handling API deprecations
-- [ ] Plan if you stop maintaining it (shutdown notice, data cleanup)
+## 4. Fauna's voice and look
 
-## 15. Launch Plan and Roadmap
+- **Persona:** a sci-fi AI or virtual intelligence, though she is only a bot. Gentle but mechanical,
+  like a classic sci-fi AI. Short, calm sentences.
+- **First person, but sparing.** Any message other people can see (including the admin-channel alerts)
+  is written as Fauna speaking. She says "I" only when it naturally comes up, and does not keep
+  mentioning herself. Example: `⚠ Price data pull failed. I am still using the last good copy.`
+- The error log (seen only by whoever runs her) is plain technical notes, not in her voice.
+- **Look:** her profile picture is meant to be a virtual anthropomorphic doe with a glowing green overlay
+  (the species may change). Tartarus adds it by hand in the Discord developer portal; nothing in the code.
+  The `/mat` embed uses a soft green side colour to match.
 
-- [ ] v1 scope: welcome post, /mat, moderator commands and toggles, health alerts, /faunasay, /faunacredits, /faunahelp, and word triggers. Next step once this doc is finished: write a separate build brief for Claude Code (with Claude's help)
-- [ ] Build order: 1) config and data pull, 2) /mat, 3) welcome post, 4) moderator commands and toggles, 5) health alerts, 6) /faunasay, /faunacredits and /faunahelp, 7) word triggers. Target dates: none set
-- [ ] Launch: test in the separate test server, then go live in ICON; no expansion planned
-- [ ] Announcement plan and documentation (command list, FAQ, setup guide)
-- [ ] Feedback: players tell you directly
-- [ ] Parked ideas (v2+): none for now; word triggers moved into v1
+## 5. Data
 
-**Not in the first version:**
+### 5.1 Prices (refined-prices)
 
-- Autocomplete, buttons and other interaction types (slash commands only for now; revisit when we experiment with more embed elements)
+- **Source:** `https://refined-prun.github.io/refined-prices/all.json`, made by razenpok. Fauna never calls
+  FIO or any other price source. razenpok's service already pulls from FIO for everyone, so Fauna adds no
+  load to FIO and needs no key.
+- **Copy:** downloaded at start-up and then every 6 hours (config) to `data/prices.json`. About 1.4 MB per
+  download, 4 a day (roughly 170 MB a month).
+- **Safe download:** each download is checked (it must be a JSON list with the expected fields) and
+  written to a temporary file, then swapped in all at once. A failed or broken download never damages the
+  last good copy, which stays in use.
+- **What's in it:** one entry per item per exchange, 2,214 entries (369 items on 6 exchanges) in the copy
+  checked on 2026-12-06. Fields used: `MaterialTicker`, `ExchangeCode`, `FullTicker` (e.g. `RAT.IC1`,
+  the lookup key), `VWAP7D` (7-day volume-weighted average price), `Traded7D` (units traded in 7 days),
+  `AverageTraded7D` (`Traded7D / 7`, the estimated daily volume) and `Timestamp`. Items with no trades in
+  7 days have empty values.
+- **Exchanges:** `IC1` Hortus (ICON's home, the default), `NC1` Moria, `CI1` Benten, `AI1` Antares I,
+  `CI2` Arclight, `NC2` Hubur.
+- **Status flag**, worked out at start-up and after every download attempt:
+  - `failed`: the latest download failed, or there is no copy at all;
+  - `stale`: the newest `Timestamp` is more than 2 days old (config `stale_after_days`);
+  - `healthy`: otherwise.
+- The `/mat` stale warning and the stale alert are worked out from the data's age directly, so they
+  appear even while the flag says `failed`.
+- If refined-prices goes down, Fauna keeps using the last good copy and waits for it to come back.
 
-## 16. Open Questions and Decision Log
+### 5.2 Item names (`data/materials.csv`)
 
-**Open questions:**
+refined-prices has tickers only, so readable names come from `data/materials.csv`, which Tartarus owns.
 
-1. How you will review the agent-written code before deploying (Section 6): decided. Claude Code explains each build step in plain language and runs the automated tests; you then check the behavior yourself with the Section 13 test checklist, running a test version of the bot on your own PC against the test server, instead of reading the code line by line
-2. Walkthroughs still to do: the Discord developer portal and bot token, and the GitHub account and private repository
-3. Done: a separate build brief for Claude Code (docs/BUILD\_BRIEF.md) and a CLAUDE.md for the repository are written; remaining is putting them in the repo and starting the build
+- UTF-8, header row, exactly four columns, read by header name: `ticker` (lookup key), `fio_name` (FIO's
+  internal name, typos kept on purpose, never "fixed"), `readable_name` (what players see), `category`.
+- 370 items. Names and categories were checked by hand by ManhimOne; tickers and FIO names come from FIO.
+- If the file is missing, empty or has other columns, Fauna stops at start-up and asks for a correct file.
+  She never invents names.
+- A ticker that has prices but is not in the file is shown as the bare ticker.
+- Credit for the data lives in `data/CREDITS.md`, never inside the CSV, so the file can be shared with the
+  PrUn community.
 
-**Decisions made (record what, why, and when):**
+## 6. Permissions, intents and IDs
 
-| Date | Decision | Reasoning | Alternatives considered |
-| --- | --- | --- | --- |
-| 2026-12-02 | Private bot for the ICON Discord only | You control the server; no public-bot verification or privacy policy needed | Public bot anyone can invite |
-| 2026-12-02 | Named Fauna: a sci-fi AI persona, but a plain bot with no AI | Fits the theme; gentle but mechanical voice | A real AI assistant (listed as a non-goal) |
-| 2026-12-02 | Prices come only from refined-prices, pulled to our own copy every 6 hours; no FIO calls | razenpok already pulls FIO every 12 hours for everyone; no database lookup per command | Querying FIO directly |
-| 2026-12-02 | Data is stale after 2 days: a warning on /mat plus a one-time admin notice; every failed pull alerts admins | 7-day averages don't need precision; refined-prices gaps of about 24 hours would trip a tighter limit | Cold at 24 hours with a 12-hour outdated note |
-| 2026-12-02 | /mat reply is a public embed with the footer "Data updated @ \[time\] via refined-prices" | Visible to everyone; an embed leaves room for images later; credits the source | Plain message |
-| 2026-12-02 | 20-second per-person cooldown on /mat, with an ephemeral "too soon" reply | Limits spam without cluttering the channel | Global cooldown; self-deleting message |
-| 2026-12-02 | No DMs: only a welcome post with an @mention in #welcome-mat | The post carries the same message; avoids Discord's rule on contacting users without permission | Intro DM; opt-in DM button |
-| 2026-12-02 | No member data kept; rejoiners get a new welcome; other bots ignored | Simplicity | A list of welcomed users |
-| 2026-12-02 | Moderators get the admin commands and a toggle for every feature; /faunasay is for you only | You trust the moderators; /faunasay needs no extra checks | Admin-only for everything |
-| 2026-12-02 | Python, agent-written with explanatory comments, built with Claude Code | You want to learn from the code | JavaScript (discord.js) |
-| 2026-12-02 | Settings and the credits text live in one config file, Fauna's phrases in their own labeled section; token entered manually on deployment | Easy to find and edit; token never in the code or on GitHub | Settings inside the code |
-| 2026-12-02 | Develop in Claude Code in the cloud (so work can continue away from the PC) with a separate test server and test bot; private GitHub repo; deploy later to a friend's server | Keeps ICON untouched while testing; GitHub allows rollback | Testing in a channel in ICON |
-| 2026-12-02 | Word triggers (a list in the config, which is also the easy way to add simple custom responses) moved up into v1; each message fires only the first matching trigger; text responses have a per-channel cooldown set in the config file | Simple enough for the first version; built as a list of triggers and responses in the config | Parked for v2 |
-| 2026-12-02 | Friend's server: friend sets up a shell and a login for deploying and editing; OS still unknown | Enough access to deploy; revisit only if an obvious problem appears | Hosting elsewhere |
-| 2026-12-02 | Assume permission from razenpok to pull refined-prices; credit razenpok | Low load (4 pulls a day) and credit given in the credits text | Asking first |
-| 2026-12-02 | Error log kept forever in its own file | Errors only, so it should stay small | Rotating or time-limited log |
-| 2026-12-02 | Section 1 trimmed to a summary; expected scale left unanswered; slash commands only for v1; roadmap table replaced with a list of what is not in v1 | The old blanks came from the early template; scale cannot be known yet | Filling in the blanks and the table |
-| 2026-12-02 | Item names live in materials.csv with exactly four columns: ticker, fio\_name, readable\_name, category (UTF-8, header row kept). Fauna matches on ticker; fio\_name keeps FIO's original spelling, typos included; readable\_name is what players see. readable\_name and category come from ManhimOne's hand-checked materials.tsv; the loader reads columns by header name, and the file has no comment lines. A ticker missing from the file shows as the bare ticker | Tickers and fio\_name come from FIO's allmaterials list; names and categories come from ManhimOne's hand-checked file, which is more accurate than our own review. Credit for both lives in a separate credits note, not in the CSV; the file may be shared with the PrUn community | Our own table built by hand; extra columns kept in the bot's file |
+- **Bot permissions:** View Channels, Send Messages, Embed Links, Read Message History, Add Reactions,
+  Mention Everyone. Nothing else, and no Administrator. Permission number for the invite link: `216128`.
+- **Scopes** for the invite link: `bot` and `applications.commands`.
+- **Admin channel:** only moderators can post there, so Fauna needs a role that can (the moderator role, or
+  better a custom role with only what she needs; a reminder is in the config file).
+- **Gateway intents:** server information and messages, plus two privileged ones that must be switched on
+  in the developer portal: **Server Members** (to see people join) and **Message Content** (to read
+  messages for word triggers). Discord only requires approval for these at 100+ servers.
+- **Role hierarchy:** not a concern, because Fauna manages no roles and changes no nicknames.
+- **Slash commands** are registered to the one server only ("guild-scoped"), so changes show up at once.
+  The server ID is in config, so switching between the test server and ICON is a config edit.
+- **Mentions:** by default nothing Fauna posts can ping anyone. Only the welcome post (the new member) and
+  `/faunasay` (as typed) are allowed to.
 
-## 17. Risks
+**IDs.** These live in `config.toml`; the template holds the test server's.
+
+| Setting | ICON (live) | Test server |
+|---|---|---|
+| Server (guild) | not recorded yet (section 15) | 544207942669303809 |
+| Welcome channel | 1523593036578295870 (#welcome-mat) | 1579103935057363074 |
+| Rules channel | 1523592383667900446 (#rules) | 1579103964291408002 |
+| Admin/alerts channel | 1523600334793216070 (#admin-discussion-public) | 1579107452396503040 |
+| Moderator role | 1524648130656731268 | 1579104065642569829 |
+| Owner user | 87596565149028352 | 87596565149028352 |
+| ICON logo emoji | 1526856504924307567 (lives in the ICON server) | same |
+
+## 7. What Fauna stores, and what she does not
+
+The rule is "store almost nothing". She keeps only:
+
+- `data/prices.json`: the price copy.
+- `data/state.json`: the status flag, the last download's time and result, each feature's on/off switch,
+  and whether the stale notice was already posted. Nothing else is allowed into it.
+- `logs/errors.log`: errors only, kept forever (no rotation). Never the token, never member information.
+- In memory only, lost on restart: the cooldown timers (they hold a user or channel ID briefly and forget
+  it when the cooldown ends).
+
+She does **not** store message content, member lists, names of people she welcomed or answered, or command
+history. Because nothing per-person is kept, there is nothing to delete or export for a member.
+
+None of these files are uploaded to GitHub (they are in `.gitignore`).
+
+## 8. Architecture and settings
+
+- **Language and libraries:** Python 3.12 or newer (tested on 3.12 and 3.13), `discord.py` 2.7.1 for
+  Discord, `pytest` 9.2.0 for tests. Versions are pinned in `requirements.txt`. The download uses
+  `aiohttp`, which comes with discord.py.
+- **One program:** `python -m fauna` starts everything. The 6-hourly price download runs inside the bot as
+  a background task (the original plan of a separate updater job was not needed). Only one copy may run
+  per token, or every command is answered twice. One server, so no sharding.
+- **Layout:**
+
+  ```
+  fauna/__main__.py      starts Fauna, with plain-language start-up checks
+  fauna/bot.py           the Discord connection; plugs in each feature; runs the price download
+  fauna/config.py        loads and checks config.toml
+  fauna/prices.py        download, status flag, lookups, the 10% math
+  fauna/names.py         loads materials.csv
+  fauna/state.py         reads and writes data/state.json
+  fauna/features/        one file per feature: welcome, mat, admin, alerts, say, credits, help, triggers
+  tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
+  data/materials.csv     item names (committed)
+  data/CREDITS.md        data credits (committed)
+  config.example.toml    settings template (committed, no secrets)
+  ```
+
+- **Each feature is its own module,** so features can be added or removed without touching the rest.
+- **Testable by design:** every feature file has plain functions that make the decisions (no Discord
+  inside) and a small Discord part that gathers inputs and sends the result. That is what lets the cloud
+  tests check almost everything without connecting to Discord.
+- **Settings (`config.toml`):** one file, edited by hand, in labeled sections: `[discord]` (token, server
+  ID), `[channels]`, `[roles]`, `[users]`, `[prices]` (source, pull interval, stale limit, default market,
+  target share), `[cooldowns]`, `[credits]`, `[phrases.*]` (all wording, per feature), and `[[triggers]]`
+  at the end. Changes take effect after a restart.
+- **Config check at start-up:** Fauna lists every missing or wrong setting at once in plain words and
+  stops. She also explains, and stops, if the token is still the placeholder, Discord rejects it, the
+  intents are off, Discord cannot be reached, or she cannot register her commands in the server.
+- **Errors:** anything that fails while running (a post, a download, a reaction) is logged and never
+  crashes her.
+
+## 9. Security
+
+- **The bot token is a secret.** It lives only in `config.toml` on the machine that runs Fauna, which is
+  never uploaded. It is never in code, commits, logs, error messages or chat, and Claude never sees it.
+  The test bot and the live bot have separate tokens.
+- If a token leaks: reset it in the Discord developer portal (Bot page > Reset Token) and put the new one
+  in `config.toml`.
+- No other keys are needed: refined-prices is a public file.
+- The GitHub repository is private.
+- Access: only Tartarus has the developer portal, the GitHub repository and the machine Fauna runs on.
+  Other moderators only use the moderator commands in Discord.
+
+## 10. Testing
+
+Testing is split in two:
+
+- **Cloud tests (Part A),** run by Claude in the cloud sandbox while building: 140 automated tests
+  (`python -m pytest`) with sample data, fake clocks and fake Discord objects, plus a start-up run. They
+  cover the data logic and the decisions of every feature. They passed on Python 3.12 and 3.13.
+  The sandbox cannot reach Discord or refined-prices, so it never runs the live bot.
+- **PC tests (Part B),** run by Tartarus on his own PC with the test bot in the test server:
+  `docs/MANUAL_TESTS.md`, items B1 to B30, grouped by feature. `docs/FIRST_RUN.md` is the step-by-step
+  guide for the first run. Claude never gets the token.
+
+The test server has a role standing in for `@moderator`. The welcome checks need a second person to join.
+After the test server, no further trial period in ICON is planned.
+
+**Code review:** Tartarus does not read the code line by line. Claude explains each change in plain
+language and runs the cloud tests; Tartarus checks the behavior himself with the PC tests.
+
+## 11. Hosting and deployment
+
+- **Development:** Claude Code in the cloud (a Linux sandbox that starts from the GitHub repo), so work can
+  continue away from the PC. Live testing on Tartarus's Windows PC.
+- **Live hosting:** server space offered by a friend, who will set up a shell login for deploying and
+  editing. Meant to run 24/7. The details are open (section 15).
+- **Going live in ICON:** make a `config.toml` on the server with the live bot's token and ICON's IDs
+  (section 6), invite the live bot with the same permissions, give it a role that can post in the admin
+  channel, and adjust Carl-bot's existing welcome message so new members are not welcomed twice.
+- **Rollback:** the code is on GitHub, so a broken update can be undone by going back to an earlier
+  version.
+- **Health checks:** no outside monitoring. Tartarus checks that Fauna shows as online and answers. A
+  process manager on the server should restart her after a crash (to settle with the friend).
+
+## 12. Maintenance and support
+
+- Players report problems and requests to Tartarus directly; Fauna handles none of it.
+- Dependencies are pinned. Every few months, or when something breaks, upgrade one library at a time with
+  Claude, run the cloud tests, then the PC tests.
+- No metrics, since no command history is kept.
+- Git history on GitHub serves as the change record. Fauna does not show a changelog.
+- If Tartarus stops maintaining her: shut Fauna down and tell members.
+
+## 13. Policy and licensing
+
+- Discord's Developer Terms of Service and Developer Policy apply. Because Fauna sends no DMs, the rule
+  against contacting users without permission is not a concern.
+- No privacy policy or verification is needed for a private, one-server bot. Verification is only
+  required at 75+ servers, and privileged intent approval at 100+.
+- refined-prices has no license of its own; the refined-prun extension repository is MIT-licensed and the
+  extension loads the same file. Decision: assume razenpok's permission (4 downloads a day is a tiny
+  load) and credit razenpok in `/faunacredits` and `data/CREDITS.md`.
+
+## 14. Risks
+
+Likelihood and impact are first-pass estimates for Tartarus to adjust.
 
 | Risk | Likelihood | Impact | Mitigation |
-| --- | --- | --- | --- |
-| Token leak | Low | High: someone could act as Fauna | Token only in a manual placeholder, never on GitHub or in chats; private repo; reset the token in the developer portal if it leaks |
-| Fauna's role is broader than she needs (moderator role) | Low | Medium | Use a custom role with only the permissions she needs; a reminder is kept in the config file |
-| refined-prices stops updating, changes format, or goes away | Medium | High: /mat has no data | Stale warning and admin alerts; "Failed lookup" names the missing field; ask razenpok; falling back to FIO would need a redesign |
-| Discord API or policy change | Low | Medium | Pinned versions; slash commands only; no DMs; upgrade one library at a time with the tests and the checklist |
-| Abuse or spam of features | Low | Low | 20-second /mat cooldown; moderator toggles; trigger responses ignore bots and use a per-channel cooldown set in the config |
-| Hosting outage | Medium | Medium | Friend's server with auto-restart (to settle); check her online status in the member list; only ever run one copy per token |
-| A /faunasay mistake (such as an unwanted @everyone) | Low | Medium | Owner-only; accepted by choice with no extra checks, since deleting a message does not un-notify people |
-| Maintainer time runs out | Medium | Low | Small commented code, pinned versions, GitHub history, and a changelog; if you stop, shut Fauna down and tell members |
+|---|---|---|---|
+| Token leak | Low | High: someone could act as Fauna | Token only in `config.toml`, never on GitHub or in chat; private repo; reset it in the developer portal if it leaks |
+| Fauna's role is broader than she needs (moderator role) | Low | Medium | Use a custom role with only the permissions she needs; a reminder is in the config file |
+| refined-prices stops updating, changes format, or goes away | Medium | High: /mat has no fresh data | Last good copy stays in use; stale warning and admin alerts; a broken download is rejected; "Failed lookup" names what is missing; ask razenpok. Switching to FIO would need a redesign |
+| Discord API or policy change | Low | Medium | Pinned versions; slash commands only; no DMs; upgrade one library at a time with the tests |
+| Abuse or spam of features | Low | Low | 20-second /mat cooldown; moderator switches; triggers ignore bots and have a per-channel text cooldown |
+| Hosting outage | Medium | Medium | Friend's server with auto-restart (to settle); check her online status; only ever run one copy per token |
+| A /faunasay mistake (such as an unwanted @everyone) | Low | Medium | Owner only; accepted by choice with no extra checks, since deleting a message does not un-notify people |
+| Maintainer time runs out | Medium | Low | Small commented code, pinned versions, tests, GitHub history; if Tartarus stops, shut Fauna down and tell members |
 
-Likelihood and impact are first-pass estimates for you to adjust.
+## 15. Open questions
+
+These are not settled yet. Each says when it needs an answer.
+
+**Before or during the PC test (from 2026-12-12)**
+
+1. **ICLOGO emoji name.** Is the ICON logo emoji really named `ICLOGO`? Check in live test B28. It lives in
+   the ICON server, so the reaction may fail in the test server; that is expected.
+
+**Before going live in ICON**
+
+2. **ICON's server (guild) ID** is not recorded anywhere yet. It is needed in the live `config.toml`.
+3. **Fauna's role in ICON:** the moderator role, or a custom role with only the permissions she needs
+   (recommended)?
+4. **The friend's server:** its operating system, how Tartarus logs in, how Fauna is installed and
+   started there, and what restarts her after a crash or a reboot.
+5. **The Carl-bot welcome:** how to adjust it so new members get only one welcome.
+6. **Credits text:** the current text is a placeholder for Tartarus to rewrite.
+7. **Profile picture:** still to be made and added by hand.
+
+**Whenever convenient**
+
+8. **Trigger text replies:** the feature is built, but there is no wording yet.
+9. **Success criteria:** how will we know Fauna is doing her job (for example, fewer price questions to
+   moderators)? Never filled in.
+10. **Backups:** nothing Fauna stores is precious (the price copy re-downloads; the state is a few
+    switches), so backups may not be needed beyond GitHub. Confirm.
+
+## 16. After 1.0 (not part of 1.0)
+
+Ideas and plans for later versions are kept out of this reference until they are built:
+
+- **Fauna 1.1** is being planned in its own Claude Doc ("Fauna 1.1" plan). Nothing in it is approved or
+  built yet.
+- Smaller ideas go in `docs/IDEAS.md` (per `CLAUDE.md`; the file is created when the first idea is noted).
+
+Once a 1.1 feature is built, its description moves into sections 2 and 3 of this file.
+
+## 17. Decision log
+
+| Date | Decision | Reasoning | Alternatives considered |
+|---|---|---|---|
+| 2026-12-02 | Private bot for the ICON Discord only | Tartarus controls the server; no public-bot verification or privacy policy needed | Public bot anyone can invite |
+| 2026-12-02 | Named Fauna: a sci-fi AI persona, but a plain bot with no AI | Fits the theme; gentle but mechanical voice | A real AI assistant |
+| 2026-12-02 | Prices come only from refined-prices, pulled to our own copy every 6 hours; no FIO calls | razenpok already pulls FIO regularly for everyone; no database lookup per command | Querying FIO directly |
+| 2026-12-02 | Data is stale after 2 days: a warning on /mat plus a one-time admin notice; every failed pull alerts admins | 7-day averages don't need precision; refined-prices gaps of about 24 hours would trip a tighter limit | Stale at 24 hours |
+| 2026-12-02 | /mat reply is a public embed that credits refined-prices in the footer | Visible to everyone; an embed leaves room for images later | Plain message |
+| 2026-12-02 | 20-second per-person cooldown on /mat, with an ephemeral "too soon" reply | Limits spam without cluttering the channel | Global cooldown; self-deleting message |
+| 2026-12-02 | No DMs: only a welcome post with an @mention in the welcome channel | Same message without Discord's rule on contacting users | Intro DM; opt-in DM button |
+| 2026-12-02 | No member data kept; rejoiners get a new welcome; other bots ignored | Simplicity | A list of welcomed users |
+| 2026-12-02 | Moderators get the admin commands and a switch for every feature; /faunasay is owner only | Tartarus trusts the moderators | Admin-only for everything |
+| 2026-12-02 | Python, agent-written with explanatory comments, built with Claude Code | Tartarus wants to learn from the code | JavaScript (discord.js) |
+| 2026-12-02 | Settings, phrases and credits text live in one config file in labeled sections; token entered by hand | Easy to find and edit; token never in the code or on GitHub | Settings inside the code |
+| 2026-12-02 | Develop in Claude Code in the cloud with a separate test server and test bot; private GitHub repo; deploy later to a friend's server | Keeps ICON untouched while testing; GitHub allows rollback | Testing in a channel in ICON |
+| 2026-12-02 | Word triggers moved into 1.0; only the first matching trigger fires; per-channel text cooldown | Simple enough for the first version | Parked for later |
+| 2026-12-02 | Friend's server, with a shell login for deploying; OS still unknown | Enough access to deploy | Hosting elsewhere |
+| 2026-12-02 | Assume permission from razenpok to use refined-prices; credit razenpok | Low load and credit given | Asking first |
+| 2026-12-02 | Error log kept forever in its own file | Errors only, so it stays small | Rotating log |
+| 2026-12-02 | Item names in materials.csv with exactly four columns (ticker, fio_name, readable_name, category); names and categories from ManhimOne's hand-checked list; credits outside the CSV | More accurate than our own review; the file may be shared with the community | Our own table; extra columns |
+| 2026-12-02 | A build brief (`docs/BUILD_BRIEF.md`) and `CLAUDE.md` guide the build; the brief wins over this file | One precise specification for the agent | Building straight from this file |
+| 2026-12-06 | /mat footer time is the embed's own timestamp, shown in each reader's local time | Discord can't convert times inside footer text, but converts the embed timestamp | A fixed UTC time in the footer text |
+| 2026-12-06 | The target row on /mat is labeled just "10%" | Shorter | "Target production (10%)" |
+| 2026-12-06 | The /mat market is a dropdown of the six exchange codes | No typos; shows the choices | Typed market code |
+| 2026-12-06 | Moderator commands named /faunastatus, /faunapull, /faunatoggle | Chosen by Tartarus from Claude's proposal | |
+| 2026-12-06 | /faunapull still works while the scheduled pull is switched off | Moderators can always pull by hand | Blocked while off |
+| 2026-12-06 | The stale warning and notice are worked out from the data's age, not the status flag | During a long outage the flag says "failed", which would have hidden the warning | Using the flag only |
+| 2026-12-06 | Messages others can see are in Fauna's first person, but sparingly | Fits a classic, mechanical AI | Neutral wording; frequent self-reference |
+| 2026-12-06 | Triggers ignore capitals and match inside longer words | Triggers are for fun; misfires are fine | Whole words only |
+| 2026-12-06 | "Insitor" gets a reaction with the ICLOGO emoji, not a posted emoji | Tartarus's choice; text replies come later | Posting the emoji as a reply |
+| 2026-12-06 | The price download runs inside the bot, not as a separate job | One program to start and keep running | A separate updater process |
+| 2026-12-12 | This document rewritten from a Q&A template into a reference matching the built 1.0 | The template no longer matched what was built | Patching the old template |
+
+## Revision history
+
+- 2026-12-02: first version, written as a pre-planning Q&A checklist.
+- 2026-12-12: rewritten as a reference document. Updated to match 1.0 as built from the build brief;
+  open questions gathered in section 15; later-version plans kept out except a pointer in section 16.
