@@ -12,7 +12,8 @@ you are doing, and add robust comments to code.
 2. `docs/BUILD_BRIEF.md`: the full specification, the build order, and the checks for each step.
    Build strictly in that order. Do not start a step until the previous one is finished and Tartarus has
    said to continue.
-3. `docs/CHANGELOG.md`: every change and decision so far, newest first.
+3. `docs/CHANGELOG.md`: every change and decision so far, newest first. It is the only place history
+   and decisions are kept; look there when you need more context.
 
 Open `docs/MANUAL_TESTS.md` (the live checks Tartarus runs himself) when you add or list PC tests.
 
@@ -41,8 +42,10 @@ If the most recent build brief and the design doc disagree, the brief wins. If u
 - At the end of each build step: run the tests, summarize what was built in a few sentences, commit
   with a clear message, push to the working branch (in the cloud, work that is not pushed can be lost
   when the session ends), then ask whether to move to the next step.
-- Do not add features beyond the brief. Ideas for later go in `docs/IDEAS.md`, not in the code. If you add
-  anything to `docs/IDEAS.md`, tell Tartarus directly in your reply, because he may not notice it otherwise.
+- Do not add features beyond the brief. If you have an idea for later, tell Tartarus in your reply so he
+  can add it to the planning doc (a Claude Doc outside the repo); never put it in the code.
+- At the end of each build step, offer to update `docs/DESIGN_DOC.md` to describe what was built, and
+  edit it only once Tartarus says yes.
  
 ## Honesty and asking questions
 - When you make a claim, say whether you **inferred** it or **confirmed** it (from logs, test output, the
