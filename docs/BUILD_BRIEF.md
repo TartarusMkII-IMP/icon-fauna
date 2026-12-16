@@ -4,7 +4,7 @@ This is the specification for building **Fauna 1.1** with Claude Code. Each buil
 brief that replaces the previous one. The 1.0 brief is kept in the Git history (it is the version of
 this file in commit `acdcb89`).
 
-Sources: sections 2, 3 and 4 of the "Fauna 1.1 Feature Plan" (a Claude Doc), and Tartarus's answers
+Sources: sections 2, 3 and 4 of the "Fauna Feature Plan" (a Claude Doc), and Tartarus's answers
 recorded in section 6 below. What has changed so far is in `docs/CHANGELOG.md`.
 
 | | |
@@ -113,8 +113,8 @@ refuses a trigger with no words, or with no reactions and no messages. Both star
      bot-wide "ping nobody" default.
    - Filling in the text is a plain function (reply text and the author's ID in, finished text out), so
      it can be tested without Discord. Nothing about the person is stored.
-   - Add a section to `docs/TRIGGERS_GUIDE.md`, and update the guide's line that says replies can't ping
-     anyone.
+   - `docs/TRIGGERS_GUIDE.md` already explains `{user}` (added 2026-12-16, before the code). Check that
+     it still matches what is built.
 5. Choosing reaction or reply (Q2): no code change. A trigger with only `reactions` always reacts, one
    with only `messages` always replies, and one with both picks from all of them with equal chance. The
    guide must explain this clearly.
