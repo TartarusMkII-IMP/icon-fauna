@@ -15,8 +15,7 @@ recorded in section 6 below. What has changed so far is in `docs/CHANGELOG.md`.
 
 ## 0. How to work through this brief
 
-1. Before writing any code, read the repo's `CLAUDE.md`, then this whole brief, then
-   `docs/CHANGELOG.md`. Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first.
+1. Before writing any code, read the files in the "Read first" list in the repo's `CLAUDE.md`.
 2. Build the steps in section 5 **in order**. Do not start a step until the previous one is finished and
    Tartarus has said to continue.
 3. Any question in section 6 marked **open** must be answered by Tartarus before the step that needs it.
@@ -59,7 +58,7 @@ Everything in 1.0 keeps working exactly as before unless a step below says other
 
 Read `CLAUDE.md`: all of its rules still apply. No new dependencies are needed for 1.1; ask before adding any.
 
-Design rules that still apply (from the design document, so you do not need to open it):
+Design rules that still apply (from the design document):
 
 - Price data comes only from refined-prices (`https://refined-prun.github.io/refined-prices/all.json`),
   downloaded to a local copy. Fauna never calls FIO.
