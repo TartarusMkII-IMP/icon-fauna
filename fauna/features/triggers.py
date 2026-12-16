@@ -6,7 +6,9 @@ there, nothing else. On each message:
   - triggers are checked in list order, and only the FIRST match fires, once per message;
   - matching ignores capitals and also matches inside longer words (it is meant for fun);
   - one response is picked at random from that trigger's reactions and messages;
-  - text replies have a cooldown per channel ([cooldowns] trigger_text); reactions have none.
+  - text replies have a cooldown per channel ([cooldowns] trigger_text); reactions have none;
+  - {user} in a text reply becomes a mention of the person who wrote the message, and that reply
+    may ping only that one person (no @everyone, no roles, nobody else).
 Fauna reads the message text to check it, but stores none of it.
 
 Like the other features: plain, testable functions first, the small Discord part at the bottom.
@@ -78,6 +80,30 @@ class ChannelCooldown:
         self._last_reply[channel_id] = now
 
 
+USER_PLACEHOLDER = "{user}"
+
+
+def fill_reply(text: str, author_id: int) -> str:
+    """Replace every {user} in a reply with a mention of the message's author.
+
+    A reply without {user} comes back exactly as written. Plain text replacement (not Python's
+    str.format) is used on purpose, so other curly brackets in a reply are left alone.
+    """
+    return text.replace(USER_PLACEHOLDER, f"<@{author_id}>")
+
+
+def reply_mentions(text: str, author_id: int) -> discord.AllowedMentions:
+    """Who a reply may ping: only the author if the reply used {user}, otherwise nobody.
+
+    Even if the reply text contains @everyone, a role or another member's mention, Discord is told
+    not to ping them.
+    """
+    if USER_PLACEHOLDER in text:
+        return discord.AllowedMentions(everyone=False, roles=False,
+                                       users=[discord.Object(id=author_id)], replied_user=False)
+    return discord.AllowedMentions.none()
+
+
 def decide(text: str, author_is_bot: bool, channel_id: int, now: float, triggers: list[dict],
            cooldown: ChannelCooldown, enabled: bool, chooser=random.choice):
     """Decide what to do with one message. Returns (trigger name, Response) or None.
@@ -121,7 +147,9 @@ def setup(bot) -> None:
             if response.kind == REACTION:
                 await message.add_reaction(response.content)
             else:
-                await message.channel.send(response.content)
+                await message.channel.send(
+                    fill_reply(response.content, message.author.id),
+                    allowed_mentions=reply_mentions(response.content, message.author.id))
         except discord.HTTPException as error:
             # For example, a server emoji from a server Fauna is not in. Logged, never a crash.
             log.error("Word trigger %r could not send %s %r: %s",

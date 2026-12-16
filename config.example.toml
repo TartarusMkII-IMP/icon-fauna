@@ -232,6 +232,8 @@ faunasay_example = "/faunasay #general Hello!"
 # ---------------------------------------------------------------------------
 # WORD TRIGGERS  (keep this section at the END of the file)
 # ---------------------------------------------------------------------------
+# Step-by-step how-to, with examples: docs/TRIGGERS_GUIDE.md
+#
 # When a message contains one of a trigger's words, Fauna answers with ONE response picked at
 # random from that trigger's reactions and messages together.
 # - Matching ignores capitals and also matches inside longer words ("Faunas" matches "fauna").
@@ -243,6 +245,8 @@ faunasay_example = "/faunasay #general Hello!"
 #   if the emoji belongs to a server Fauna is in.
 # - messages: short replies Fauna posts in the channel. These share a per-channel cooldown
 #   ([cooldowns] trigger_text). Leave the list empty ([]) for reaction-only triggers.
+#   {user} in a message becomes a mention of the person who wrote the message, and pings only them,
+#   e.g. "Acknowledged, {user}." Nothing else in a message can ping anyone.
 #
 # To add a trigger, copy one [[triggers]] block below and change it.
 
