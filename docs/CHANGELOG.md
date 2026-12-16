@@ -9,7 +9,9 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
-| 2026-12-16 | Design doc is now a living description of Fauna as she is: no version numbers, dates, test counts or "last updated" line. Decided-but-unbuilt features are marked "(planned)". Its revision history is removed | Tartarus wants history and age kept only in this change log | |
+| 2026-12-16 | Decided: plans and ideas live in a planning doc (a Claude Doc outside the repo, easy to work on together). Each build brief is written from it. `docs/IDEAS.md` is dropped: builders tell Tartarus ideas in their reply instead | Tartarus's choice | 12 |
+| 2026-12-16 | At the end of each build step, builders offer to update the design doc to describe what was built, and edit it only on Tartarus's yes | Keeps the design doc current without describing unbuilt features | 12 |
+| 2026-12-16 | Design doc is now a living description of Fauna as she is: no version numbers, dates, test counts or "last updated" line. It describes only what is built; planned features live in the planning doc and the build brief. Its revision history is removed | Tartarus wants history and age kept only in this change log | |
 | 2026-12-16 | History and decisions live only in this change log; the design doc and `CLAUDE.md` point agents here for more context | Tartarus's choice | |
 | 2026-12-16 | Decided: Fauna is given the permissions she needs, not a specific role. Tartarus picks the roles by hand in each server (replaces the 2026-12-12 decision about the moderator plus custom moderator roles) | He will work out the roles himself at deployment | |
 | 2026-12-16 | Triggers guide: replies with `{user}` ping the person who wrote the message; nothing else in a reply can ping | Matches the design doc and brief (the `{user}` code itself is built in 1.1 step 1) | |

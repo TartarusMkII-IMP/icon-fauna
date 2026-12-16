@@ -22,7 +22,7 @@ recorded in section 6 below. What has changed so far is in `docs/CHANGELOG.md`.
 3. Any question in section 6 marked **open** must be answered by Tartarus before the step that needs it.
    Do not guess.
 4. Tartarus is new to coding. Explain every step in plain language.
-5. Do not add features beyond this brief. New ideas go in `docs/IDEAS.md`.
+5. Do not add features beyond this brief. Tell Tartarus about new ideas in your reply.
 
 ### 0.1 Two classes of tests
 
