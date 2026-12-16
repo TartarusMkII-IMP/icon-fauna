@@ -12,7 +12,8 @@ you are doing, and add robust comments to code.
 2. `docs/BUILD_BRIEF.md`: the full specification, the build order, and the checks for each step.
    Build strictly in that order. Do not start a step until the previous one is finished and Tartarus has
    said to continue.
-3. `docs/CHANGELOG.md`: every change and decision so far, newest first.
+3. `docs/CHANGELOG.md`: every change and decision so far, newest first. It is the only place history
+   and decisions are kept; look there when you need more context.
 
 Open `docs/MANUAL_TESTS.md` (the live checks Tartarus runs himself) when you add or list PC tests.
 

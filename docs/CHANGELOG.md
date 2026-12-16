@@ -9,6 +9,10 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-16 | Design doc is now a living description of Fauna as she is: no version numbers, dates, test counts or "last updated" line. Decided-but-unbuilt features are marked "(planned)". Its revision history is removed | Tartarus wants history and age kept only in this change log | |
+| 2026-12-16 | History and decisions live only in this change log; the design doc and `CLAUDE.md` point agents here for more context | Tartarus's choice | |
+| 2026-12-16 | Decided: Fauna is given the permissions she needs, not a specific role. Tartarus picks the roles by hand in each server (replaces the 2026-12-12 decision about the moderator plus custom moderator roles) | He will work out the roles himself at deployment | |
+| 2026-12-16 | Triggers guide: replies with `{user}` ping the person who wrote the message; nothing else in a reply can ping | Matches the design doc and brief (the `{user}` code itself is built in 1.1 step 1) | |
 | 2026-12-12 | Design doc now shows the 1.1 `/mat` ticker autocomplete from the brief | Tartarus wants the design doc to match the brief | 11 |
 | 2026-12-12 | Document audit, Tartarus's decisions: `CLAUDE.md` now says the most recent build brief wins over the design doc (ask if unsure), and no other document says who wins | One clear rule in one place | |
 | 2026-12-12 | Design doc: "ask Tartarus before modifying this file", and changes and decisions go in this change log instead; it now names this change log as the change record next to Git history | The doc gave two different rules for when it gets updated, and said Git history was the only change record | |

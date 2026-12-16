@@ -113,7 +113,9 @@ No file editing needed: a moderator can type `/faunatoggle triggers off` (and `o
   messages = ["She said \"hello\".", 'She said "hello".']
   ```
 
-- Replies can't ping anyone. Fauna blocks @everyone, roles and member mentions in trigger replies.
+- Pinging: put `{user}` in a reply and Fauna replaces it with a mention of the person who wrote the
+  message, which pings that one person, for example `messages = ["Acknowledged, {user}."]`. Nothing
+  else in a reply can ping: @everyone, roles and other member mentions are always blocked.
 
 ## 7. Making changes take effect
 
