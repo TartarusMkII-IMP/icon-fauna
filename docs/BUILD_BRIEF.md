@@ -41,9 +41,8 @@ Work does not wait for Tartarus's PC. Every step has two kinds of checks:
 
 ### 0.2 End of each step
 
-Run the cloud tests, summarize in a few plain sentences what was built and what the tests proved,
-add the step's entries to `docs/CHANGELOG.md` (what changed and why, in plain words), commit with a clear message, push to the working branch (changes reach `main` only through a pull
-request, as `CLAUDE.md` says), and ask Tartarus whether to continue.
+Follow the "End of each build step" list in `CLAUDE.md`. Also add the step's PC tests to
+`docs/MANUAL_TESTS.md` (section 0.1).
 
 ## 1. What 1.1 adds
 
