@@ -10,11 +10,12 @@ everything you do in plain language.
 ## Read first
 1. This file.
 2. `docs/BUILD_BRIEF.md`: the specification, the build order and the checks for each step. Follow it.
-3. `docs/CHANGELOG.md`: every change and decision so far, newest first. It is the only place history
+3. `docs/DESIGN_DOC.md`: what Fauna is, how she is built, and why (only what is built now). Ask
+   Tartarus before modifying it.
+4. `docs/CHANGELOG.md`: every change and decision so far, newest first. It is the only place history
    and decisions are kept; look there when you need more context.
 
 Open `docs/MANUAL_TESTS.md` (the live checks Tartarus runs himself) when you add or list PC tests.
-Do not open `docs/DESIGN_DOC.md` unless you must, and ask Tartarus first.
 If the most recent build brief and the design doc disagree, the brief wins. If unsure, ask Tartarus.
 
 ## Hard rules (never break these)
