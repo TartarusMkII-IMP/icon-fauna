@@ -9,6 +9,7 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-17 | Design doc updated (Tartarus approved) to describe what steps 1 and 2 built: `/mat` ticker suggestions, `{user}` in trigger replies (who it may ping), and that both starting triggers are reactions only | Keep the design doc describing Fauna as built | |
 | 2026-12-17 | Decided: builders now work on the `claude-branch` branch for the whole round, without a pull request and merge after each step. One pull request into `main` at the end of the round. Each step still waits for Tartarus's go-ahead | Tartarus's choice: fewer merges for him | |
 | 2026-12-17 | Step 2: autocomplete on the `/mat` ticker box. As a member types, Fauna suggests up to 25 items from `data/materials.csv` as `TICKER - Readable name` (exact ticker first, then tickers starting with the text, then names starting with it, then names containing it; alphabetical within each group). Picking one fills in the ticker; typing a ticker by hand still works as before. No suggestions for an empty box or while `/mat` is switched off; no cooldown. New cloud tests (170 pass). PC tests C2 to C6 added | Brief section 3.2: easier to find a ticker without knowing it by heart | 17 |
 | 2026-12-17 | Decided (brief Q2): no text replies for now. The `fauna` and `insitor` triggers keep only their emoji reactions; replies can be added later by following the triggers guide | Tartarus's choice | 16 |

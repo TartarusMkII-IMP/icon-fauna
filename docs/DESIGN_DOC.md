@@ -97,6 +97,13 @@ All wording shown here is the default. Every phrase lives in `config.toml` under
 Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
 
 - **ticker** (required): typed freely, capitals ignored.
+- **Suggestions while typing (autocomplete):** from the first letter typed, Discord shows up to 25
+  matching items from `data/materials.csv`, written `TICKER - Readable name` (e.g.
+  `RAT - Basic Rations`). Order: the exact ticker, then tickers starting with the text, then readable
+  names starting with it, then names containing it (alphabetical by ticker within each group, no
+  duplicates). Picking one fills in the ticker; members can also ignore the list and type any ticker.
+  An empty box shows nothing. Suggestions use no price lookup and no cooldown, and none appear while
+  `/mat` is switched off.
 - **market** (optional): a dropdown of the six exchange codes (IC1, NC1, CI1, AI1, CI2, NC2). If left out,
   the default market from config is used (`IC1`).
 - **The reply is a public embed** (a card with a soft green side colour):
@@ -204,7 +211,11 @@ Anyone can run it. All replies are ephemeral.
   - "fauna": 👀 reaction.
   - "insitor": a reaction with the ICON logo server emoji, `<:ICLOGO:1526856504924307567>` (the name
     `ICLOGO` is still to be confirmed, see section 15).
-- No text replies are configured yet. The feature supports them; Tartarus will add wording later.
+- **`{user}` in a text reply** becomes a mention of the person who wrote the message, and pings them.
+  That reply can ping only that one person: @everyone, roles and other mentions in it never ping.
+  Replies without `{user}` ping nobody.
+- No text replies are configured: both starting triggers are reactions only, by Tartarus's choice.
+  Replies can be added by hand at any time (see the guide).
 - If a reaction or reply fails (for example a server emoji from a server Fauna is not in), the error log
   records the trigger name, the emoji or text, and Discord's reason. Fauna keeps running.
 - Fauna reads the message text to check it, but stores none of it.
@@ -274,8 +285,9 @@ refined-prices has tickers only, so readable names come from `data/materials.csv
 - **Role hierarchy:** not a concern, because Fauna manages no roles and changes no nicknames.
 - **Slash commands** are registered to the one server only ("guild-scoped"), so changes show up at once.
   The server ID is in config, so switching between the test server and ICON is a config edit.
-- **Mentions:** by default nothing Fauna posts can ping anyone. Only the welcome post (the new member) and
-  `/faunasay` (as typed) are allowed to.
+- **Mentions:** by default nothing Fauna posts can ping anyone. Only the welcome post (the new member),
+  `/faunasay` (as typed) and word-trigger replies that use `{user}` (the message's author) are
+  allowed to.
 
 **IDs.** These live in `config.toml`; the template holds the test server's.
 
