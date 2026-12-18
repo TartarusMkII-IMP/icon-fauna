@@ -1,6 +1,8 @@
 """/mat: price and volume lookup for one item on one market.
 
 Examples: /mat rat (uses the default market, IC1) and /mat rat nc1.
+While someone types in the ticker box, Discord asks Fauna for suggestions (autocomplete), and she
+answers with matching items from materials.csv, like "RAT - Basic Rations".
 The reply is a public embed (a card) with the 7-day average price, the 7-day volume,
 the estimated daily volume and the target production (10% of the daily volume).
 
@@ -125,6 +127,47 @@ def _percent(share: float) -> str:
     return f"{share * 100:g}"
 
 
+MAX_SUGGESTIONS = 25  # the most suggestions Discord accepts in one answer
+
+
+def suggest_tickers(text: str, materials) -> list[tuple[str, str]]:
+    """Find items matching what someone has typed so far in the /mat ticker box.
+
+    Returns up to 25 (label, ticker) pairs, e.g. ("RAT - Basic Rations", "RAT"). The label is what
+    the person sees; the ticker is what gets filled in. Capitals are ignored. Order:
+      1. the ticker that matches exactly;
+      2. tickers that start with the text;
+      3. readable names that start with the text;
+      4. readable names that contain the text.
+    Within each group, alphabetical by ticker, and no item appears twice.
+    An empty box gets no suggestions.
+    """
+    typed = text.strip().casefold()
+    if not typed:
+        return []
+
+    def name_of(material) -> str:
+        return material.readable_name.casefold()
+
+    groups = [
+        [m for m in materials.values() if m.ticker.casefold() == typed],
+        [m for m in materials.values() if m.ticker.casefold().startswith(typed)],
+        [m for m in materials.values() if name_of(m).startswith(typed)],
+        [m for m in materials.values() if typed in name_of(m)],
+    ]
+    results, seen = [], set()
+    for group in groups:
+        for material in sorted(group, key=lambda m: m.ticker):
+            if material.ticker in seen:
+                continue
+            seen.add(material.ticker)
+            label = f"{material.ticker} - {display_name(materials, material.ticker)}"
+            results.append((label[:100], material.ticker))  # Discord allows 100 characters
+            if len(results) == MAX_SUGGESTIONS:
+                return results
+    return results
+
+
 class Cooldown:
     """A per-person cooldown kept in memory only (nothing is saved to disk).
 
@@ -208,5 +251,16 @@ def setup(bot) -> None:
             await interaction.response.send_message(reply.text)
         else:
             await interaction.response.send_message(embed=card_to_embed(reply))
+
+    @mat.autocomplete("ticker")
+    async def ticker_suggestions(interaction: discord.Interaction, current: str):
+        """Runs as someone types in the ticker box. No cooldown, and no price lookup (fast).
+
+        Gives nothing while /mat is switched off.
+        """
+        if not feature_enabled(bot.state, "mat"):
+            return []
+        return [app_commands.Choice(name=label, value=ticker)
+                for label, ticker in suggest_tickers(current, bot.materials)]
 
     bot.tree.add_command(mat, guild=bot.guild)

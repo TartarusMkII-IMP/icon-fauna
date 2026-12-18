@@ -84,3 +84,16 @@ template) and restart Fauna after each edit.
   until she replies. You should see: the reply shows your name as a mention and you get a ping; the
   `@everyone` shows as plain text and pings nobody (ask someone else in the server, or check that no
   one else got a notification).
+
+### `/mat` autocomplete (step 2)
+- [ ] C2. Type `/mat` and then `ra` slowly in the ticker box. You should see: a list of suggestions
+  such as `RAD - Radio Device` and `RAT - Basic Rations` appears after the first letter and gets shorter
+  as you type more. An empty box shows no suggestions.
+- [ ] C3. Pick `RAT - Basic Rations` from the list and send. You should see: the normal `/mat` card for
+  Basic Rations (RAT) · IC1, exactly as before.
+- [ ] C4. Ignore the suggestions: type `rat nc1` the old way (ticker `rat`, market NC1) and send. You
+  should see: the normal card for NC1. A made-up ticker such as `zzz` still gets
+  `Unknown ticker. Please try again.`
+- [ ] C5. Search by name: type `rations` in the ticker box. You should see: `RAT - Basic Rations` among
+  the suggestions.
+- [ ] C6. On a phone, do C2 again. You should see: the suggestions are readable and can be tapped.
