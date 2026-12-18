@@ -35,7 +35,8 @@ Fauna is a private Discord bot for the ICON community in the MMO Prosperous Univ
 - welcomes new members in the welcome channel,
 - answers `/mat` price and volume lookups, using a downloaded copy of the refined-prices data,
 - reacts to a few trigger words,
-- gives moderators a few commands to check her price data and switch her features on and off,
+- lets anyone check the state of her price data (`/faunastatus`),
+- gives moderators commands to pull fresh price data and switch her features on and off,
 - warns moderators when her price data has a problem.
 
 **What she is not**
@@ -56,7 +57,8 @@ server; the expected number of users is not known and does not matter.
 |---|---|---|---|
 | Welcome post (3.1) | a member joins | automatic | everyone in the welcome channel |
 | `/mat [ticker] [market]` price lookup (3.2) | slash command | everyone | everyone (cooldown notice: only the person) |
-| `/faunastatus`, `/faunapull`, `/faunatoggle` (3.3) | slash commands | `@moderator` role | only the moderator |
+| `/faunastatus` (3.3) | slash command | everyone | only the person |
+| `/faunapull`, `/faunatoggle` (3.3) | slash commands | `@moderator` role | only the moderator |
 | Health alerts (3.4) | after each price pull | automatic | everyone who can see the admin channel |
 | `/faunasay [channel] [text]` (3.5) | slash command | owner only | the chosen channel |
 | `/faunacredits` (3.6) | slash command | everyone | everyone |
@@ -97,6 +99,13 @@ All wording shown here is the default. Every phrase lives in `config.toml` under
 Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
 
 - **ticker** (required): typed freely, capitals ignored.
+- **Suggestions while typing (autocomplete):** from the first letter typed, Discord shows up to 25
+  matching items from `data/materials.csv`, written `TICKER - Readable name` (e.g.
+  `RAT - Basic Rations`). Order: the exact ticker, then tickers starting with the text, then readable
+  names starting with it, then names containing it (alphabetical by ticker within each group, no
+  duplicates). Picking one fills in the ticker; members can also ignore the list and type any ticker.
+  An empty box shows nothing. Suggestions use no price lookup and no cooldown, and none appear while
+  `/mat` is switched off.
 - **market** (optional): a dropdown of the six exchange codes (IC1, NC1, CI1, AI1, CI2, NC2). If left out,
   the default market from config is used (`IC1`).
 - **The reply is a public embed** (a card with a soft green side colour):
@@ -121,14 +130,23 @@ Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
   each person once their cooldown is over.
 - Works in every channel where the person can use commands.
 
-### 3.3 Moderator commands
+### 3.3 `/faunastatus` and the moderator commands
 
-Moderators are members with the `@moderator` role (`[roles] moderator`). Anyone else gets
-`Sorry, this command is for moderators only.` All replies are ephemeral (only the moderator sees them).
+**`/faunastatus`** (anyone can run it; `fauna/features/status.py`): shows the price data status
+(healthy, stale or failed), the time and age of the newest data, the last pull's time and whether it
+worked, and every feature switch, e.g. `welcome on · mat on · triggers on · …`. Times are shown in the
+reader's local time.
 
-- **`/faunastatus`:** shows the price data status (healthy, stale or failed), the time and age of the
-  newest data, the last pull's time and whether it worked, and every feature switch, e.g.
-  `welcome on · mat on · triggers on · …`. Times are shown in the reader's local time.
+- The reply is ephemeral (only the person who asked sees it). Everyone, moderator or not, sees the
+  same report.
+- **Cooldown:** 20 seconds per person (`[cooldowns] status`). Too soon gets an ephemeral reply:
+  `Please wait 12 more seconds before using /faunastatus again.` Kept in memory only, like `/mat`'s.
+- It cannot be switched off. Its wording is in `[phrases.status]`.
+
+**Moderator commands** (`fauna/features/admin.py`): moderators are members with the `@moderator` role
+(`[roles] moderator`). Anyone else gets `Sorry, this command is for moderators only.` All replies are
+ephemeral (only the moderator sees them).
+
 - **`/faunapull`:** downloads fresh price data now. Replies `I am pulling fresh price data now…`, then
   `Pull finished. My price data status: healthy.` It has one shared 20-second cooldown for all
   moderators together, because the download is shared. It still works while the scheduled pull is
@@ -138,7 +156,7 @@ Moderators are members with the `@moderator` role (`[roles] moderator`). Anyone 
   Switches are saved and survive a restart. Every feature starts switched on.
   - Switching off `pricepull` stops the scheduled 6-hourly downloads, and with them the failed-pull
     alerts.
-  - The moderator commands themselves cannot be switched off.
+  - The moderator commands and `/faunastatus` cannot be switched off.
 
 ### 3.4 Health alerts
 
@@ -177,10 +195,10 @@ everyone sees the thanks. The current text is a placeholder for Tartarus to rewr
 
 Anyone can run it. All replies are ephemeral.
 
-- **Everyone** gets one message, `Commands`, listing `/mat`, `/faunacredits` and
+- **Everyone** gets one message, `Commands`, listing `/mat`, `/faunastatus`, `/faunacredits` and
   `/faunahelp`, each with a one-line description and, where useful, an example (e.g. `/mat rat nc1`).
 - **Moderators** also get a second, separate message, `Moderator commands`: the public commands plus
-  `/faunastatus`, `/faunapull` and `/faunatoggle`. It is sent as a follow-up, so it never replaces the
+  `/faunapull` and `/faunatoggle`. It is sent as a follow-up, so it never replaces the
   first.
 - **The owner** also sees `/faunasay`: in the moderator message if he is a moderator, otherwise in a
   short `Owner command` message of its own.
@@ -204,7 +222,11 @@ Anyone can run it. All replies are ephemeral.
   - "fauna": 👀 reaction.
   - "insitor": a reaction with the ICON logo server emoji, `<:ICLOGO:1526856504924307567>` (the name
     `ICLOGO` is still to be confirmed, see section 15).
-- No text replies are configured yet. The feature supports them; Tartarus will add wording later.
+- **`{user}` in a text reply** becomes a mention of the person who wrote the message, and pings them.
+  That reply can ping only that one person: @everyone, roles and other mentions in it never ping.
+  Replies without `{user}` ping nobody.
+- No text replies are configured: both starting triggers are reactions only, by Tartarus's choice.
+  Replies can be added by hand at any time (see the guide).
 - If a reaction or reply fails (for example a server emoji from a server Fauna is not in), the error log
   records the trigger name, the emoji or text, and Discord's reason. Fauna keeps running.
 - Fauna reads the message text to check it, but stores none of it.
@@ -274,8 +296,9 @@ refined-prices has tickers only, so readable names come from `data/materials.csv
 - **Role hierarchy:** not a concern, because Fauna manages no roles and changes no nicknames.
 - **Slash commands** are registered to the one server only ("guild-scoped"), so changes show up at once.
   The server ID is in config, so switching between the test server and ICON is a config edit.
-- **Mentions:** by default nothing Fauna posts can ping anyone. Only the welcome post (the new member) and
-  `/faunasay` (as typed) are allowed to.
+- **Mentions:** by default nothing Fauna posts can ping anyone. Only the welcome post (the new member),
+  `/faunasay` (as typed) and word-trigger replies that use `{user}` (the message's author) are
+  allowed to.
 
 **IDs.** These live in `config.toml`; the template holds the test server's.
 
@@ -324,7 +347,7 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
   fauna/prices.py        download, status flag, lookups, the 10% math
   fauna/names.py         loads materials.csv
   fauna/state.py         reads and writes data/state.json
-  fauna/features/        one file per feature: welcome, mat, admin, alerts, say, credits, help, triggers
+  fauna/features/        one file per feature: welcome, mat, admin, status, alerts, say, credits, help, triggers
   tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
   data/materials.csv     item names (committed)
   data/CREDITS.md        data credits (committed)
@@ -428,7 +451,7 @@ Likelihood and impact are first-pass estimates for Tartarus to adjust.
 | Fauna's roles give her more than her code needs | Low | Medium | Tartarus chooses her roles by hand in each server; her code only uses the permissions in section 6 |
 | refined-prices stops updating, changes format, or goes away | Medium | High: /mat has no fresh data | Last good copy stays in use; stale warning and admin alerts; a broken download is rejected; "Failed lookup" names what is missing; ask razenpok. Switching to FIO would need a redesign |
 | Discord API or policy change | Low | Medium | Pinned versions; slash commands only; no DMs; upgrade one library at a time with the tests |
-| Abuse or spam of features | Low | Low | 20-second /mat cooldown; moderator switches; triggers ignore bots and have a per-channel text cooldown |
+| Abuse or spam of features | Low | Low | 20-second /mat and /faunastatus cooldowns; moderator switches; triggers ignore bots and have a per-channel text cooldown |
 | Hosting outage | Medium | Medium | Friend's server with auto-restart (to settle); check her online status; only ever run one copy per token |
 | A /faunasay mistake (such as an unwanted @everyone) | Low | Medium | Owner only; accepted by choice with no extra checks, since deleting a message does not un-notify people |
 | Maintainer time runs out | Medium | Low | Small commented code, pinned versions, tests, GitHub history; if Tartarus stops, shut Fauna down and tell members |

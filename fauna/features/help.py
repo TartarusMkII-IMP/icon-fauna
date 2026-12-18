@@ -35,9 +35,9 @@ class HelpRow:
 # The one table of commands, in the order they are listed.
 COMMANDS = [
     HelpRow("mat", " [ticker] [market]", PUBLIC),
+    HelpRow("faunastatus", "", PUBLIC),
     HelpRow("faunacredits", "", PUBLIC),
     HelpRow("faunahelp", "", PUBLIC),
-    HelpRow("faunastatus", "", MODERATOR),
     HelpRow("faunapull", "", MODERATOR),
     HelpRow("faunatoggle", " [feature] [on/off]", MODERATOR),
     HelpRow("faunasay", " [channel] [text]", OWNER),

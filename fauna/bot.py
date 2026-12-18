@@ -15,7 +15,7 @@ import discord
 from discord import app_commands
 
 from fauna import prices as prices_module
-from fauna.features import admin, alerts, credits, help, mat, say, triggers, welcome
+from fauna.features import admin, alerts, credits, help, mat, say, status, triggers, welcome
 from fauna.state import feature_enabled, save_state
 
 log = logging.getLogger("fauna")
@@ -100,6 +100,7 @@ class FaunaBot(discord.Client):
         mat.setup(self)
         welcome.setup(self)
         admin.setup(self)
+        status.setup(self)
         alerts.setup(self)
         say.setup(self)
         credits.setup(self)

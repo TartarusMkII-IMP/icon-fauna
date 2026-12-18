@@ -34,6 +34,7 @@ REQUIRED_SETTINGS = [
     ("cooldowns", "mat", "number", "the /mat cooldown in seconds"),
     ("cooldowns", "force_pull", "number", "the forced-pull cooldown in seconds"),
     ("cooldowns", "trigger_text", "number", "the word-trigger text cooldown in seconds"),
+    ("cooldowns", "status", "number", "the /faunastatus cooldown in seconds"),
     ("phrases.welcome", "text", "text", "the welcome post text"),
     ("credits", "text", "text", "the /faunacredits text"),
 ]
@@ -50,13 +51,21 @@ REQUIRED_SETTINGS += [
 
 # The moderator command phrases.
 ADMIN_PHRASES = [
-    "status_description", "pull_description", "toggle_description",
-    "toggle_feature_description", "toggle_setting_description", "refused", "status_line",
-    "newest_line", "newest_none", "last_pull_line", "last_pull_none", "pull_worked",
-    "pull_failed", "features_line", "pull_started", "pull_finished", "pull_cooldown", "toggled",
+    "pull_description", "toggle_description", "toggle_feature_description",
+    "toggle_setting_description", "refused", "pull_started", "pull_finished", "pull_cooldown",
+    "toggled",
 ]
 REQUIRED_SETTINGS += [
     ("phrases.admin", key, "text", f"a moderator command phrase ({key})") for key in ADMIN_PHRASES
+]
+
+# The /faunastatus phrases.
+STATUS_PHRASES = [
+    "description", "status_line", "newest_line", "newest_none", "last_pull_line",
+    "last_pull_none", "pull_worked", "pull_failed", "features_line", "cooldown",
+]
+REQUIRED_SETTINGS += [
+    ("phrases.status", key, "text", f"a /faunastatus phrase ({key})") for key in STATUS_PHRASES
 ]
 REQUIRED_SETTINGS.append(("phrases.common", "disabled", "text", "the 'feature disabled' reply"))
 REQUIRED_SETTINGS += [
@@ -144,8 +153,9 @@ def validate_config(data: dict) -> list[str]:
     # Discord refuses command and option descriptions longer than 100 characters.
     for section_name, keys in (
         ("phrases.mat", ("description", "ticker_description", "market_description")),
-        ("phrases.admin", ("status_description", "pull_description", "toggle_description",
+        ("phrases.admin", ("pull_description", "toggle_description",
                            "toggle_feature_description", "toggle_setting_description")),
+        ("phrases.status", ("description",)),
         ("phrases.say", ("description", "channel_description", "text_description")),
         ("phrases.credits", ("description",)),
         ("phrases.help", ("description",)),

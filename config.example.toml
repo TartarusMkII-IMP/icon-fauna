@@ -82,6 +82,9 @@ force_pull = 20
 # How long between text replies to word triggers, per channel. Emoji reactions have no cooldown.
 trigger_text = 15
 
+# How long one person waits between /faunastatus commands.
+status = 20
+
 
 # ---------------------------------------------------------------------------
 # PHRASES: WELCOME POST
@@ -139,11 +142,10 @@ disabled = "This function is currently disabled."
 
 
 # ---------------------------------------------------------------------------
-# PHRASES: moderator commands (/faunastatus, /faunapull, /faunatoggle)
+# PHRASES: moderator commands (/faunapull, /faunatoggle)
 # ---------------------------------------------------------------------------
 [phrases.admin]
 # Command descriptions in Discord's command picker (100 characters at most).
-status_description = "Moderators: show the price data status and feature switches."
 pull_description = "Moderators: download fresh price data now."
 toggle_description = "Moderators: switch a Fauna feature on or off."
 toggle_feature_description = "The feature to switch"
@@ -152,7 +154,23 @@ toggle_setting_description = "On or off"
 # The reply to anyone who is not a moderator.
 refused = "Sorry, this command is for moderators only."
 
-# /faunastatus lines. {time} is shown in each reader's local time.
+# /faunapull
+pull_started = "I am pulling fresh price data now…"
+pull_finished = "Pull finished. My price data status: {status}."
+pull_cooldown = "Please wait {seconds} more seconds before pulling again."
+
+# /faunatoggle. {feature} = the feature's name, {setting} = on or off.
+toggled = "{feature} is now {setting}."
+
+
+# ---------------------------------------------------------------------------
+# PHRASES: /faunastatus (anyone can use it; only the person who asked sees the reply)
+# ---------------------------------------------------------------------------
+[phrases.status]
+# The command's description in Discord's command picker (100 characters at most).
+description = "Show my price data status and feature switches."
+
+# The report lines. {time} is shown in each reader's local time.
 status_line = "**Price data status:** {status}"
 newest_line = "**Newest data:** {time}, {age} old"
 newest_none = "**Newest data:** none downloaded yet"
@@ -162,13 +180,8 @@ pull_worked = "worked"
 pull_failed = "failed"
 features_line = "**Features:** {features}"
 
-# /faunapull
-pull_started = "I am pulling fresh price data now…"
-pull_finished = "Pull finished. My price data status: {status}."
-pull_cooldown = "Please wait {seconds} more seconds before pulling again."
-
-# /faunatoggle. {feature} = the feature's name, {setting} = on or off.
-toggled = "{feature} is now {setting}."
+# The reply when someone uses /faunastatus again too soon. {seconds} = seconds left.
+cooldown = "Please wait {seconds} more seconds before using /faunastatus again."
 
 
 # ---------------------------------------------------------------------------
