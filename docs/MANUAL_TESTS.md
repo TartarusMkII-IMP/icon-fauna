@@ -69,3 +69,18 @@ Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 ## Final pass (step 8)
 - [ ] B29. Run every item above once more in one sitting.
 - [ ] B30. The error log has entries for the failures you caused, and no token or member information.
+
+## Fauna 1.1
+
+Run these together with B1 to B30, with the test bot in the test server. Edit `config.toml` (not the
+template) and restart Fauna after each edit.
+
+### Word triggers (step 1)
+- [ ] C1. Following `docs/TRIGGERS_GUIDE.md`, add a text reply to the `fauna` trigger, for example
+  `messages = ["I am listening."]` (keep `reactions = ["👀"]`). Restart, then say "fauna" several times in
+  one channel. You should see: sometimes the 👀 reaction, sometimes the reply, and never two replies
+  within 15 seconds in that channel (a reply picked too soon is simply skipped).
+- [ ] C1b. Change the reply to `messages = ["Acknowledged, {user}. @everyone"]`, restart, and say "fauna"
+  until she replies. You should see: the reply shows your name as a mention and you get a ping; the
+  `@everyone` shows as plain text and pings nobody (ask someone else in the server, or check that no
+  one else got a notification).

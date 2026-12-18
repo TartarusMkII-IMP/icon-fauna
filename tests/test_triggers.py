@@ -1,6 +1,9 @@
 """Tests for the word triggers, with a fake clock and fake Discord messages."""
 
 import asyncio
+import re
+import tomllib
+from pathlib import Path
 from types import SimpleNamespace
 
 import discord
@@ -10,7 +13,8 @@ from tests.conftest import FIXTURES
 from fauna.bot import FaunaBot
 from fauna.config import ConfigError, load_config
 from fauna.features.triggers import (
-    MESSAGE, REACTION, ChannelCooldown, Response, decide, find_trigger, responses_of,
+    MESSAGE, REACTION, ChannelCooldown, Response, decide, fill_reply, find_trigger, reply_mentions,
+    responses_of,
 )
 from fauna.names import load_materials
 from fauna.state import DEFAULT_STATE
@@ -111,22 +115,96 @@ def test_bad_triggers_are_explained(example_config_path, block, message):
         load_config(example_config_path)
 
 
+# --- The triggers guide ----------------------------------------------------------
+
+GUIDE = Path(__file__).resolve().parent.parent / "docs" / "TRIGGERS_GUIDE.md"
+
+
+def guide_examples() -> list[str]:
+    """Every ```toml example in docs/TRIGGERS_GUIDE.md."""
+    return re.findall(r"```toml\n(.*?)```", GUIDE.read_text(encoding="utf-8"), re.DOTALL)
+
+
+def test_the_guide_has_examples():
+    assert len(guide_examples()) >= 4
+
+
+@pytest.mark.parametrize("example", guide_examples())
+def test_every_guide_example_is_valid_toml(example):
+    """Each example must be correct TOML (the format of config.toml), even the one-line ones.
+
+    The guide's examples are indented inside lists, so their indentation is removed first.
+    """
+    tomllib.loads("\n".join(line.strip() for line in example.splitlines()))
+
+
+def test_guide_trigger_blocks_pass_the_config_check(example_config_path):
+    """The full [[triggers]] examples in the guide, added to the template, load and pass the check."""
+    blocks = [e for e in guide_examples() if "[[triggers]]" in e]
+    assert len(blocks) >= 2
+    with open(example_config_path, "a", encoding="utf-8") as file:
+        for block in blocks:
+            file.write("\n" + block)
+    config = load_config(example_config_path)
+    assert len(config["triggers"]) == 2 + len(blocks)
+
+
+def test_guide_one_line_examples_fit_into_a_trigger(example_config_path):
+    """Lines like `messages = [...]` from the guide, put into a trigger block, pass the check."""
+    lines = [e.strip() for e in guide_examples() if e.strip().startswith("messages")]
+    assert lines
+    with open(example_config_path, "a", encoding="utf-8") as file:
+        for number, line in enumerate(lines):
+            file.write(f'\n[[triggers]]\nname = "guide {number}"\nwords = ["w{number}"]\n'
+                       f'reactions = []\n{line}\n')
+    load_config(example_config_path)
+
+
+# --- {user} in replies ------------------------------------------------------------
+
+def test_user_becomes_the_author_mention():
+    assert fill_reply("Acknowledged, {user}.", 42) == "Acknowledged, <@42>."
+
+
+def test_user_twice_is_replaced_twice():
+    assert fill_reply("{user}? Yes, {user}.", 42) == "<@42>? Yes, <@42>."
+
+
+def test_reply_without_user_is_unchanged():
+    assert fill_reply("I am listening. {not a placeholder} @everyone", 42) == (
+        "I am listening. {not a placeholder} @everyone")
+
+
+def test_user_reply_may_ping_only_the_author():
+    allowed = reply_mentions("Hello {user}, and @everyone", 42)
+    assert allowed.everyone is False
+    assert allowed.roles is False
+    assert allowed.replied_user is False
+    assert [user.id for user in allowed.users] == [42]
+
+
+def test_other_replies_ping_nobody():
+    allowed = reply_mentions("Hello @everyone <@7>", 42)
+    assert allowed.everyone is False and allowed.roles is False and allowed.users is False
+
+
 # --- Through the bot, with fake messages ---------------------------------------
 
 class FakeMessage:
     def __init__(self, text, guild_id, is_bot=False, channel_id=10, fail_reaction=False):
         self.content = text
         self.guild = SimpleNamespace(id=guild_id)
-        self.author = SimpleNamespace(bot=is_bot)
-        self.reactions, self.replies = [], []
+        self.author = SimpleNamespace(bot=is_bot, id=4242)
+        self.reactions, self.replies, self.mentions = [], [], []
         self.fail_reaction = fail_reaction
         outer = self
 
         class Channel:
             id = channel_id
 
-            async def send(self, text):
+            async def send(self, text, allowed_mentions=None):
                 outer.replies.append(text)
+                outer.mentions.append(allowed_mentions)
 
         self.channel = Channel()
 
@@ -181,3 +259,23 @@ def test_failed_emoji_is_logged_with_details_and_does_not_crash(bot, caplog):
     assert "1526856504924307567" in caplog.text       # the emoji ID
     assert "Unknown Emoji" in caplog.text             # Discord's error text
     assert "for the" not in caplog.text               # never the message content
+
+
+def test_reply_through_the_bot_fills_user_and_pings_only_the_author(bot):
+    bot.config["triggers"][0]["reactions"] = []
+    bot.config["triggers"][0]["messages"] = ["Acknowledged, {user}. @everyone"]
+    # setup() read the trigger list when the bot was made; it is the same list, so the change shows.
+    message = FakeMessage("fauna?", bot.config["discord"]["guild_id"])
+    deliver(bot, message)
+    assert message.replies == ["Acknowledged, <@4242>. @everyone"]
+    allowed = message.mentions[0]
+    assert allowed.everyone is False and [user.id for user in allowed.users] == [4242]
+
+
+def test_plain_reply_through_the_bot_pings_nobody(bot):
+    bot.config["triggers"][0]["reactions"] = []
+    bot.config["triggers"][0]["messages"] = ["I am listening."]
+    message = FakeMessage("fauna?", bot.config["discord"]["guild_id"])
+    deliver(bot, message)
+    assert message.replies == ["I am listening."]
+    assert message.mentions[0].users is False and message.mentions[0].everyone is False
