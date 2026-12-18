@@ -227,8 +227,8 @@ Ask at the step shown and record the answer here, with the date.
 
 1. **`{user}` in replies (settled 2026-12-12): yes, in 1.1** (step 1, section 3.1 item 4).
 2. **Reaction or reply (settled 2026-12-12):** Tartarus controls it by which list he fills in. Any choice
-   after that has equal chance. No code change. **Still open (can come later):** the reply wording for
-   the `fauna` and `insitor` triggers.
+   after that has equal chance. No code change. **Reply wording (settled 2026-12-17):** none for now.
+   `fauna` and `insitor` keep only their emoji reactions; replies can be added by hand later.
 3. **Empty ticker box (settled 2026-12-12):** show nothing until the first letter is typed.
 4. **`/faunastatus` report (settled 2026-12-12):** members see the same report as moderators.
 5. **`/faunastatus` cooldown (settled 2026-12-12):** yes, per person, like `/mat`.
