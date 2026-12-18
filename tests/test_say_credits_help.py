@@ -103,6 +103,7 @@ def test_ordinary_member_gets_one_message(config):
         "**Commands**\n"
         "**/mat** [ticker] [market]: Look up the 7-day price and volume of a material. "
         "Example: `/mat rat nc1`\n"
+        "**/faunastatus**: Show the price data status and feature switches.\n"
         "**/faunacredits**: Show the credits.\n"
         "**/faunahelp**: Show this list."
     )

@@ -1,7 +1,7 @@
 """Tests for the moderator commands and the feature switches. Discord is replaced by fakes."""
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -10,7 +10,7 @@ from tests.conftest import FIXTURES
 from fauna import prices as prices_module
 from fauna.bot import FaunaBot
 from fauna.config import load_config
-from fauna.features.admin import FEATURES, describe_age, is_moderator, set_feature, status_report
+from fauna.features.admin import FEATURES, is_moderator, set_feature
 from fauna.names import load_materials
 from fauna.prices import parse_prices
 from fauna.state import DEFAULT_STATE, feature_enabled, load_state
@@ -35,33 +35,6 @@ def test_role_check():
     assert is_moderator([1, 2, 1579104065642569829], 1579104065642569829)
     assert not is_moderator([1, 2], 1579104065642569829)
     assert not is_moderator([], 1579104065642569829)
-
-
-def test_age_in_plain_words():
-    assert describe_age(NOW - timedelta(hours=5), NOW) == "5 hours"
-    assert describe_age(NOW - timedelta(hours=1), NOW) == "1 hour"
-    assert describe_age(NOW - timedelta(minutes=12), NOW) == "12 minutes"
-    assert describe_age(NOW - timedelta(days=2, hours=3), NOW) == "2 days 3 hours"
-
-
-def test_status_report(config):
-    state = fresh_state()
-    state.update(status="healthy", last_pull_ok=True, last_pull_time=NOW.isoformat())
-    state["features"]["triggers"] = False
-    text = status_report(state, PRICES, NOW, config["phrases"]["admin"])
-    lines = text.split("\n")
-    assert lines[0] == "**Price data status:** healthy"
-    assert lines[1].startswith("**Newest data:** <t:") and lines[1].endswith(", 5 hours old")
-    assert lines[2] == f"**Last pull:** <t:{int(NOW.timestamp())}:f>, worked"
-    assert lines[3] == ("**Features:** welcome on · mat on · triggers off · faunasay on · "
-                        "faunacredits on · faunahelp on · pricepull on")
-
-
-def test_status_report_before_any_data(config):
-    text = status_report(fresh_state(), None, NOW, config["phrases"]["admin"])
-    assert "**Price data status:** unknown" in text
-    assert "none downloaded yet" in text
-    assert "**Last pull:** none yet" in text
 
 
 def test_each_switch_changes_state():
@@ -133,20 +106,13 @@ def mod_roles(config):
 
 
 @pytest.mark.parametrize("name, args", [
-    ("faunastatus", ()), ("faunapull", ()), ("faunatoggle", (choice("welcome"), choice("off"))),
+    ("faunapull", ()), ("faunatoggle", (choice("welcome"), choice("off"))),
 ])
 def test_non_moderators_are_refused(bot, name, args):
     interaction, log = fake_interaction([123])
     run(bot, name, interaction, *args)
     assert log == [("Sorry, this command is for moderators only.", None, True)]
     assert feature_enabled(bot.state, "welcome")  # nothing changed
-
-
-def test_status_command_for_moderator(bot, mod_roles):
-    interaction, log = fake_interaction(mod_roles)
-    run(bot, "faunastatus", interaction)
-    text, _, ephemeral = log[0]
-    assert text.startswith("**Price data status:**") and ephemeral
 
 
 def test_toggle_saves_and_survives_a_restart(bot, mod_roles):

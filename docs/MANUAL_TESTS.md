@@ -37,7 +37,7 @@ Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 
 ## After step 4: moderator commands and toggles
 - [ ] B13. As a moderator: the data-age check, the forced data pull and each feature toggle work.
-- [ ] B14. As a non-moderator: the same commands are refused.
+- [ ] B14. As a non-moderator: the forced data pull and the toggles are refused. (Since 1.1 the data-age check, `/faunastatus`, is open to everyone: see C7.)
 - [ ] B15. Toggle the welcome off, have someone join (nothing is posted), then toggle it back on.
 - [ ] B16. Restart the bot: the toggles and the data status are remembered.
 
@@ -97,3 +97,18 @@ template) and restart Fauna after each edit.
 - [ ] C5. Search by name: type `rations` in the ticker box. You should see: `RAT - Basic Rations` among
   the suggestions.
 - [ ] C6. On a phone, do C2 again. You should see: the suggestions are readable and can be tapped.
+
+### `/faunastatus` for everyone (step 3)
+Before these: your `config.toml` needs the new settings from the template. Copy `status = 20` into its
+`[cooldowns]` section and the whole `[phrases.status]` section, and delete the old `/faunastatus` lines
+from `[phrases.admin]`. If anything is missing, Fauna won't start and will list what to add.
+- [ ] C7. As a regular member (no moderator role), run `/faunastatus`. You should see: the same report a
+  moderator gets (price data status, newest data, last pull, features), marked "Only you can see this".
+- [ ] C8. As a regular member, run `/faunapull` and `/faunatoggle`. You should see:
+  `Sorry, this command is for moderators only.` for both, only you can see it, and nothing changes.
+- [ ] C9. As a regular member, run `/faunahelp`. You should see: `/faunastatus` in the public
+  `Commands` list, between `/mat` and `/faunacredits`. As a moderator, it is no longer in the
+  moderator list's extra commands (it shows with the public ones).
+- [ ] C10. Run `/faunastatus` twice within 20 seconds. You should see: the second reply is
+  `Please wait N more seconds before using /faunastatus again.`, only you can see it. Someone else can
+  still use it straight away.
