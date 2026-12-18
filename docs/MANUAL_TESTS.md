@@ -107,8 +107,7 @@ from `[phrases.admin]`. If anything is missing, Fauna won't start and will list 
 - [ ] C8. As a regular member, run `/faunapull` and `/faunatoggle`. You should see:
   `Sorry, this command is for moderators only.` for both, only you can see it, and nothing changes.
 - [ ] C9. As a regular member, run `/faunahelp`. You should see: `/faunastatus` in the public
-  `Commands` list, between `/mat` and `/faunacredits`. As a moderator, it is no longer in the
-  moderator list's extra commands (it shows with the public ones).
+  `Commands` list, between `/mat` and `/faunacredits`.
 - [ ] C10. Run `/faunastatus` twice within 20 seconds. You should see: the second reply is
   `Please wait N more seconds before using /faunastatus again.`, only you can see it. Someone else can
   still use it straight away.
