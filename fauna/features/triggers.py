@@ -3,9 +3,11 @@
 The triggers are listed in config.toml ([[triggers]] blocks), so adding one means adding a block
 there, nothing else. On each message:
   - bots (including Fauna herself) are ignored;
-  - triggers are checked in list order, and only the FIRST match fires, once per message;
+  - EVERY matching trigger fires, once per message;
   - matching ignores capitals and also matches inside longer words (it is meant for fun);
-  - one response is picked at random from that trigger's reactions and messages;
+  - each one picks one response at random from its own reactions and messages;
+  - all the reactions picked are added, but at most ONE text reply is posted: the one from the
+    trigger highest in the list;
   - text replies have a cooldown per channel ([cooldowns] trigger_text); reactions have none;
   - {user} in a text reply becomes a mention of the person who wrote the message, and that reply
     may ping only that one person (no @everyone, no roles, nobody else).
@@ -40,16 +42,14 @@ class Response:
     content: str  # the emoji, or the message text
 
 
-def find_trigger(text: str, triggers: list[dict]) -> dict | None:
-    """Return the first trigger (in list order) with a word found in the text, or None.
+def find_triggers(text: str, triggers: list[dict]) -> list[dict]:
+    """Return every trigger with a word found in the text, in list order (empty if none match).
 
     Capitals are ignored, and words also match inside longer words.
     """
     lowered = text.casefold()
-    for trigger in triggers:
-        if any(word.casefold() in lowered for word in trigger["words"]):
-            return trigger
-    return None
+    return [trigger for trigger in triggers
+            if any(word.casefold() in lowered for word in trigger["words"])]
 
 
 def responses_of(trigger: dict) -> list[Response]:
@@ -104,24 +104,35 @@ def reply_mentions(text: str, author_id: int) -> discord.AllowedMentions:
     return discord.AllowedMentions.none()
 
 
-def decide(text: str, author_is_bot: bool, channel_id: int, now: float, triggers: list[dict],
-           cooldown: ChannelCooldown, enabled: bool, chooser=random.choice):
-    """Decide what to do with one message. Returns (trigger name, Response) or None.
+MAX_REACTIONS = 20  # the most different emoji Discord allows on one message
 
-    None means do nothing: a bot wrote it, triggers are switched off, nothing matched, or the
-    picked response is a text reply and this channel is still cooling down.
+
+def decide(text: str, author_is_bot: bool, channel_id: int, now: float, triggers: list[dict],
+           cooldown: ChannelCooldown, enabled: bool, chooser=random.choice) -> list[tuple[str, Response]]:
+    """Decide what to do with one message. Returns a list of (trigger name, Response) to carry out.
+
+    The reactions come first, in list order, then the text reply if there is one. Every matching
+    trigger picks one response, and then:
+      - the same emoji picked twice is added once, and there are never more than 20 reactions;
+      - only the first text reply counts, and only if this channel is not cooling down.
+    An empty list means do nothing: a bot wrote it, triggers are switched off, nothing matched, or
+    the only response picked was a text reply during the cooldown.
     """
     if author_is_bot or not enabled:
-        return None
-    trigger = find_trigger(text, triggers)
-    if trigger is None:
-        return None
-    response = pick_response(trigger, chooser)
-    if response.kind == MESSAGE:
-        if not cooldown.ready(channel_id, now):
-            return None
+        return []
+    reactions, replies = [], []
+    for trigger in find_triggers(text, triggers):
+        response = pick_response(trigger, chooser)
+        if response.kind == MESSAGE:
+            replies.append((trigger["name"], response))
+        elif response not in [picked for _, picked in reactions]:
+            reactions.append((trigger["name"], response))
+
+    to_do = reactions[:MAX_REACTIONS]
+    if replies and cooldown.ready(channel_id, now):
         cooldown.record(channel_id, now)
-    return trigger["name"], response
+        to_do.append(replies[0])  # the trigger highest in the list wins
+    return to_do
 
 
 # ---------------------------------------------------------------------------
@@ -137,22 +148,21 @@ def setup(bot) -> None:
         """Runs for every message Fauna can see."""
         if message.guild is None or message.guild.id != bot.config["discord"]["guild_id"]:
             return  # only our one server (and never direct messages)
-        outcome = decide(message.content, message.author.bot, message.channel.id,
-                         bot.clock_seconds(), triggers, cooldown,
-                         feature_enabled(bot.state, FEATURE))
-        if outcome is None:
-            return
-        name, response = outcome
-        try:
-            if response.kind == REACTION:
-                await message.add_reaction(response.content)
-            else:
-                await message.channel.send(
-                    fill_reply(response.content, message.author.id),
-                    allowed_mentions=reply_mentions(response.content, message.author.id))
-        except discord.HTTPException as error:
-            # For example, a server emoji from a server Fauna is not in. Logged, never a crash.
-            log.error("Word trigger %r could not send %s %r: %s",
-                      name, response.kind, response.content, error)
+        to_do = decide(message.content, message.author.bot, message.channel.id,
+                       bot.clock_seconds(), triggers, cooldown,
+                       feature_enabled(bot.state, FEATURE))
+        for name, response in to_do:
+            try:
+                if response.kind == REACTION:
+                    await message.add_reaction(response.content)
+                else:
+                    await message.channel.send(
+                        fill_reply(response.content, message.author.id),
+                        allowed_mentions=reply_mentions(response.content, message.author.id))
+            except discord.HTTPException as error:
+                # For example, a server emoji from a server Fauna is not in. Logged, never a crash,
+                # and the other responses still go ahead.
+                log.error("Word trigger %r could not send %s %r: %s",
+                          name, response.kind, response.content, error)
 
     bot.add_listener(on_message, "on_message")

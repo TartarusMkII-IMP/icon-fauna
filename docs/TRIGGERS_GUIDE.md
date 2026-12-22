@@ -45,9 +45,12 @@ Lists always use square brackets, with each item in double quotes and commas bet
 - **Capitals don't matter.** `fauna`, `Fauna` and `FAUNA` all match.
 - **Words also match inside longer words.** `fauna` matches "Faunas" and "faunatastic". Pick words that
   won't turn up by accident inside common words (`rat` would match "rather" and "great").
-- **Only the first matching trigger fires**, once per message. Fauna checks triggers from the top of the
-  file down. If a message contains words from two triggers, only the one higher up responds. So put more
-  specific triggers above more general ones.
+- **Every matching trigger fires**, once per message. If a message contains words from three triggers, each
+  of the three picks its own response:
+  - all the reactions picked are added (Discord allows at most 20 different emoji on one message; any
+    beyond that are skipped);
+  - **at most one text reply** is posted. If several triggers pick a reply, only the one highest in the
+    file is posted, so put the replies you care about most higher up.
 - **You choose reaction or reply by which list you fill in:**
   - only `reactions` filled (`messages = []`): she always reacts;
   - only `messages` filled (`reactions = []`): she always replies;
@@ -132,5 +135,6 @@ If a block is wrong, Fauna does not start. She prints what is wrong in plain wor
 | Fauna won't start and mentions a trigger | A line in that block is missing or empty. Compare it with the examples above. |
 | Fauna won't start, and the error mentions a line number but not a trigger | A typing slip: a missing quote, bracket or comma. Check the line it names. |
 | A server emoji never appears | The emoji is from a server Fauna is not in, or the name or ID is wrong. Check `logs/errors.log`. |
-| A trigger never fires | A trigger higher in the file matches the same messages first, or triggers are switched off (`/faunastatus` shows it). |
+| A trigger never fires | Its words are not in the message exactly as written in the file, or triggers are switched off (`/faunastatus` shows it). |
+| A reply doesn't appear | Another trigger higher in the file posted its reply instead, a reply was already posted in that channel in the last 15 seconds, or she picked one of that trigger's reactions this time. |
 | A trigger fires when it shouldn't | One of its words appears inside other common words. Use a longer word. |

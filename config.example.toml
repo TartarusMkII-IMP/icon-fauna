@@ -247,10 +247,11 @@ faunasay_example = "/faunasay #general Hello!"
 # ---------------------------------------------------------------------------
 # Step-by-step how-to, with examples: docs/TRIGGERS_GUIDE.md
 #
-# When a message contains one of a trigger's words, Fauna answers with ONE response picked at
-# random from that trigger's reactions and messages together.
+# When a message contains one of a trigger's words, that trigger picks ONE response at random from
+# its own reactions and messages together.
 # - Matching ignores capitals and also matches inside longer words ("Faunas" matches "fauna").
-# - Triggers are checked from top to bottom; only the FIRST match fires, once per message.
+# - If a message matches several triggers, they ALL fire, once each. Every reaction picked is added,
+#   but at most one text reply is posted: the one from the trigger highest in this list.
 # - Bots (and Fauna herself) are ignored.
 # - reactions: emoji Fauna adds to the message. No cooldown.
 #   A normal emoji is written as itself, e.g. "👀".
