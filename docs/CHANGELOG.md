@@ -5,6 +5,12 @@ Every change to Fauna is recorded here: what changed, when, and why. Newest firs
 **For builders:** log every change here (code, settings, wording, and documents that change how Fauna
 or the build works) in the same commit, in plain words with the reason. Record Tartarus's decisions too.
 
+## 1.2
+
+| Date | Change | Why | PR |
+|---|---|---|---|
+| 2026-12-22 | New build brief for 1.2 (replaces the 1.1 brief, which stays in the Git history at commit `cf1cb71`): private `/mat` error messages, several triggers per message, and startup and shutdown messages. Tartarus gave the go-ahead for the whole round, so builders do not wait between steps | Each build round gets a new brief, written from the Fauna Feature Plan (sections 9, 10 and 12) | |
+
 ## After 1.1
 
 | Date | Change | Why | PR |
