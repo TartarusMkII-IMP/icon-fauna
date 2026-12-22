@@ -38,7 +38,8 @@ pip install -r requirements.txt
   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 - After activating, the prompt starts with `(.venv)`. You need that every time you open a new
   PowerShell window: `cd` to the folder, then `.venv\Scripts\Activate.ps1`.
-- Check: `python -m pytest` should end with `140 passed` (or more).
+- Check: `python -m pytest` should end with every test passed and none failed (for example
+  `176 passed`; the number grows as tests are added).
 
 ## 4. Make your settings file (once, and again after big updates)
 
