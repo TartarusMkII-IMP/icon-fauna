@@ -120,7 +120,7 @@ No file editing needed: a moderator can type `/faunatoggle triggers off` (and `o
 ## 7. Making changes take effect
 
 Save `config.toml`, then **restart Fauna**: stop her with Ctrl+C in her window, and start her again
-with `python -m fauna`. Fauna reads the file only when she starts.
+with `uv run python -m fauna`. Fauna reads the file only when she starts.
 
 If a block is wrong, Fauna does not start. She prints what is wrong in plain words, for example
 `trigger 3 (good morning) needs at least one word in words.` Fix that line and start her again.

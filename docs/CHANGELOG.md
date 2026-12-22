@@ -5,6 +5,12 @@ Every change to Fauna is recorded here: what changed, when, and why. Newest firs
 **For builders:** log every change here (code, settings, wording, and documents that change how Fauna
 or the build works) in the same commit, in plain words with the reason. Record Tartarus's decisions too.
 
+## After 1.1
+
+| Date | Change | Why | PR |
+|---|---|---|---|
+| 2026-12-21 | Fauna is now set up and started with the tool `uv`. `pyproject.toml` (what she needs) and `uv.lock` (the exact version of every package) replace `requirements.txt`. New commands: `uv sync` to set up, `uv run python -m fauna` to start her, `uv run python -m pytest` for the tests; nothing needs activating any more. Every document that explains setup or starting now says this: `FIRST_RUN.md`, `MANUAL_TESTS.md`, `TRIGGERS_GUIDE.md`, `BUILD_BRIEF.md`, `DESIGN_DOC.md` and `CLAUDE.md`. Package versions and Fauna's behavior are unchanged. **Each PC that runs Fauna needs uv installed once** (`FIRST_RUN.md` step 1) | It was recommended to Tartarus, who approved it. `requirements.txt` fixed only 2 of the 16 packages; now all of them are the same on every computer, with fewer setup steps | #20 |
+
 ## 1.1
 
 | Date | Change | Why | PR |

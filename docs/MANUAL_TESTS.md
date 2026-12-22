@@ -8,9 +8,9 @@ log can be pasted, because it never contains the token).
 For the first time on a new PC, follow `docs/FIRST_RUN.md` step by step instead.
 
 How to run the bot on the PC (PowerShell, from the repo folder, after pulling the branch):
-`python -m venv .venv`, `.venv\Scripts\Activate.ps1`, `pip install -r requirements.txt`,
+`uv sync`,
 copy `config.example.toml` to `config.toml`, paste the test bot token into `config.toml`, then
-`python -m fauna`. Only one copy of the bot may run per token. Stop it (Ctrl+C) before running another.
+`uv run python -m fauna`. Only one copy of the bot may run per token. Stop it (Ctrl+C) before running another.
 
 Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 

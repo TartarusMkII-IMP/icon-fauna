@@ -1,0 +1,28 @@
+# The standard project file: which Python version and which packages Fauna needs.
+# The tool "uv" reads it. Run these in the project folder:
+#   uv sync                    sets everything up (makes the .venv folder and installs the packages)
+#   uv run python -m fauna     starts Fauna
+#   uv run python -m pytest    runs the automated tests
+#
+# The exact version of every package, including the ones these bring along, is in uv.lock.
+# uv writes uv.lock itself: never edit it by hand, and commit it whenever it changes.
+# To upgrade: change one version here, run "uv sync", then the tests and the manual test checklist.
+
+[project]
+name = "fauna"
+version = "0"  # this line is required, but Fauna does not use version numbers; leave it
+description = "Discord bot for the ICON community in Prosperous Universe"
+requires-python = ">=3.12"
+dependencies = [
+    "discord.py==2.7.1",  # talks to Discord (also brings aiohttp, used to download the price file)
+]
+
+# Only needed for building and testing. "uv sync --no-dev" leaves these out.
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",  # runs the automated tests
+]
+
+# Fauna is a program run from this folder, not a package to install elsewhere.
+[tool.uv]
+package = false

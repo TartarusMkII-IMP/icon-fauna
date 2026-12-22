@@ -333,9 +333,10 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
 ## 8. Architecture and settings
 
 - **Language and libraries:** Python 3.12 or newer (tested on 3.12 and 3.13), `discord.py` 2.7.1 for
-  Discord, `pytest` 9.2.0 for tests. Versions are pinned in `requirements.txt`. The download uses
+  Discord, `pytest` 9.2.0 for tests. The tool `uv` installs them: `pyproject.toml` lists what Fauna
+  needs, and `uv.lock` holds the exact version of every package. The download uses
   `aiohttp`, which comes with discord.py.
-- **One program:** `python -m fauna` starts everything. The 6-hourly price download runs inside the bot as
+- **One program:** `uv run python -m fauna` starts everything. The 6-hourly price download runs inside the bot as
   a background task (the original plan of a separate updater job was not needed). Only one copy may run
   per token, or every command is answered twice. One server, so no sharding.
 - **Layout:**
@@ -351,6 +352,8 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
   tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
   data/materials.csv     item names (committed)
   data/CREDITS.md        data credits (committed)
+  pyproject.toml         the Python version and packages Fauna needs
+  uv.lock                exact version of every package (written by uv, never by hand)
   config.example.toml    settings template (committed, no secrets)
   docs/                  brief, change log, manual tests, guides
   ```
@@ -392,7 +395,7 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
 Testing is split in two:
 
 - **Cloud tests (Part A),** run by Claude in the cloud sandbox while building: the automated tests
-  (`python -m pytest`) with sample data, fake clocks and fake Discord objects, plus a start-up run. They
+  (`uv run python -m pytest`) with sample data, fake clocks and fake Discord objects, plus a start-up run. They
   cover the data logic and the decisions of every feature.
   The sandbox may not be able to reach Discord or refined-prices, and it never runs the live bot.
 - **PC tests (Part B),** run by Tartarus on his own PC with the test bot in the test server:

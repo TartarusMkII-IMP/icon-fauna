@@ -29,7 +29,7 @@ Work does not wait for Tartarus's PC. Every step has two kinds of checks:
 
 | Class | Who runs it | When |
 |---|---|---|
-| **Cloud tests** (Part A) | Claude, alone, in the cloud sandbox: `python -m pytest` plus a start-up run | During the step. The step is not finished until they pass |
+| **Cloud tests** (Part A) | Claude, alone, in the cloud sandbox: `uv run python -m pytest` plus a start-up run | During the step. The step is not finished until they pass |
 | **PC tests** (Part B) | Tartarus, on his PC, with the test bot in the test server | All together, at the end of the round, when Tartarus is back at the PC |
 
 - Each step adds its PC tests to **one list**: the "Fauna 1.1" section at the end of
