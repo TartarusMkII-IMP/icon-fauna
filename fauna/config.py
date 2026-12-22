@@ -73,6 +73,10 @@ REQUIRED_SETTINGS += [
     for key in ("pull_failed", "stale", "current")
 ]
 REQUIRED_SETTINGS += [
+    ("phrases.startstop", key, "text", f"a startup or shutdown message ({key})")
+    for key in ("started", "started_after_unexpected", "stopping")
+]
+REQUIRED_SETTINGS += [
     ("phrases.say", key, "text", f"a /faunasay phrase ({key})")
     for key in ("description", "channel_description", "text_description", "posted", "refused")
 ]

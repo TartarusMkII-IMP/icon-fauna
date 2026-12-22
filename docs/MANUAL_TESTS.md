@@ -142,3 +142,17 @@ won't start and will list what to add.
   with `name = "test 2"`, the same `words`, `reactions = []` and `messages = ["Second reply."]` below it.
   Restart and say "fauna testing". You should see: 👀 on your message and the reply `Test reply.`, never
   `Second reply.` Say it again within 15 seconds: 👀 again, but no reply. Remove both test triggers afterwards.
+
+### Startup and shutdown messages (step 3)
+Watch the admin channel for these.
+- [ ] D6. Start Fauna. You should see: one post, `I am online. All systems are ready.`
+- [ ] D7. Stop her with Ctrl+C. You should see: `I am shutting down. Goodbye for now.`
+- [ ] D8. Start her, wait for the online post, then close her window with the X. Start her again. You should
+  see: `I am online again. My last shutdown was unexpected.` (Usually there is no goodbye when the window
+  is closed this way.)
+- [ ] D9. Stop her with Ctrl+C and start her once more. You should see: the goodbye, then the normal
+  `I am online. All systems are ready.`
+
+Only once she runs on the live server (it can't be tested on Windows):
+- [ ] D10. Stop or restart her the normal way for that server. You should see: the goodbye, and then the
+  normal online message, not the "unexpected" one.

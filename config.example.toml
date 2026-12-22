@@ -31,7 +31,8 @@ welcome = 1579103935057363074
 # The rules channel. The welcome post links to it.
 rules = 1579103964291408002
 
-# Where health alerts go (failed price pull, stale data, data current again).
+# Where health alerts (failed price pull, stale data, data current again) and the startup and
+# shutdown messages go.
 # Reminder: only moderators can post here, so give Fauna the moderator role or a custom
 # role that lets her post in this channel.
 admin = 1579107452396503040
@@ -194,6 +195,19 @@ pull_failed = "⚠ Price data pull failed. I am still using the last good copy. 
 stale = "⚠ Price data is stale: the newest data is more than {days} days old. /mat replies will show a warning until it updates."
 # Once, when the data is current again.
 current = "✅ Price data is current again."
+
+
+# ---------------------------------------------------------------------------
+# PHRASES: startup and shutdown messages (posted in the admin channel)
+# ---------------------------------------------------------------------------
+[phrases.startstop]
+# Each time Fauna is started and comes online.
+started = "I am online. All systems are ready."
+# Instead of the one above, when her last stop was not a normal one (a crash, a power cut, or her
+# window closed with the X).
+started_after_unexpected = "I am online again. My last shutdown was unexpected."
+# When she is stopped normally (Ctrl+C, or a normal stop by the server she runs on).
+stopping = "I am shutting down. Goodbye for now."
 
 
 # ---------------------------------------------------------------------------
