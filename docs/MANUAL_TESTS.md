@@ -111,3 +111,17 @@ from `[phrases.admin]`. If anything is missing, Fauna won't start and will list 
 - [ ] C10. Run `/faunastatus` twice within 20 seconds. You should see: the second reply is
   `Please wait N more seconds before using /faunastatus again.`, only you can see it. Someone else can
   still use it straight away.
+
+## Fauna 1.2
+
+Run these with the test bot in the test server. **Before you start**, your `config.toml` needs one new
+section: copy the whole `[phrases.startstop]` section from the template into it. If it is missing, Fauna
+won't start and will list what to add.
+
+### Private `/mat` error messages (step 1)
+- [ ] D1. Run `/mat` with a made-up ticker such as `zzz`. You should see: `Unknown ticker. Please try
+  again.`, marked "Only you can see this".
+- [ ] D2. Wait 20 seconds, then run `/mat cmk`. You should see: `Failed lookup: no entry for CMK.IC1.`,
+  again only visible to you.
+- [ ] D3. Wait 20 seconds, then run `/mat rat`. You should see: the normal price card, without "Only you can
+  see this", so everyone in the channel sees it.

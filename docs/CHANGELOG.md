@@ -9,6 +9,7 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-22 | Step 1: the three `/mat` failure messages (unknown ticker, no entry on that market, no price data yet) are now only seen by the person who typed the command. Price cards stay public, including "No trades in 7d". The wording is unchanged. New cloud tests; PC tests D1 to D3 added | Brief section 2.1: a typo should not clutter the channel for everyone | |
 | 2026-12-22 | New build brief for 1.2 (replaces the 1.1 brief, which stays in the Git history at commit `cf1cb71`): private `/mat` error messages, several triggers per message, and startup and shutdown messages. Tartarus gave the go-ahead for the whole round, so builders do not wait between steps | Each build round gets a new brief, written from the Fauna Feature Plan (sections 9, 10 and 12) | |
 
 ## After 1.1
