@@ -1,4 +1,4 @@
-"""Starts Fauna. Run it from the project folder with:  python -m fauna
+"""Starts Fauna. Run it from the project folder with:  uv run python -m fauna
 
 What happens at start-up (Step 1):
   1. Set up the error log (logs/errors.log).
@@ -134,6 +134,6 @@ def main() -> int:
     return 0
 
 
-# This runs only when you start Fauna with `python -m fauna`, not when tests import this file.
+# This runs only when you start Fauna with `uv run python -m fauna`, not when tests import this file.
 if __name__ == "__main__":
     sys.exit(main())

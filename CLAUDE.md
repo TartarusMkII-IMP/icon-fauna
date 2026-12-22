@@ -43,7 +43,7 @@ If the most recent build brief and the design doc disagree, the brief wins. If u
   can add it to the planning doc (a Claude Doc outside the repo); never put it in the code.
 
 ## End of each build step
-1. Run the tests (`python -m pytest`) and a start-up run.
+1. Run the tests (`uv run python -m pytest`) and a start-up run.
 2. Summarize in a few plain sentences what was built and what the tests proved.
 3. Commit with a clear message and push to the working branch (in the cloud, work that is not pushed can
    be lost when the session ends).
@@ -67,18 +67,18 @@ change is in a pull request, a link to it (the link does not count toward the 10
   Discord calls, so this is possible. The data-logic tests do not need a connection.
 
 ## Code style
-- Pin every dependency in `requirements.txt`. Upgrade one library at a time, run the tests, then run the
+- Pin every dependency in `pyproject.toml`, and commit `uv.lock` with it (uv writes that file; never edit
+  it by hand). Upgrade one library at a time, run the tests, then run the
   full test checklist.
 - **Comment for a beginner.** Every module starts with a short docstring saying what it is for.
   Every function has a comment saying what it does and why, in plain language.
 
 ## Commands (cloud sandbox: Linux, starts fresh from the GitHub repo)
-- Set up once per session: `python3 -m venv .venv`, then `source .venv/bin/activate`, then
-  `pip install -r requirements.txt`
+- Set up once per session: `uv sync` (makes `.venv` and installs the exact versions in `uv.lock`)
 - Create `config.toml` by copying `config.example.toml`; keep the placeholder token. (Git-ignored files
   do not exist in a fresh session.)
-- Start-up run: `python -m fauna` (with the placeholder token it runs its checks and stops).
-- Run the tests: `python -m pytest`
+- Start-up run: `uv run python -m fauna` (with the placeholder token it runs its checks and stops).
+- Run the tests: `uv run python -m pytest`
 
 ## Folder layout
 Keep this list matching the real files.
@@ -94,6 +94,8 @@ fauna/features/        one file per feature: welcome, mat, admin, status, alerts
 tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
 data/materials.csv     item names (committed)
 data/CREDITS.md        data credits (committed)
+pyproject.toml         the Python version and packages Fauna needs
+uv.lock                exact version of every package (written by uv, never by hand)
 config.example.toml    settings template (committed, no secrets)
 docs/                  brief, change log, manual tests, guides
 ```

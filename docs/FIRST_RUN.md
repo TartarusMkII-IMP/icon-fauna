@@ -8,10 +8,15 @@ Time needed: about 30 to 45 minutes the first time.
 
 ## 1. Install the tools (once)
 
-1. **Python.** Go to python.org > Downloads and install Python **3.12 or newer**.
-   On the first screen of the installer, tick **"Add python.exe to PATH"** before clicking Install.
-   Check: open **PowerShell** (Start menu > type PowerShell) and type `python --version`.
-   You should see `Python 3.12.x` or higher.
+1. **uv.** This tool sets up Python and the packages Fauna needs. Open **PowerShell** (Start menu > type
+   PowerShell) and run:
+
+   `winget install --id=astral-sh.uv -e`
+
+   Then **close PowerShell and open it again**, so Windows can find the new command.
+   Check: `uv --version` should print `uv` and a number.
+   You do not need to install Python yourself. Fauna needs Python 3.12 or newer; uv uses the one on your
+   PC if it is new enough, and downloads one if not.
 2. **GitHub Desktop.** Install it from desktop.github.com and sign in with your GitHub account
    (TartarusMkII-IMP). This is the easiest way to download the private repository and get updates later.
 
@@ -28,17 +33,17 @@ In PowerShell, go to the project folder and set it up (change the path if yours 
 
 ```
 cd $HOME\Documents\GitHub\icon-fauna
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+uv sync
 ```
 
-- If `Activate.ps1` is refused with a message about "running scripts is disabled", run this once,
-  answer `Y`, then try the activate line again:
-  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
-- After activating, the prompt starts with `(.venv)`. You need that every time you open a new
-  PowerShell window: `cd` to the folder, then `.venv\Scripts\Activate.ps1`.
-- Check: `python -m pytest` should end with every test passed and none failed (for example
+`uv sync` makes a private Python folder for Fauna (`.venv`) and installs the exact package versions listed
+in `uv.lock`.
+
+- You do not need to activate anything. Commands that start with `uv run` use Fauna's private Python by
+  themselves. In a new PowerShell window, you only need the `cd` line first.
+- **Set up before uv was used?** Do the uv install in step 1, then run the two lines above. Your
+  `config.toml`, price data and saved switches are not touched.
+- Check: `uv run python -m pytest` should end with every test passed and none failed (for example
   `176 passed`; the number grows as tests are added).
 
 ## 4. Make your settings file (once, and again after big updates)
@@ -74,10 +79,13 @@ notepad config.toml
    `1579104065642569829`. For the "non-moderator" tests, use a second person, or temporarily
    remove the role from yourself.
 
-## 6. Start Fauna
+## 6. Start Fauna (every time)
+
+In PowerShell:
 
 ```
-python -m fauna
+cd $HOME\Documents\GitHub\icon-fauna
+uv run python -m fauna
 ```
 
 You should see, within a few seconds:
@@ -92,7 +100,7 @@ Fauna is online as Fauna#....
 
 (The first "failed" line is normal on the very first run: there is no price copy yet.)
 
-- Stop her with **Ctrl+C**. Only ever run **one** copy per token.
+- Stop her with **Ctrl+C**. To start her again, run the last line again. Only ever run **one** copy per token.
 - If she prints "Fauna cannot start" or "could not ...", the message says what to fix.
 - Errors are also written to `logs\errors.log`.
 
