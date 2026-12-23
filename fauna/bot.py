@@ -17,7 +17,8 @@ from discord import app_commands
 
 from fauna import prices as prices_module
 from fauna.features import (
-    admin, alerts, arch, credits, help, mat, say, startstop, status, triggers, welcome,
+    admin, alerts, arch, credits, help, mat, report, say, startstop, status, triggers,
+    welcome,
 )
 from fauna.state import feature_enabled, save_state
 
@@ -60,7 +61,7 @@ class FaunaBot(discord.Client):
         super().__init__(
             intents=make_intents(),
             # By default nobody can be pinged by Fauna's messages. Features that need a
-            # mention (the welcome post, /faunasay) allow it on that one message only.
+            # mention (the welcome post, /faunasay, reports) allow it on that one message only.
             allowed_mentions=discord.AllowedMentions.none(),
         )
         self.config = config
@@ -110,6 +111,7 @@ class FaunaBot(discord.Client):
         welcome.setup(self)
         admin.setup(self)
         arch.setup(self)
+        report.setup(self)
         status.setup(self)
         alerts.setup(self)
         say.setup(self)

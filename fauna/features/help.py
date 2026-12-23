@@ -37,6 +37,7 @@ COMMANDS = [
     HelpRow("mat", " [ticker] [market]", PUBLIC),
     HelpRow("arch", " [name]", PUBLIC),
     HelpRow("archlist", "", PUBLIC),
+    HelpRow("report", "", PUBLIC),
     HelpRow("faunastatus", "", PUBLIC),
     HelpRow("faunacredits", "", PUBLIC),
     HelpRow("faunahelp", "", PUBLIC),

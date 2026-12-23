@@ -37,6 +37,11 @@ rules = 1579103964291408002
 # role that lets her post in this channel.
 admin = 1579107452396503040
 
+# Where private reports from members go. This must be a private channel that only moderators can see,
+# never the admin channel above, which everyone can see. Fauna refuses to start if they are the same.
+# Fauna needs View Channel, Send Messages, Embed Links and Mention Everyone in this channel.
+reports = 1585141648738877532
+
 
 # ---------------------------------------------------------------------------
 # ROLES AND PEOPLE
@@ -88,6 +93,9 @@ status = 20
 
 # How long one person waits between /arch commands.
 arch = 20
+
+# How long one person waits between private reports (/report and the right-click way together).
+report = 60
 
 
 # ---------------------------------------------------------------------------
@@ -175,6 +183,42 @@ list_empty = "The archive is empty."
 
 # The reply when someone uses /arch again too soon. {seconds} = seconds left.
 cooldown = "Please wait {seconds} more seconds before using /arch again."
+
+
+# ---------------------------------------------------------------------------
+# PHRASES: private reports (/report, and right-click a message > Apps)
+# ---------------------------------------------------------------------------
+[phrases.report]
+# The command's description in Discord's command picker (100 characters at most).
+description = "Send a private report to the moderators."
+# The name in the right-click menu (32 characters at most).
+menu_name = "Report to moderators"
+
+# The form. The title and the label can be 45 characters at most.
+form_title = "Report to moderators"
+form_notice = "Only the moderators will read this. They will see that you sent it."
+text_label = "What happened?"
+
+# What is posted in the private reports channel. {role} becomes a ping of the moderator role.
+posted = "{role} A new report has arrived."
+card_title = "Report"
+sender_label = "Sent by"
+channel_label = "Sent from"
+time_label = "Sent at"
+# The second card: the copy of a reported message.
+message_title = "Reported message"
+author_label = "Written by"
+written_label = "Written at"
+link_label = "Link"
+files_label = "Attached files (not copied)"
+no_text = "(This message has no text.)"
+
+# What the member sees. Only they can see it.
+delivered = "Report delivered to the moderators."
+not_delivered = "I could not deliver your report. Please contact a moderator another way."
+blank = "The report was empty. Nothing was sent."
+# {seconds} = seconds left.
+cooldown = "Please wait {seconds} more seconds before sending another report."
 
 
 # ---------------------------------------------------------------------------
@@ -291,6 +335,7 @@ mat = "Look up the 7-day price and volume of a material."
 mat_example = "/mat rat nc1"
 arch = "Post a saved response from the archive."
 archlist = "List the responses in the archive."
+report = "Send a private report to the moderators. To report a message, right-click it (on a phone, press and hold), then Apps."
 faunacredits = "Show the credits."
 faunahelp = "Show this list."
 faunastatus = "Show the price data status and feature switches."

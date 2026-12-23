@@ -170,7 +170,7 @@ Run these with the test bot in the test server. **Before you start:**
    - in `[phrases.mat]`: `text_line` and the lines that start with `card_`;
    - in `[phrases.help]`: `arch`, `archlist`, `archadd`, `archedit`, `archremove` and `report`.
 3. In the test server, give Fauna the **Attach Files** permission. In the private reports channel, give her
-   **View Channel, Send Messages, Embed Links, Attach Files** and **Mention Everyone**.
+   **View Channel, Send Messages, Embed Links** and **Mention Everyone**.
 
 ### Archive (step 1)
 - [ ] E1. As a moderator, run `/archadd`, fill in a name and a text, and send. You should see:
@@ -196,3 +196,28 @@ Run these with the test bot in the test server. **Before you start:**
 - [ ] E9. Run `/faunatoggle arch off`, then try `/arch` and `/archadd`. You should see:
   `This function is currently disabled.` and no suggestions. Switch it on again: your responses are still there.
 - [ ] E10. Stop Fauna with Ctrl+C and start her again. You should see: `/archlist` still shows every response.
+
+### Private reports (step 2)
+Send these as a regular member who cannot see the reports channel, and have a moderator watch that channel.
+- [ ] E11. Run `/report`, write something and send. You should see: a form that says moderators will see who
+  sent it, then `Report delivered to the moderators.`, only visible to you. In the reports channel: a ping of
+  the moderator role and a card with your text, your name, the channel and the time. Nothing shows up in the
+  channel you sent it from.
+- [ ] E12. Wait a minute, then right-click someone's message > **Apps** > **Report to moderators**, and send.
+  You should see: the report arrives with a second card that has a copy of the message, who wrote it, when,
+  and a link that opens it.
+- [ ] E13. Do E11 and E12 on a phone (press and hold the message instead of right-clicking).
+- [ ] E14. Delete the message you reported in E12. You should see: the copy in the reports channel can still
+  be read.
+- [ ] E15. Write a message containing `@everyone`, then report it with a report that also contains `@everyone`.
+  You should see: only the moderators are notified by the report.
+- [ ] E16. Send a report, then try both ways again within a minute. You should see:
+  `Please wait N more seconds before sending another report.`, and no form.
+- [ ] E17. Take away Fauna's permission to post in the reports channel, wait a minute, and send a report. You
+  should see: `I could not deliver your report. Please contact a moderator another way.`, then your text in a
+  second private message. You can try again straight away. The error log names the channel, but not you or your
+  text. Give the permission back.
+- [ ] E18. Run `/faunatoggle report off` as a moderator, then try both ways. You should see:
+  `This function is currently disabled.` Switch it on again: both ways work.
+- [ ] E19. In `config.toml`, give `reports` the same ID as `admin` and start Fauna. You should see: she does not
+  start, and explains that the two must be different channels. Put the right ID back.
