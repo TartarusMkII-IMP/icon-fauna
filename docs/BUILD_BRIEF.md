@@ -4,7 +4,7 @@ This is the specification for building **Fauna 1.3** with Claude Code. Each buil
 brief that replaces the previous one. The 1.2 brief is kept in the Git history (it is the version of
 this file in commit `cf7f7a2`).
 
-Source: sections 15 and 16 of the "Fauna Feature Plan" (a Claude Doc), agreed with Tartarus. The few
+Source: sections 5, 15 and 16 of the "Fauna Feature Plan" (a Claude Doc), agreed with Tartarus. The few
 points the plan does not settle are listed in section 5.
 
 | | |
@@ -12,16 +12,17 @@ points the plan does not settle are listed in section 5.
 | Version being built | 1.3 |
 | Starts from | `main` with all of 1.2 (203 cloud tests pass; PC tests passed 2026-12-22) |
 | Brief written | 2026-12-23 |
-| Status | **Not started. Do not build until Tartarus says so.** He may first add the `/mat` image card (plan section 5) as another step |
+| Status | **Not started. Do not build until Tartarus says so.** The `/mat` image card was added as step 3 on 2026-12-23, at his request |
 
 ## 0. How to work through this brief
 
 1. Before writing any code, read the files in the "Read first" list in `CLAUDE.md`. All of its rules apply,
    and so do the design rules in `docs/DESIGN_DOC.md`.
 2. Check section 5 for questions that are still open, and ask Tartarus about them.
-3. Build the steps in section 4 **in order**. Neither feature depends on the `/mat` image card.
-4. These two features need no new packages: discord.py 2.7.1 already supports forms (Discord calls them
-   "modals") and right-click commands ("context menus"). Nothing beyond this brief is added.
+3. Build the steps in section 4 **in order**. No feature depends on another.
+4. Step 3 needs one new package, Pillow, which Tartarus has approved. Steps 1 and 2 need none: discord.py
+   2.7.1 already supports forms (Discord calls them "modals") and right-click commands ("context menus").
+   Nothing beyond this brief is added.
 
 **Two kinds of checks.** Cloud tests (Part A) are run by Claude during each step; the step is not finished
 until they pass. PC tests (Part B) are run by Tartarus, all together at the end of the round. They go in
@@ -29,7 +30,7 @@ one list, a new "Fauna 1.3" section at the end of `docs/MANUAL_TESTS.md`, number
 Each one says exactly what to do and what he should see.
 
 **End of each step:** follow the list in `CLAUDE.md`. The offer to update the design doc is made once for
-the round, not once per step (section 2.3 lists what it must cover).
+the round, not once per step (section 2.4 lists what it must cover).
 
 ## 1. What 1.3 adds
 
@@ -37,7 +38,8 @@ the round, not once per step (section 2.3 lists what it must cover).
 |---|---|---|---|
 | 1 | Archive: canned responses made by moderators | 15 | Yes: `[cooldowns] arch`, `[phrases.arch]`, new lines in `[phrases.help]` |
 | 2 | Private reports to moderators | 16 | Yes: `[channels] reports`, `[cooldowns] report`, `[phrases.report]`, a new line in `[phrases.help]` |
-| 3 | Final pass | | |
+| 3 | `/mat` image card | 5 | Yes: new lines in `[phrases.mat]` |
+| 4 | Final pass | | |
 
 Everything else keeps working exactly as in 1.2.
 
@@ -224,10 +226,108 @@ message containing `@everyone` ping nobody extra), E16 (cooldown), E17 (take awa
 in the reports channel: the member is told it was not delivered), E18 (switched off and on again), and
 E19 (the same ID for both channels: Fauna does not start and explains why), if that check is confirmed.
 
-### 2.3 Final pass (step 3)
+### 2.3 `/mat` image card (step 3)
+
+`/mat` answers with a picture instead of a list of numbers. The commands, the lookup, the cooldown and the
+private failure messages do not change. New file: `fauna/matcard.py`, which only draws and knows nothing
+about Discord. `fauna/features/mat.py` calls it.
+
+**The approved design** is `mockups/v5/mat_card_v5_wheat_C.png` in the project's shared files
+(`/mnt/project-files/`), drawn by `mat_card_mockup_v5.py` next to it. Match that picture. The script is a
+mockup, not bot code: reuse its drawing and its measurements, but write the module to this repo's standards.
+If you cannot open those files, ask Tartarus for them before starting this step.
+
+**The reply** is still one public embed with the soft green side colour. From top to bottom:
+
+1. the stale warning, if there is one, worded as today;
+2. one small line of text, for screen readers and Discord search:
+   `RAT.IC1 | 7d avg. - 229.88 | 10% d.vol. - 8,182.41`;
+3. the picture, attached to the reply and shown by the embed;
+4. today's footer, with the update time in each reader's local time.
+
+The embed's title and its number fields go away, because the picture shows them.
+
+**The picture** is a PNG of 1200 x 600, drawn at double size and shrunk so that it stays sharp.
+
+- **Banner:** the readable name, the category under it, and the ticker and exchange in a box on the right.
+  Behind them are flat green and cyan diamond tiles, fading to dark behind the name. The fade reaches as far
+  as the name does.
+- **The tiles are scattered at random for every card** (Tartarus's choice), so two cards for the same item
+  look different. Let the drawing function take an optional fixed value, so tests can repeat a pattern, and
+  use its own `random.Random`, not the shared one.
+- **Three numbers:** 7-day average price, 7-day volume, and estimated daily volume with the target
+  (`target_share`, 10%) in smaller text under it. No other data.
+- **Price strips,** one per exchange, always in this order: AI1, CI1, IC1, NC1, CI2, NC2. The last two are far
+  away and rarely used. The order of the choices in `/mat` itself does not change.
+- **The exchange asked for** gets a thicker strip and larger text. IC1 is ICON's home exchange: when it is
+  the one asked for, its strip is gold with one long, straight ear of wheat along it. Any other exchange gets
+  a cyan strip, and IC1 then looks like the rest. This does not depend on the `default_market` setting.
+- **Where the strips start** is worked out for each card from that item's own prices, as in `bar_start` in
+  the mockup. The strips do not start at zero, and the starting value is not shown.
+- **An exchange with no trades** in 7 days, or with no entry, has an empty strip and says `no trades`. It is
+  never treated as a price of 0. Use the existing `has_trades`.
+- **Edges and finish:** rounded corners on a transparent background, red and blue split apart along the edge
+  only (never over text), scan-lines and a soft glow.
+- **Long names and large numbers** shrink to fit. An item with no category has an empty second line.
+
+**When there is no picture**
+
+- If the item has no trades on the exchange asked for, Fauna sends today's plain card
+  (`No trades in 7d`).
+- If drawing fails for any reason, she sends today's plain card with the numbers, and the error goes in the
+  log. A problem with the picture must never stop `/mat` from answering. So the code and the wording for
+  the plain card stay.
+
+**Speed:** the mockup takes about 0.3 seconds per card in the cloud. Discord wants an answer within
+3 seconds, and the host may be slower. Decide on the private failures first; they are answered at once, as
+today. Otherwise answer with a public "thinking" (`defer`), draw in a separate thread so the rest of Fauna
+keeps running, then send the result. The picture is made in memory and never saved to disk.
+
+**New package:** `pillow==13.0.0`, pinned in `pyproject.toml`, with `uv.lock` updated by uv. Tartarus runs
+`uv sync` once before the PC tests.
+
+**Lettering:** Chakra Petch, semi-bold and bold, whose SIL Open Font License allows shipping it with Fauna.
+The two files and the licence text are in `mockups/v5/fonts_ttf/`. They go in a new folder, `fauna/fonts/`,
+with the licence next to them. Credit the font in `data/CREDITS.md`. Load only these files, never a font
+installed on the computer.
+
+**Permission:** give Fauna **Attach Files** as well (the invite number becomes `248896`), and say so in
+`docs/FIRST_RUN.md`. It is not confirmed that Discord requires it for replies to commands; it does no harm.
+
+**New wording** in `[phrases.mat]`. The existing lines stay, for the plain card:
+
+| Setting | Default text |
+|---|---|
+| `text_line` | `{ticker}.{market} \| 7d avg. - {price} \| {percent}% d.vol. - {target}` |
+| `card_price` | `7-DAY AVG PRICE` |
+| `card_volume` | `7-DAY VOLUME` |
+| `card_daily` | `EST. DAILY VOLUME` |
+| `card_target` | `{percent}%:  {target}` |
+| `card_exchanges` | `7-DAY AVG PRICE BY EXCHANGE` |
+| `card_no_trades` | `no trades` |
+
+(The `\|` in the first row is only how this table writes a plain `|`.)
+
+**Cloud tests:** the text line, including another `target_share`; the reply has the picture, the footer and no
+old fields; the stale warning still shows; the exchange order; gold only when IC1 is asked for, and cyan for
+each of the others; where the strips start, for prices far apart, close together, equal, and only one known;
+exchanges with no trades, empty values or no entry; the longest name in `materials.csv` and a price in the
+millions stay inside their space; the picture is 1200 x 600 with transparent corners; the same fixed value
+gives the same picture and no value gives different ones; no trades on the exchange asked for, and a drawing
+error, both give the plain card; the private failures are still private. Also draw cards from
+`tests/fixtures/all.json` for several items and **look at them** next to the approved picture.
+
+**PC tests to add:** E20 (`/mat rat`: matches the approved picture, with the gold wheat strip), E21 (`/mat rat
+nc1` and `/mat rat ci2`: thick cyan strip, no gold anywhere), E22 (the same on a phone: everything can be
+read), E23 (Discord's light and dark themes: rounded corners with no box around them), E24 (the same item
+twice: different tiles), E25 (an item with no trades on some exchanges, and one with none on the exchange asked
+for), E26 (the typing suggestions and the private failure messages still work). Also update the older `/mat`
+tests in `docs/MANUAL_TESTS.md` that describe the plain card.
+
+### 2.4 Final pass (step 4)
 
 Run every cloud test and the start-up run. Check that `docs/MANUAL_TESTS.md` has the whole E list, including
-the note at the top about the new `config.toml` settings and Fauna's permissions in the reports channel, and
+the note at the top about the new `config.toml` settings, running `uv sync` again, and Fauna's permissions, and
 that `docs/CHANGELOG.md` has every change. Open one pull request into `main` for the round.
 
 When you offer the design doc update, include these, which are easy to miss:
@@ -238,12 +338,16 @@ When you offer the design doc update, include these, which are easy to miss:
 - **"Slash commands only" (sections 2 and 14)** is no longer quite true, because of the right-click command.
 - **IDs (section 6) and open questions (section 15)** gain the reports channel. ICON's ID for it is not
   known yet and is needed before going live.
+- **The `/mat` reply (section 3.2),** the new package, the fonts and the Attach Files permission (section 6).
 
 ## 3. Files touched in 1.3
 
 ```
 fauna/features/arch.py          new: Archive (step 1)
 fauna/features/report.py        new: private reports (step 2)
+fauna/matcard.py                new: draws the /mat picture (step 3)
+fauna/fonts/                    new folder: the two font files and their licence (step 3)
+fauna/features/mat.py           sends the picture, or the plain card when there is none (step 3)
 fauna/features/admin.py         the new switches: arch (step 1), report (step 2)
 fauna/features/help.py          the new commands
 fauna/bot.py                    plugs in both features
@@ -251,8 +355,11 @@ fauna/__main__.py               loads data/archive.json, explains a damaged one 
 fauna/config.py                 checks the new settings, including Discord's length limits (below)
 config.example.toml             the new settings
 .gitignore                      data/archive.json (step 1)
+pyproject.toml, uv.lock         Pillow (step 3)
+data/CREDITS.md                 the font (step 3)
+docs/FIRST_RUN.md               the Attach Files permission and the new invite number (step 3)
 tests/                          new tests for each step
-CLAUDE.md                       folder layout lists arch and report; "Never commit" lists data/archive.json
+CLAUDE.md                       folder layout lists arch, report, matcard and fonts; "Never commit" lists data/archive.json
 docs/MANUAL_TESTS.md            new "Fauna 1.3" section, E1 onward
 docs/CHANGELOG.md               an entry for every change, in the same commit
 docs/DESIGN_DOC.md              only once Tartarus says yes to the proposed changes
@@ -265,7 +372,8 @@ wording: 45 characters for form titles and box labels, and 32 for the right-clic
 
 1. Archive (section 2.1)
 2. Private reports to moderators (section 2.2)
-3. Final pass (section 2.3)
+3. `/mat` image card (section 2.3)
+4. Final pass (section 2.4)
 
 ## 5. Questions to settle
 
@@ -286,4 +394,7 @@ changes them:
 - Text from a form that could not be saved or delivered is sent back to the person who typed it.
 - A damaged Archive file stops Fauna at start-up instead of starting with an empty Archive.
 - A report is at most 1,500 characters, and files attached to a reported message are counted, not copied.
+- When the item has no trades on the exchange asked for, or the picture cannot be drawn, `/mat` sends today's
+  plain card.
+- The picture's font files live in a new folder, `fauna/fonts/`.
 - All the default wording in the tables above.
