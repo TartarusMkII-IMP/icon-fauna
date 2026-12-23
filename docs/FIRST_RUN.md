@@ -67,15 +67,18 @@ notepad config.toml
    Information** > copy the **Application ID** (not secret). Put it into this address in place of
    `APPLICATION_ID` and open it in your browser:
 
-   `https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot+applications.commands&permissions=216128`
+   `https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot+applications.commands&permissions=248896`
 
-   Pick the test server and authorize. `216128` is exactly the permissions Fauna needs: View
-   Channels, Send Messages, Embed Links, Read Message History, Add Reactions, Mention Everyone.
+   Pick the test server and authorize. `248896` is exactly the permissions Fauna needs: View
+   Channels, Send Messages, Embed Links, Attach Files (for the `/mat` picture), Read Message History, Add
+   Reactions, Mention Everyone.
    (If the bot is already in the server but was invited without `applications.commands`, open the
    link again anyway; it adds the missing part.)
 3. **Admin channel.** Make sure Fauna can post in the alerts channel (give her the moderator role or
    a role allowed to post there).
-4. **Your moderator role.** For the moderator tests you need the role with ID
+4. **Reports channel.** Fauna also needs to see and post in the private reports channel. Give her View
+   Channel, Send Messages, Embed Links and Mention Everyone there.
+5. **Your moderator role.** For the moderator tests you need the role with ID
    `1579104065642569829`. For the "non-moderator" tests, use a second person, or temporarily
    remove the role from yourself.
 

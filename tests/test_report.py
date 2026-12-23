@@ -165,8 +165,7 @@ def test_the_longest_report_and_message_fit(config):
 def test_only_the_moderator_role_can_be_pinged(bot, config):
     report(bot, Member(), message())
     post = bot.reports.posts[0]
-    assert post.mentions.to_dict() == {"parse": [], "replied_user": False,
-                                       "roles": [config["roles"]["moderator"]]}
+    assert post.mentions.to_dict() == {"parse": [], "roles": [config["roles"]["moderator"]]}
     assert "@everyone" not in post.text and "<@99>" not in post.text
 
 

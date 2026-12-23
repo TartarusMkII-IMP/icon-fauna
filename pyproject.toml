@@ -15,6 +15,7 @@ description = "Discord bot for the ICON community in Prosperous Universe"
 requires-python = ">=3.12"
 dependencies = [
     "discord.py==2.7.1",  # talks to Discord (also brings aiohttp, used to download the price file)
+    "pillow==13.0.0",     # draws the /mat picture
 ]
 
 # Only needed for building and testing. "uv sync --no-dev" leaves these out.

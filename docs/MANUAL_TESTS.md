@@ -20,12 +20,12 @@ Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 - [ ] B3. Fauna shows as online in the test server's member list.
 
 ## After step 2: `/mat`
-- [ ] B4. `/mat rat` (no market given, so IC1 is used): the embed shows the full name, 7-day VWAP, 7-day
-  volume, estimated daily volume, the 10% target, and the footer "Data updated via refined-prices • [time]", where the time is shown in
+- [ ] B4. `/mat rat` (no market given, so IC1 is used): the picture shows the full name, 7-day average
+  price, 7-day volume, estimated daily volume and the 10% target (since 1.3: see E20), with the footer "Data updated via refined-prices • [time]", where the time is shown in
   your own local time (Discord converts it for each reader).
 - [ ] B5. `/mat rat nc1` (another market) works, and the market dropdown offers all six codes.
 - [ ] B6. `/mat` with a made-up ticker: "Unknown ticker. Please try again."
-- [ ] B7. `/mat` for an item with no trades in 7 days: "No trades in 7d".
+- [ ] B7. `/mat` for an item with no trades in 7 days: "No trades in 7d" on the plain card, without a picture.
 - [ ] B8. Run `/mat` twice within 20 seconds: the second gets an ephemeral cooldown reply (only you see it).
 - [ ] B9. The reply is public (others can see the embed) and the embed looks good on a phone.
 
@@ -89,8 +89,8 @@ template) and restart Fauna after each edit.
 - [ ] C2. Type `/mat` and then `ra` slowly in the ticker box. You should see: a list of suggestions
   such as `RAD - Radio Device` and `RAT - Basic Rations` appears after the first letter and gets shorter
   as you type more. An empty box shows no suggestions.
-- [ ] C3. Pick `RAT - Basic Rations` from the list and send. You should see: the normal `/mat` card for
-  Basic Rations (RAT) · IC1, exactly as before.
+- [ ] C3. Pick `RAT - Basic Rations` from the list and send. You should see: the normal `/mat` picture for
+  Basic Rations, `RAT.IC1`.
 - [ ] C4. Ignore the suggestions: type `rat nc1` the old way (ticker `rat`, market NC1) and send. You
   should see: the normal card for NC1. A made-up ticker such as `zzz` still gets
   `Unknown ticker. Please try again.`
@@ -123,7 +123,7 @@ won't start and will list what to add.
   again.`, marked "Only you can see this".
 - [ ] D2. Wait 20 seconds, then run `/mat cmk`. You should see: `Failed lookup: no entry for CMK.IC1.`,
   again only visible to you.
-- [ ] D3. Wait 20 seconds, then run `/mat rat`. You should see: the normal price card, without "Only you can
+- [ ] D3. Wait 20 seconds, then run `/mat rat`. You should see: the normal price picture, without "Only you can
   see this", so everyone in the channel sees it.
 
 ### Several triggers per message (step 2)
@@ -221,3 +221,20 @@ Send these as a regular member who cannot see the reports channel, and have a mo
   `This function is currently disabled.` Switch it on again: both ways work.
 - [ ] E19. In `config.toml`, give `reports` the same ID as `admin` and start Fauna. You should see: she does not
   start, and explains that the two must be different channels. Put the right ID back.
+
+### `/mat` picture (step 3)
+Wait 20 seconds between `/mat` commands.
+- [ ] E20. Run `/mat rat`. You should see: "thinking" for a moment, then the picture you approved, with a gold
+  IC1 strip and the ear of wheat. Above it is one line of text, such as
+  `RAT.IC1 | 7d avg. - 229.88 | 10% d.vol. - 8,182.41`, and below it the usual footer with your local time.
+- [ ] E21. Run `/mat rat nc1` and `/mat rat ci2`. You should see: a thick cyan strip for the exchange you asked
+  for, and no gold anywhere.
+- [ ] E22. Look at the cards on a phone. You should see: everything can be read.
+- [ ] E23. Look at a card in Discord's dark theme and its light theme (User Settings > Appearance). You should
+  see: rounded corners, with no box of another colour around them.
+- [ ] E24. Run `/mat rat` twice. You should see: the same numbers, but the tiles in the banner are different.
+- [ ] E25. Run `/mat hcb ci1`. You should see: the picture, with `no trades` and an empty strip for some
+  exchanges. Then run `/mat hcb ic1`. You should see: the plain text card with `No trades in 7d`. (Items without
+  trades change from week to week. If HCB has been traded on IC1 by then, tell Claude and use another item.)
+- [ ] E26. Check that the suggestions still appear while you type a ticker, and that `/mat zzz` still gives
+  `Unknown ticker. Please try again.`, only visible to you.

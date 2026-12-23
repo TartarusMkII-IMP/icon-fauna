@@ -46,7 +46,8 @@ REQUIRED_SETTINGS = [
 MAT_PHRASES = [
     "description", "ticker_description", "market_description", "title", "vwap_label",
     "volume_label", "daily_label", "target_label", "no_trades", "footer", "stale_warning",
-    "unknown_ticker", "no_entry", "no_data", "cooldown",
+    "unknown_ticker", "no_entry", "no_data", "cooldown", "text_line", "card_price", "card_volume",
+    "card_daily", "card_target", "card_exchanges", "card_no_trades",
 ]
 REQUIRED_SETTINGS += [
     ("phrases.mat", key, "text", f"a /mat phrase ({key})") for key in MAT_PHRASES

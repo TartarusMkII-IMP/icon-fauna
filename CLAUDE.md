@@ -90,6 +90,8 @@ fauna/config.py        loads and checks config.toml
 fauna/prices.py        download, status flag, lookups, the 10% math
 fauna/names.py         loads materials.csv
 fauna/state.py         reads and writes data/state.json
+fauna/matcard.py       draws the picture that /mat answers with
+fauna/fonts/           the lettering in that picture, with its licence (committed)
 fauna/features/        one file per feature: welcome, mat, arch, report, admin, status, alerts, startstop, say, credits, help, triggers
 tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
 data/materials.csv     item names (committed)

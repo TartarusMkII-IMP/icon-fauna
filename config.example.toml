@@ -123,7 +123,21 @@ description = "Look up the 7-day price and volume of a material."
 ticker_description = "Material ticker, for example RAT"
 market_description = "Market (default IC1)"
 
-# The reply card. {name} = readable name, {ticker} = ticker, {market} = market code.
+# The reply is a picture with one line of text above it, for screen readers and Discord search.
+# {ticker} = ticker, {market} = market code, {price} = 7-day average price, {percent} = the target
+# share as a percentage, {target} = the target production.
+text_line = "{ticker}.{market} | 7d avg. - {price} | {percent}% d.vol. - {target}"
+# The words in the picture. Long ones are shrunk to fit.
+card_price = "7-DAY AVG PRICE"
+card_volume = "7-DAY VOLUME"
+card_daily = "EST. DAILY VOLUME"
+card_target = "{percent}%:  {target}"
+card_exchanges = "7-DAY AVG PRICE BY EXCHANGE"
+# Shown for an exchange where the item was not traded in 7 days.
+card_no_trades = "no trades"
+
+# The plain card, sent when there is no picture: the item has no trades on the market asked for, or
+# the picture could not be drawn. {name} = readable name.
 title = "{name} ({ticker}) · {market}"
 vwap_label = "7-day average price (VWAP)"
 volume_label = "7-day volume"
@@ -131,7 +145,8 @@ daily_label = "Estimated daily volume"
 # {percent} becomes the target share as a percentage, e.g. 10.
 target_label = "{percent}%"
 no_trades = "No trades in 7d"
-# Discord adds the update time (in each reader's own local time) after this footer text.
+
+# On both cards. Discord adds the update time (in each reader's own local time) after this footer text.
 footer = "Data updated via refined-prices"
 # Shown above the numbers when the data is stale. {days} = prices.stale_after_days.
 stale_warning = "⚠ Notice: this price data is more than {days} days old and may be out of date."
