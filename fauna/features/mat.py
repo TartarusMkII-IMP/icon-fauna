@@ -3,8 +3,11 @@
 Examples: /mat rat (uses the default market, IC1) and /mat rat nc1.
 While someone types in the ticker box, Discord asks Fauna for suggestions (autocomplete), and she
 answers with matching items from materials.csv, like "RAT - Basic Rations".
-The reply is a public embed (a card) with the 7-day average price, the 7-day volume,
-the estimated daily volume and the target production (10% of the daily volume).
+The reply is a public embed (a card) holding one line of text and a picture, drawn by
+fauna/matcard.py: the 7-day average price, the 7-day volume, the estimated daily volume, the target
+production (10% of the daily volume) and the price on every exchange.
+When there is no picture (no trades on that market, or drawing failed) she sends the plain card, which
+has the same numbers as text.
 Failure messages (such as an unknown ticker) are only seen by the person who typed the command.
 
 This file has two parts:
@@ -13,16 +16,23 @@ This file has two parts:
      the reply.
 """
 
+import asyncio
+import io
+import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 
 import discord
 from discord import app_commands
 
-from fauna import prices as prices_module
+from fauna import matcard, prices as prices_module
 from fauna.config import EXCHANGES
 from fauna.names import display_name
 from fauna.state import feature_enabled
+
+log = logging.getLogger("fauna")
+
+PICTURE_NAME = "mat.png"  # what the attached picture is called in Discord
 
 # Embed side colour: a soft glowing green, to match Fauna's look.
 EMBED_COLOUR = 0x3DDC84
@@ -41,6 +51,10 @@ class MatCard:
     warning: str | None = None        # the stale notice, if any
     footer: str = ""
     timestamp: datetime | None = None  # Discord shows this in each reader's local time
+    # For the reply with a picture. Without trades there is no picture, and the title and fields
+    # above are shown instead (the "plain card").
+    text_line: str = ""
+    picture: matcard.CardData | None = None
 
 
 @dataclass
@@ -105,6 +119,10 @@ def build_mat_reply(ticker, market, prices_data, materials, stale, config) -> Ma
             (phrases["target_label"].format(percent=_percent(share)),
              format_number(prices_module.target_production(entry["AverageTraded7D"], share))),
         ]
+        card.text_line = phrases["text_line"].format(
+            ticker=ticker, market=market, percent=_percent(share),
+            price=_price(entry["VWAP7D"]), target=card.fields[3][1])
+        card.picture = _picture_data(card, ticker, market, prices_data, materials, config)
     else:
         card.fields = [(phrases["no_trades"], "​")]  # ​ is an invisible filler value
 
@@ -113,6 +131,39 @@ def build_mat_reply(ticker, market, prices_data, materials, stale, config) -> Ma
         card.warning = phrases["stale_warning"].format(
             days=f"{config['prices']['stale_after_days']:g}")  # :g writes 2.0 as "2"
     return card
+
+
+def _price(value) -> str:
+    """Write a price, always with two decimals: 2120000 -> "2,120,000.00"."""
+    return format_number(float(value))
+
+
+def _picture_data(card: MatCard, ticker, market, prices_data, materials, config) -> matcard.CardData:
+    """Gather what the picture shows. The numbers come from the plain card, so the two always agree."""
+    phrases = config["phrases"]["mat"]
+    _, volume, daily, target = [value for _, value in card.fields]
+    prices = {}
+    for code in EXCHANGES:
+        entry = prices_module.find_entry(prices_data, ticker, code)
+        # No entry, or no trades: never treated as a price of 0.
+        traded = entry is not None and prices_module.has_trades(entry)
+        prices[code] = float(entry["VWAP7D"]) if traded else None
+    material = materials.get(ticker)
+    return matcard.CardData(
+        name=display_name(materials, ticker),
+        category=material.category if material else "",
+        ticker=ticker,
+        market=market,
+        numbers=[
+            (phrases["card_price"], _price(prices[market]), ""),
+            (phrases["card_volume"], volume, ""),
+            (phrases["card_daily"], daily, phrases["card_target"].format(
+                percent=_percent(config["prices"]["target_share"]), target=target)),
+        ],
+        strips_label=phrases["card_exchanges"],
+        prices=prices,
+        no_trades=phrases["card_no_trades"],
+    )
 
 
 def _entry_time(entry: dict) -> datetime | None:
@@ -211,7 +262,7 @@ def data_is_stale(bot) -> bool:
 
 
 def card_to_embed(card: MatCard) -> discord.Embed:
-    """Turn the plain MatCard into a Discord embed."""
+    """Turn a MatCard into the plain card: a Discord embed with the numbers as text."""
     embed = discord.Embed(
         title=card.title, description=card.warning, colour=EMBED_COLOUR, timestamp=card.timestamp)
     for label, value in card.fields:
@@ -220,10 +271,21 @@ def card_to_embed(card: MatCard) -> discord.Embed:
     return embed
 
 
+def picture_embed(card: MatCard) -> discord.Embed:
+    """The embed around the picture: the stale notice (if any), one line of text, and the footer."""
+    embed = discord.Embed(
+        description="\n".join(filter(None, (card.warning, card.text_line))),
+        colour=EMBED_COLOUR, timestamp=card.timestamp)
+    embed.set_image(url=f"attachment://{PICTURE_NAME}")
+    embed.set_footer(text=card.footer)
+    return embed
+
+
 def setup(bot) -> None:
     """Register /mat with the bot. Called once at start-up by bot.py."""
     phrases = bot.config["phrases"]["mat"]
     cooldown = Cooldown(bot.config["cooldowns"]["mat"])
+    one_at_a_time = asyncio.Lock()  # drawing takes memory, so pictures are drawn one by one
     market_choices = [app_commands.Choice(name=code, value=code) for code in EXCHANGES]
 
     @app_commands.command(name="mat", description=phrases["description"])
@@ -251,8 +313,25 @@ def setup(bot) -> None:
         if isinstance(reply, MatProblem):
             # A failure is only useful to the person who typed the command, so only they see it.
             await interaction.response.send_message(reply.text, ephemeral=True)
-        else:
+            return
+        if reply.picture is None:  # no trades on this market
             await interaction.response.send_message(embed=card_to_embed(reply))
+            return
+
+        # Discord wants an answer within 3 seconds and drawing may take longer on a slow computer, so
+        # first show "thinking" (public, like the reply). The reply then replaces it.
+        await interaction.response.defer(thinking=True)
+        try:
+            async with one_at_a_time:
+                # In a separate thread, so the rest of Fauna keeps running meanwhile.
+                png = await asyncio.to_thread(matcard.draw_card, reply.picture)
+            await interaction.followup.send(
+                embed=picture_embed(reply), file=discord.File(io.BytesIO(png), PICTURE_NAME))
+        except Exception as error:
+            # A problem with the picture must never stop /mat from answering.
+            log.error("The /mat picture could not be made or sent, so the plain card is "
+                      "sent instead: %s", error or type(error).__name__)
+            await interaction.followup.send(embed=card_to_embed(reply))
 
     @mat.autocomplete("ticker")
     async def ticker_suggestions(interaction: discord.Interaction, current: str):

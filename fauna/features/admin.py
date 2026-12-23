@@ -17,7 +17,8 @@ from discord import app_commands
 from fauna.features.mat import Cooldown
 
 # Every feature that can be switched on or off, in the order they are listed.
-FEATURES = ("welcome", "mat", "triggers", "faunasay", "faunacredits", "faunahelp", "pricepull")
+FEATURES = ("welcome", "mat", "arch", "report", "triggers", "faunasay", "faunacredits",
+            "faunahelp", "pricepull")
 
 
 # ---------------------------------------------------------------------------
@@ -40,24 +41,28 @@ def set_feature(state: dict, feature: str, on: bool) -> None:
 # Part 2: the Discord part
 # ---------------------------------------------------------------------------
 
+async def refuse_if_not_moderator(bot, interaction: discord.Interaction) -> bool:
+    """Send the refusal and return True if the person is not a moderator.
+
+    Every moderator command uses this one check, including the ones in arch.py.
+    """
+    role_ids = [role.id for role in getattr(interaction.user, "roles", [])]
+    if is_moderator(role_ids, bot.config["roles"]["moderator"]):
+        return False
+    await interaction.response.send_message(
+        bot.config["phrases"]["admin"]["refused"], ephemeral=True)
+    return True
+
+
 def setup(bot) -> None:
     """Register the two moderator commands. Called once at start-up by bot.py."""
     phrases = bot.config["phrases"]["admin"]
     pull_cooldown = Cooldown(bot.config["cooldowns"]["force_pull"])
-    moderator_role = bot.config["roles"]["moderator"]
-
-    async def refuse_if_not_moderator(interaction: discord.Interaction) -> bool:
-        """Send the refusal and return True if the person is not a moderator."""
-        role_ids = [role.id for role in getattr(interaction.user, "roles", [])]
-        if is_moderator(role_ids, moderator_role):
-            return False
-        await interaction.response.send_message(phrases["refused"], ephemeral=True)
-        return True
 
     @app_commands.command(name="faunapull", description=phrases["pull_description"])
     async def faunapull(interaction: discord.Interaction):
         """Download fresh price data now."""
-        if await refuse_if_not_moderator(interaction):
+        if await refuse_if_not_moderator(bot, interaction):
             return
         now = bot.clock_seconds()
         # One cooldown for everyone (key 0): the pull is shared, not per person.
@@ -85,7 +90,7 @@ def setup(bot) -> None:
     async def faunatoggle(interaction: discord.Interaction,
                           feature: app_commands.Choice[str], setting: app_commands.Choice[str]):
         """Switch a feature on or off, and save it."""
-        if await refuse_if_not_moderator(interaction):
+        if await refuse_if_not_moderator(bot, interaction):
             return
         set_feature(bot.state, feature.value, setting.value == "on")
         bot.save()

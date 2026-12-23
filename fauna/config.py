@@ -24,6 +24,7 @@ REQUIRED_SETTINGS = [
     ("channels", "welcome", "id", "the welcome channel ID"),
     ("channels", "rules", "id", "the rules channel ID"),
     ("channels", "admin", "id", "the admin/alerts channel ID"),
+    ("channels", "reports", "id", "the private reports channel ID"),
     ("roles", "moderator", "id", "the moderator role ID"),
     ("users", "owner", "id", "the owner's user ID"),
     ("prices", "source_url", "text", "the address the price file is downloaded from"),
@@ -35,6 +36,8 @@ REQUIRED_SETTINGS = [
     ("cooldowns", "force_pull", "number", "the forced-pull cooldown in seconds"),
     ("cooldowns", "trigger_text", "number", "the word-trigger text cooldown in seconds"),
     ("cooldowns", "status", "number", "the /faunastatus cooldown in seconds"),
+    ("cooldowns", "arch", "number", "the /arch cooldown in seconds"),
+    ("cooldowns", "report", "number", "the report cooldown in seconds"),
     ("phrases.welcome", "text", "text", "the welcome post text"),
     ("credits", "text", "text", "the /faunacredits text"),
 ]
@@ -43,7 +46,8 @@ REQUIRED_SETTINGS = [
 MAT_PHRASES = [
     "description", "ticker_description", "market_description", "title", "vwap_label",
     "volume_label", "daily_label", "target_label", "no_trades", "footer", "stale_warning",
-    "unknown_ticker", "no_entry", "no_data", "cooldown",
+    "unknown_ticker", "no_entry", "no_data", "cooldown", "text_line", "card_price", "card_volume",
+    "card_daily", "card_target", "card_exchanges", "card_no_trades",
 ]
 REQUIRED_SETTINGS += [
     ("phrases.mat", key, "text", f"a /mat phrase ({key})") for key in MAT_PHRASES
@@ -67,6 +71,30 @@ STATUS_PHRASES = [
 REQUIRED_SETTINGS += [
     ("phrases.status", key, "text", f"a /faunastatus phrase ({key})") for key in STATUS_PHRASES
 ]
+
+# The Archive phrases (/arch and its moderator commands).
+ARCH_PHRASES = [
+    "description", "name_description", "list_description", "add_description",
+    "edit_description", "remove_description", "add_title", "edit_title", "name_label",
+    "text_label", "added", "edited", "removed", "unknown", "name_taken", "blank", "not_saved",
+    "post_failed", "list_header", "list_empty", "cooldown",
+]
+REQUIRED_SETTINGS += [
+    ("phrases.arch", key, "text", f"an Archive phrase ({key})") for key in ARCH_PHRASES
+]
+
+# The private report phrases, including the labels on the cards.
+REPORT_CARD_PHRASES = [
+    "card_title", "sender_label", "channel_label", "time_label", "message_title", "author_label",
+    "written_label", "link_label", "files_label",
+]
+REPORT_PHRASES = REPORT_CARD_PHRASES + [
+    "description", "menu_name", "form_title", "form_notice", "text_label", "posted", "delivered",
+    "not_delivered", "blank", "cooldown", "no_text",
+]
+REQUIRED_SETTINGS += [
+    ("phrases.report", key, "text", f"a private report phrase ({key})") for key in REPORT_PHRASES
+]
 REQUIRED_SETTINGS.append(("phrases.common", "disabled", "text", "the 'feature disabled' reply"))
 REQUIRED_SETTINGS += [
     ("phrases.alerts", key, "text", f"an admin alert ({key})")
@@ -85,7 +113,30 @@ REQUIRED_SETTINGS += [
     ("phrases.help", key, "text", f"a /faunahelp phrase ({key})")
     for key in ("description", "public_header", "moderator_header", "owner_header", "line",
                 "example", "mat", "faunacredits", "faunahelp", "faunastatus", "faunapull",
-                "faunatoggle", "faunasay")
+                "faunatoggle", "faunasay", "arch", "archlist", "archadd", "archedit",
+                "archremove", "report")
+]
+
+# Wording that Discord refuses when it is too long: (section, names, most characters allowed).
+LENGTH_LIMITS = [
+    # Command descriptions and the descriptions of their options.
+    ("phrases.mat", ("description", "ticker_description", "market_description"), 100),
+    ("phrases.admin", ("pull_description", "toggle_description",
+                       "toggle_feature_description", "toggle_setting_description"), 100),
+    ("phrases.status", ("description",), 100),
+    ("phrases.say", ("description", "channel_description", "text_description"), 100),
+    ("phrases.credits", ("description",), 100),
+    ("phrases.help", ("description",), 100),
+    ("phrases.report", ("description",), 100),
+    ("phrases.arch", ("description", "name_description", "list_description", "add_description",
+                      "edit_description", "remove_description"), 100),
+    # Form titles and the labels of the boxes in a form.
+    ("phrases.arch", ("add_title", "edit_title", "name_label", "text_label"), 45),
+    ("phrases.report", ("form_title", "text_label"), 45),
+    # The name of the right-click command.
+    ("phrases.report", ("menu_name",), 32),
+    # The titles and labels on the report cards.
+    ("phrases.report", REPORT_CARD_PHRASES, 100),
 ]
 
 
@@ -154,22 +205,20 @@ def validate_config(data: dict) -> list[str]:
     share = prices.get("target_share")
     if _kind_is_right(share, "number") and share > 1:
         problems.append("[prices] target_share should be between 0 and 1 (0.10 means 10%).")
-    # Discord refuses command and option descriptions longer than 100 characters.
-    for section_name, keys in (
-        ("phrases.mat", ("description", "ticker_description", "market_description")),
-        ("phrases.admin", ("pull_description", "toggle_description",
-                           "toggle_feature_description", "toggle_setting_description")),
-        ("phrases.status", ("description",)),
-        ("phrases.say", ("description", "channel_description", "text_description")),
-        ("phrases.credits", ("description",)),
-        ("phrases.help", ("description",)),
-    ):
+    # The admin channel is public. A copy-paste slip here would make every report public.
+    channels = _get_section(data, "channels") or {}
+    if _kind_is_right(channels.get("reports"), "id") and \
+            channels["reports"] == channels.get("admin"):
+        problems.append(
+            "[channels] reports and [channels] admin are the same channel. Reports are private and "
+            "the admin channel is public, so reports needs the ID of its own private channel.")
+    for section_name, keys, limit in LENGTH_LIMITS:
         section = _get_section(data, section_name) or {}
         for key in keys:
             value = section.get(key)
-            if isinstance(value, str) and len(value) > 100:
+            if isinstance(value, str) and len(value) > limit:
                 problems.append(
-                    f"[{section_name}] {key} is {len(value)} characters; Discord allows 100.")
+                    f"[{section_name}] {key} is {len(value)} characters; Discord allows {limit}.")
     for key in ("pull_every_hours", "stale_after_days"):
         value = prices.get(key)
         if _kind_is_right(value, "number") and value == 0:

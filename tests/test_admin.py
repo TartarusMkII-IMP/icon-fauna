@@ -57,13 +57,16 @@ class FakeResponse:
     async def send_message(self, content=None, *, embed=None, ephemeral=False):
         self.log.append((content, embed, ephemeral))
 
+    async def defer(self, *, ephemeral=False, thinking=False):
+        pass  # the "thinking" message; the follow-up replaces it
+
 
 class FakeFollowup:
     def __init__(self, log):
         self.log = log
 
-    async def send(self, content=None, *, ephemeral=False):
-        self.log.append((content, None, ephemeral))
+    async def send(self, content=None, *, embed=None, file=None, ephemeral=False):
+        self.log.append((content, embed, ephemeral))
 
 
 def fake_interaction(role_ids, user_id=42):
@@ -163,4 +166,4 @@ def test_mat_still_works_when_on(bot):
     interaction, log = fake_interaction([])
     run(bot, "mat", interaction, "rat", None)
     content, embed, ephemeral = log[0]
-    assert embed.title == "Basic Rations (RAT) · IC1" and not ephemeral
+    assert embed.description.startswith("RAT.IC1 | ") and not ephemeral

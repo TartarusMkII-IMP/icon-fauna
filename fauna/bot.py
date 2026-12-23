@@ -17,7 +17,8 @@ from discord import app_commands
 
 from fauna import prices as prices_module
 from fauna.features import (
-    admin, alerts, credits, help, mat, say, startstop, status, triggers, welcome,
+    admin, alerts, arch, credits, help, mat, report, say, startstop, status, triggers,
+    welcome,
 )
 from fauna.state import feature_enabled, save_state
 
@@ -56,18 +57,19 @@ def make_intents() -> discord.Intents:
 class FaunaBot(discord.Client):
     """Fauna herself: the Discord connection plus the data her features share."""
 
-    def __init__(self, config, materials, prices_data, state, paths, on_pull=None):
+    def __init__(self, config, materials, prices_data, state, paths, on_pull=None, archive=None):
         super().__init__(
             intents=make_intents(),
             # By default nobody can be pinged by Fauna's messages. Features that need a
-            # mention (the welcome post, /faunasay) allow it on that one message only.
+            # mention (the welcome post, /faunasay, reports) allow it on that one message only.
             allowed_mentions=discord.AllowedMentions.none(),
         )
         self.config = config
         self.materials = materials
         self.prices = prices_data       # the latest PriceData (None if nothing downloaded yet)
         self.state = state              # the saved state (status flag etc.)
-        self.paths = paths              # where prices.json and state.json live
+        self.archive = archive or {}    # the saved responses for /arch (see arch.py)
+        self.paths = paths              # where prices.json, state.json and archive.json live
         self.on_pull = on_pull          # optional: called after each pull (prints the status)
         self.guild = discord.Object(id=config["discord"]["guild_id"])  # the one server
         self.tree = app_commands.CommandTree(self)  # holds the slash commands
@@ -108,6 +110,8 @@ class FaunaBot(discord.Client):
         mat.setup(self)
         welcome.setup(self)
         admin.setup(self)
+        arch.setup(self)
+        report.setup(self)
         status.setup(self)
         alerts.setup(self)
         say.setup(self)

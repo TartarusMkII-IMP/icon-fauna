@@ -4,6 +4,7 @@ What happens at start-up (Step 1):
   1. Set up the error log (logs/errors.log).
   2. Load and check config.toml. If something is wrong, explain it in plain words and stop.
   3. Load the item names from data/materials.csv. If the file is wrong, explain and stop.
+     Then load the Archive (data/archive.json). If it is damaged, explain and stop.
   4. Load the saved state and work out the price data status from the copy we already have.
   5. Connect to Discord, register the slash commands for the server, and start the price
      download (now, then every few hours), printing the status each time.
@@ -21,6 +22,7 @@ import discord
 from fauna import config as config_module
 from fauna import names, prices, state as state_module
 from fauna.bot import FaunaBot
+from fauna.features.arch import ArchiveFileError, load_archive
 
 # The project folder is the folder that holds the `fauna` folder.
 # All files are found from here, so it works no matter where you start the command from.
@@ -29,6 +31,7 @@ CONFIG_PATH = PROJECT_DIR / "config.toml"
 MATERIALS_PATH = PROJECT_DIR / "data" / "materials.csv"
 PRICES_PATH = PROJECT_DIR / "data" / "prices.json"
 STATE_PATH = PROJECT_DIR / "data" / "state.json"
+ARCHIVE_PATH = PROJECT_DIR / "data" / "archive.json"
 LOG_PATH = PROJECT_DIR / "logs" / "errors.log"
 
 
@@ -86,6 +89,13 @@ def main() -> int:
         return 1
     print(f"Item names loaded: {len(materials)} items.")
 
+    # The moderators' saved responses. A damaged file stops Fauna, so she never overwrites it.
+    try:
+        archive = load_archive(ARCHIVE_PATH)
+    except ArchiveFileError as error:
+        print(f"Fauna cannot start.\n\n{error}", file=sys.stderr)
+        return 1
+
     # Step 4: saved state and the status of the copy we already have.
     state = state_module.load_state(STATE_PATH)
     current = prices.load_price_file(PRICES_PATH)
@@ -110,7 +120,8 @@ def main() -> int:
         print(f"[{utc_now():%Y-%m-%d %H:%M} UTC] Price pull done. " + describe(new_prices, status))
 
     fauna = FaunaBot(config, materials, current, state,
-                     {"prices": PRICES_PATH, "state": STATE_PATH}, on_pull=after_pull)
+                     {"prices": PRICES_PATH, "state": STATE_PATH, "archive": ARCHIVE_PATH},
+                     on_pull=after_pull, archive=archive)
     every = config["prices"]["pull_every_hours"]
     print(f"Connecting to Discord. Prices are downloaded now, then every {every} hours. "
           "Press Ctrl+C to stop.")

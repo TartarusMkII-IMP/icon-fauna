@@ -20,12 +20,12 @@ Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 - [ ] B3. Fauna shows as online in the test server's member list.
 
 ## After step 2: `/mat`
-- [ ] B4. `/mat rat` (no market given, so IC1 is used): the embed shows the full name, 7-day VWAP, 7-day
-  volume, estimated daily volume, the 10% target, and the footer "Data updated via refined-prices • [time]", where the time is shown in
+- [ ] B4. `/mat rat` (no market given, so IC1 is used): the picture shows the full name, 7-day average
+  price, 7-day volume, estimated daily volume and the 10% target (since 1.3: see E20), with the footer "Data updated via refined-prices • [time]", where the time is shown in
   your own local time (Discord converts it for each reader).
 - [ ] B5. `/mat rat nc1` (another market) works, and the market dropdown offers all six codes.
 - [ ] B6. `/mat` with a made-up ticker: "Unknown ticker. Please try again."
-- [ ] B7. `/mat` for an item with no trades in 7 days: "No trades in 7d".
+- [ ] B7. `/mat` for an item with no trades in 7 days: "No trades in 7d" on the plain card, without a picture.
 - [ ] B8. Run `/mat` twice within 20 seconds: the second gets an ephemeral cooldown reply (only you see it).
 - [ ] B9. The reply is public (others can see the embed) and the embed looks good on a phone.
 
@@ -89,8 +89,8 @@ template) and restart Fauna after each edit.
 - [ ] C2. Type `/mat` and then `ra` slowly in the ticker box. You should see: a list of suggestions
   such as `RAD - Radio Device` and `RAT - Basic Rations` appears after the first letter and gets shorter
   as you type more. An empty box shows no suggestions.
-- [ ] C3. Pick `RAT - Basic Rations` from the list and send. You should see: the normal `/mat` card for
-  Basic Rations (RAT) · IC1, exactly as before.
+- [ ] C3. Pick `RAT - Basic Rations` from the list and send. You should see: the normal `/mat` picture for
+  Basic Rations, `RAT.IC1`.
 - [ ] C4. Ignore the suggestions: type `rat nc1` the old way (ticker `rat`, market NC1) and send. You
   should see: the normal card for NC1. A made-up ticker such as `zzz` still gets
   `Unknown ticker. Please try again.`
@@ -123,7 +123,7 @@ won't start and will list what to add.
   again.`, marked "Only you can see this".
 - [ ] D2. Wait 20 seconds, then run `/mat cmk`. You should see: `Failed lookup: no entry for CMK.IC1.`,
   again only visible to you.
-- [ ] D3. Wait 20 seconds, then run `/mat rat`. You should see: the normal price card, without "Only you can
+- [ ] D3. Wait 20 seconds, then run `/mat rat`. You should see: the normal price picture, without "Only you can
   see this", so everyone in the channel sees it.
 
 ### Several triggers per message (step 2)
@@ -156,3 +156,85 @@ Watch the admin channel for these.
 Only once she runs on the live server (it can't be tested on Windows):
 - [ ] D10. Stop or restart her the normal way for that server. You should see: the goodbye, and then the
   normal online message, not the "unexpected" one.
+
+## Fauna 1.3
+
+Run these with the test bot in the test server. **Before you start:**
+
+1. In PowerShell, run `uv sync` once. It installs the new package that draws the `/mat` picture.
+2. Add the new settings to your `config.toml`, copying them from the template (`config.example.toml`). If
+   anything is missing, Fauna won't start and will list what to add. You need:
+   - in `[channels]`: `reports`;
+   - in `[cooldowns]`: `arch` and `report`;
+   - the whole `[phrases.arch]` and `[phrases.report]` sections;
+   - in `[phrases.mat]`: `text_line` and the lines that start with `card_`;
+   - in `[phrases.help]`: `arch`, `archlist`, `archadd`, `archedit`, `archremove` and `report`.
+3. In the test server, give Fauna the **Attach Files** permission. In the private reports channel, give her
+   **View Channel, Send Messages, Embed Links** and **Mention Everyone**.
+
+### Archive (step 1)
+- [ ] E1. As a moderator, run `/archadd`, fill in a name and a text, and send. You should see:
+  `… is now in the archive.`, only visible to you. Then run `/arch` with that name, without restarting Fauna.
+  You should see: Fauna posts the text, visible to everyone.
+- [ ] E2. Add two or three more responses. Type `/arch` and go to the name box without typing anything. You
+  should see: the names, in alphabetical order. Type a letter or two: the list gets shorter. Do the same on a
+  phone: the names are readable and can be tapped.
+- [ ] E3. Run `/archedit`, pick a response, and change both its name and its text. You should see: the form
+  opens with the current name and text filled in, and `/arch` then knows the new name and posts the new text.
+  Try to give it the name of another response: you are told the name is taken, and your text comes back in a
+  second private message.
+- [ ] E4. Run `/archremove` and pick a response. You should see: `… is removed from the archive.`, and the name
+  is gone from the suggestions.
+- [ ] E5. Run `/archlist`. You should see: all the names in alphabetical order and no word triggers, only
+  visible to you.
+- [ ] E6. Add a response with the text `Hello @everyone <@&1579104065642569829>` (that number is the test
+  moderator role) and post it with `/arch`. You should see: the text appears, and nobody gets a notification.
+- [ ] E7. As a regular member, run `/archadd`, `/archedit` and `/archremove`. You should see:
+  `Sorry, this command is for moderators only.` each time, and no form.
+- [ ] E8. Run `/arch` twice within 20 seconds. You should see: the second time,
+  `Please wait N more seconds before using /arch again.`, only visible to you.
+- [ ] E9. Run `/faunatoggle arch off`, then try `/arch` and `/archadd`. You should see:
+  `This function is currently disabled.` and no suggestions. Switch it on again: your responses are still there.
+- [ ] E10. Stop Fauna with Ctrl+C and start her again. You should see: `/archlist` still shows every response.
+
+### Private reports (step 2)
+Send these as a regular member who cannot see the reports channel, and have a moderator watch that channel.
+- [ ] E11. Run `/report`, write something and send. You should see: a form that says moderators will see who
+  sent it, then `Report delivered to the moderators.`, only visible to you. In the reports channel: a ping of
+  the moderator role and a card with your text, your name, the channel and the time. Nothing shows up in the
+  channel you sent it from.
+- [ ] E12. Wait a minute, then right-click someone's message > **Apps** > **Report to moderators**, and send.
+  You should see: the report arrives with a second card that has a copy of the message, who wrote it, when,
+  and a link that opens it.
+- [ ] E13. Do E11 and E12 on a phone (press and hold the message instead of right-clicking).
+- [ ] E14. Delete the message you reported in E12. You should see: the copy in the reports channel can still
+  be read.
+- [ ] E15. Write a message containing `@everyone`, then report it with a report that also contains `@everyone`.
+  You should see: only the moderators are notified by the report.
+- [ ] E16. Send a report, then try both ways again within a minute. You should see:
+  `Please wait N more seconds before sending another report.`, and no form.
+- [ ] E17. Take away Fauna's permission to post in the reports channel, wait a minute, and send a report. You
+  should see: `I could not deliver your report. Please contact a moderator another way.`, then your text in a
+  second private message. You can try again straight away. The error log names the channel, but not you or your
+  text. Give the permission back.
+- [ ] E18. Run `/faunatoggle report off` as a moderator, then try both ways. You should see:
+  `This function is currently disabled.` Switch it on again: both ways work.
+- [ ] E19. In `config.toml`, give `reports` the same ID as `admin` and start Fauna. You should see: she does not
+  start, and explains that the two must be different channels. Put the right ID back.
+
+### `/mat` picture (step 3)
+Wait 20 seconds between `/mat` commands.
+- [ ] E20. Run `/mat rat`. You should see: "thinking" for a moment, then the picture you approved, with a gold
+  IC1 strip and the ear of wheat. Above it is one line of text, such as
+  `RAT.IC1 | 7d avg. - 229.88 | 10% d.vol. - 8,182.41`, and below it the usual footer with your local time.
+- [ ] E21. Run `/mat rat nc1` and `/mat rat ci2`. You should see: a thick cyan strip for the exchange you asked
+  for, and no gold anywhere.
+- [ ] E22. Look at the cards on a phone. You should see: everything can be read.
+- [ ] E23. Look at a card in Discord's dark theme and its light theme (User Settings > Appearance). You should
+  see: rounded corners, with no box of another colour around them.
+- [ ] E24. Run `/mat rat` twice. You should see: the same numbers, but the tiles in the banner are different.
+- [ ] E25. Run `/mat hcb ci1`. You should see: the picture, with `no trades` and an empty strip for some
+  exchanges. Then run `/mat hcb ic1`. You should see: the plain text card with `No trades in 7d`. (Items without
+  trades change from week to week. If HCB has been traded on IC1 by then, tell Claude and use another item.)
+- [ ] E26. Check that the suggestions still appear while you type a ticker, and that `/mat zzz` still gives
+  `Unknown ticker. Please try again.`, only visible to you.

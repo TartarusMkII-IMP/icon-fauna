@@ -1,4 +1,7 @@
-"""Tests for /mat: the reply card, failure messages and the cooldown. No Discord needed."""
+"""Tests for /mat: what it answers, failure messages and the cooldown. No Discord needed.
+
+The picture itself is tested in test_matcard.py.
+"""
 
 import pytest
 
@@ -135,10 +138,13 @@ def test_too_soon_message(config):
 # --- Ticker autocomplete (suggestions while typing) -----------------------------
 
 import asyncio
+import json
 import time
+from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
+import discord
 from discord import app_commands
 
 from fauna.bot import FaunaBot
@@ -260,15 +266,23 @@ def test_autocomplete_gives_nothing_while_mat_is_off(bot):
 
 # --- Who sees the reply (1.2) ------------------------------------------------
 
-def run_mat(bot, ticker, market=None):
-    """Run /mat the way Discord would. Returns the text, the embed, and whether it was private."""
-    sent = []
+def run_mat(bot, ticker, market=None, refuse_files=False):
+    """Run /mat the way Discord would. Returns the text, the embed, the attached file, whether it was
+    private, and whether "thinking" was shown first (None if not, else whether that was private)."""
+    sent, thinking = [], []
 
-    async def send_message(text=None, embed=None, ephemeral=False):
-        sent.append(SimpleNamespace(text=text, embed=embed, ephemeral=ephemeral))
+    async def send(text=None, embed=None, file=None, ephemeral=False):
+        if file and refuse_files:
+            raise discord.Forbidden(SimpleNamespace(status=403, reason="x"), "Missing Permissions")
+        sent.append(SimpleNamespace(text=text, embed=embed, file=file, ephemeral=ephemeral,
+                                    thinking=thinking[0] if thinking else None))
+
+    async def defer(ephemeral=False, thinking=False, shown=thinking):
+        shown.append(ephemeral)
 
     interaction = SimpleNamespace(user=SimpleNamespace(id=1),
-                                  response=SimpleNamespace(send_message=send_message))
+                                  response=SimpleNamespace(send_message=send, defer=defer),
+                                  followup=SimpleNamespace(send=send))
     command = bot.tree.get_command("mat", guild=bot.guild)
     choice = app_commands.Choice(name=market, value=market) if market else None
     asyncio.run(command.callback(interaction, ticker, choice))
@@ -286,17 +300,102 @@ def test_failure_messages_are_private(bot, ticker, market, has_prices, text):
         bot.prices = None
     reply = run_mat(bot, ticker, market)
     assert reply.text == text
-    assert reply.ephemeral is True
+    assert reply.ephemeral is True and reply.thinking is None
 
 
 def test_price_card_is_public(bot):
     reply = run_mat(bot, "rat")
-    assert reply.embed.title.startswith("Basic Rations (RAT)")
-    assert reply.ephemeral is False
+    assert reply.ephemeral is False and reply.thinking is False
 
 
 def test_no_trades_card_is_public(bot):
     """"No trades in 7d" is a real answer, not a failure, so everyone sees it."""
     reply = run_mat(bot, "aar", "CI1")
     assert reply.embed.fields[0].name == "No trades in 7d"
-    assert reply.ephemeral is False
+    assert reply.ephemeral is False and reply.file is None
+
+
+# --- The reply with a picture (1.3) ------------------------------------------
+
+LINE = "RAT.IC1 | 7d avg. - 229.88 | 10% d.vol. - 8,182.41"
+
+
+def test_text_line(config):
+    assert reply(config, "rat").text_line == LINE
+    config["prices"]["target_share"] = 0.125
+    assert reply(config, "rat").text_line == "RAT.IC1 | 7d avg. - 229.88 | 12.5% d.vol. - 10,228.02"
+
+
+def test_reply_has_the_picture_and_none_of_the_old_fields(bot):
+    answer = run_mat(bot, "rat")
+    embed = answer.embed
+    assert answer.file.fp.read(8) == b"\x89PNG\r\n\x1a\n"
+    assert embed.image.url == f"attachment://{answer.file.filename}"
+    assert embed.title is None and embed.fields == []
+    assert embed.footer.text == "Data updated via refined-prices" and embed.timestamp is not None
+
+
+def test_stale_warning_is_above_the_line(bot):
+    """The sample prices are from 2026-12-06, so a later "now" makes them stale."""
+    newest = PRICES.newest_timestamp
+    bot.now_utc = lambda: newest + timedelta(days=3)
+    warning, line = run_mat(bot, "rat").embed.description.split("\n")
+    assert warning.startswith("⚠ Notice") and line == LINE
+    bot.now_utc = lambda: newest
+    assert run_mat_again(bot).embed.description == LINE
+
+
+def run_mat_again(bot):
+    """Run /mat rat once more, as if the cooldown had passed."""
+    later = time.monotonic() + 60
+    bot.clock_seconds = lambda: later
+    return run_mat(bot, "rat")
+
+
+def test_what_the_picture_shows(config):
+    data = reply(config, "rat", "nc1").picture
+    assert (data.name, data.category, data.ticker, data.market) == (
+        "Basic Rations", MATERIALS["RAT"].category, "RAT", "NC1")
+    assert [label for label, _, _ in data.numbers] == [
+        "7-DAY AVG PRICE", "7-DAY VOLUME", "EST. DAILY VOLUME"]
+    assert data.numbers[0][1:] == ("235.59", "")
+    assert data.numbers[2][2].startswith("10%:  ")
+    assert data.prices["IC1"] == 229.88
+
+
+def test_exchanges_without_trades_or_entry_have_no_price(config):
+    """Empty values, a volume of 0 and a missing entry all mean "no trades", never a price of 0."""
+    def entry(market, price, volume):
+        return {"MaterialTicker": "RAT", "ExchangeCode": market, "FullTicker": f"RAT.{market}",
+                "VWAP7D": price, "Traded7D": volume,
+                "AverageTraded7D": None if volume is None else volume / 7, "Timestamp": None}
+    data = parse_prices(json.dumps(
+        [entry("IC1", 5, 7), entry("NC1", None, None), entry("CI1", 4, 0)]).encode())
+    picture = reply(config, "rat", prices=data).picture
+    assert picture.prices == {
+        "IC1": 5.0, "NC1": None, "CI1": None, "AI1": None, "CI2": None, "NC2": None}
+    assert picture.numbers[0][1] == "5.00"
+
+
+def test_item_not_in_the_name_list_has_no_category(config):
+    data = parse_prices(b'[{"MaterialTicker":"NEW","ExchangeCode":"IC1","FullTicker":"NEW.IC1",'
+                        b'"VWAP7D":5,"Traded7D":7,"AverageTraded7D":1,"Timestamp":null}]')
+    picture = reply(config, "new", prices=data).picture
+    assert (picture.name, picture.category) == ("NEW", "")
+
+
+def test_drawing_error_gives_the_plain_card(bot, monkeypatch, caplog):
+    def broken(data):
+        raise OSError("font file missing")
+    monkeypatch.setattr("fauna.matcard.draw_card", broken)
+    answer = run_mat(bot, "rat")
+    assert answer.embed.title == "Basic Rations (RAT) · IC1" and len(answer.embed.fields) == 4
+    assert answer.file is None and answer.ephemeral is False
+    assert "font file missing" in caplog.text
+
+
+def test_picture_that_discord_refuses_gives_the_plain_card(bot, caplog):
+    """For example when Fauna may not attach files."""
+    answer = run_mat(bot, "rat", refuse_files=True)
+    assert len(answer.embed.fields) == 4 and answer.file is None
+    assert "Missing Permissions" in caplog.text

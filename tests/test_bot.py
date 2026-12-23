@@ -1,5 +1,6 @@
 """Checks that Fauna can be put together and /mat is registered, without connecting to Discord."""
 
+import discord
 import pytest
 
 from tests.conftest import FIXTURES
@@ -17,9 +18,12 @@ def bot(example_config_path, tmp_path):
 
 
 def test_mat_registered_for_the_one_server_only(bot):
-    commands = bot.tree.get_commands(guild=bot.guild)
+    commands = bot.tree.get_commands(guild=bot.guild, type=discord.AppCommandType.chat_input)
     assert sorted(command.name for command in commands) == [
-        "faunacredits", "faunahelp", "faunapull", "faunasay", "faunastatus", "faunatoggle", "mat"]
+        "arch", "archadd", "archedit", "archlist", "archremove",
+        "faunacredits", "faunahelp", "faunapull", "faunasay", "faunastatus", "faunatoggle", "mat", "report"]
+    menus = bot.tree.get_commands(guild=bot.guild, type=discord.AppCommandType.message)
+    assert [menu.name for menu in menus] == ["Report to moderators"]
     assert bot.tree.get_commands() == []  # nothing registered globally
 
 
@@ -48,8 +52,6 @@ def test_command_registration_refused_is_explained(bot, monkeypatch, capsys, cap
     """Wrong server ID or missing invite scope: a plain message, then Fauna stops."""
     import asyncio
     from types import SimpleNamespace
-
-    import discord
 
     async def refuse(guild=None):
         raise discord.Forbidden(SimpleNamespace(status=403, reason="Forbidden"),

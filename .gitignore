@@ -230,6 +230,9 @@ config.toml
 # The downloaded price copy and Fauna's saved state.
 data/prices.json
 data/state.json
+# The moderators' saved responses (the Archive), and its temporary file while saving.
+data/archive.json
+data/archive.json.tmp
 # The error log.
 logs/
 # The Python virtual environment (already covered above, repeated here to be safe).

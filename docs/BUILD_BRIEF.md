@@ -12,7 +12,7 @@ points the plan did not settle are listed in section 5.
 | Version being built | 1.3 |
 | Starts from | `main` with all of 1.2 (203 cloud tests pass; PC tests passed 2026-12-22) |
 | Brief written | 2026-12-23 |
-| Status | **Not started. Do not build until Tartarus says so.** The `/mat` image card was added as step 3 on 2026-12-23, at his request |
+| Status | **Built on 2026-12-23**, with Tartarus's go-ahead for the whole round. PC tests E1 to E26 are still to do |
 
 ## 0. How to work through this brief
 

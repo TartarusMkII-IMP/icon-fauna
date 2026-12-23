@@ -30,7 +30,7 @@ def test_status_report(config):
     assert lines[0] == "**Price data status:** healthy"
     assert lines[1].startswith("**Newest data:** <t:") and lines[1].endswith(", 5 hours old")
     assert lines[2] == f"**Last pull:** <t:{int(NOW.timestamp())}:f>, worked"
-    assert lines[3] == ("**Features:** welcome on · mat on · triggers off · faunasay on · "
+    assert lines[3] == ("**Features:** welcome on · mat on · arch on · report on · triggers off · faunasay on · "
                         "faunacredits on · faunahelp on · pricepull on")
 
 
