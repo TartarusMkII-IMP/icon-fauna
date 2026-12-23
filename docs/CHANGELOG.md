@@ -9,6 +9,7 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-23 | Tartarus answered the two open questions in the 1.3 brief, yes to both: Fauna refuses to start if the private reports channel and the public admin channel have the same ID, and `/arch` shows the first 25 names before anything is typed. The brief now says so and has no open questions. Nothing is built yet | A copy-paste slip must not make reports public, and people do not know the names in the archive | #25 |
 | 2026-12-23 | The `/mat` image card is added to the 1.3 brief as step 3 (section 2.3); the final pass becomes step 4. Tartarus approved the design after five mockups: a green and cyan banner of diamond tiles, three numbers, and a price strip for each exchange. IC1 is gold with an ear of wheat when it is the exchange asked for; any other is cyan. The tiles are scattered at random for every card, which he chose over one fixed pattern per item. He also approved the new package it needs, Pillow. Nothing is built yet | Tartarus asked for the card to join this round | #24 |
 | 2026-12-23 | New `docs/BUILD_BRIEF.md` for the 1.3 round: Archive (canned responses made by moderators) and private reports to moderators. It replaces the 1.2 brief, which stays in the Git history. Nothing is built yet | Tartarus asked for a brief of the two features that are ready in the feature plan. He may add the `/mat` image card before the build starts | #23 |
 

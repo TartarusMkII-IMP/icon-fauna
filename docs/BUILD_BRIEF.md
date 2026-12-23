@@ -5,7 +5,7 @@ brief that replaces the previous one. The 1.2 brief is kept in the Git history (
 this file in commit `cf7f7a2`).
 
 Source: sections 5, 15 and 16 of the "Fauna Feature Plan" (a Claude Doc), agreed with Tartarus. The few
-points the plan does not settle are listed in section 5.
+points the plan did not settle are listed in section 5.
 
 | | |
 |---|---|
@@ -18,7 +18,7 @@ points the plan does not settle are listed in section 5.
 
 1. Before writing any code, read the files in the "Read first" list in `CLAUDE.md`. All of its rules apply,
    and so do the design rules in `docs/DESIGN_DOC.md`.
-2. Check section 5 for questions that are still open, and ask Tartarus about them.
+2. Read section 5: the answered questions, and the choices Tartarus can still change.
 3. Build the steps in section 4 **in order**. No feature depends on another.
 4. Step 3 needs one new package, Pillow, which Tartarus has approved. Steps 1 and 2 need none: discord.py
    2.7.1 already supports forms (Discord calls them "modals") and right-click commands ("context menus").
@@ -81,8 +81,8 @@ separate from the word triggers, which stay as they are. New file: `fauna/featur
 
 **Suggestions while typing** (`/arch`, `/archedit`, `/archremove`): they work like `/mat`'s. Capitals are
 ignored, with up to 25 names in this order: exact match, names starting with the text, names containing it,
-alphabetical within each group. For the empty box, see question 2 in section 5. There are none while the
-feature is off. Discord also lets people send a name that was not suggested, so an unknown name gets a
+alphabetical within each group. Unlike `/mat`, an empty box already shows the first 25 names in alphabetical
+order, since people do not know the names. There are none while the feature is off. Discord also lets people send a name that was not suggested, so an unknown name gets a
 private failure message.
 
 **Posting**
@@ -122,7 +122,7 @@ lines.
 
 **Cloud tests:** add, edit, rename and remove, each surviving a reload; the name and text rules, including a
 taken name with other capitals; a refused form returns the typed text; non-moderators are refused on all
-three commands and on submitting a form; suggestion order and the limit of 25; an unknown name; `/arch` is
+three commands and on submitting a form; suggestion order, the limit of 25, and the names shown for an empty box; an unknown name; `/arch` is
 public and can ping nobody; the cooldown; a list longer than one message; the switch; a missing file, a
 damaged file (left untouched) and a failed save; every help message still fits in 2,000 characters.
 
@@ -161,9 +161,8 @@ posted there. Fauna needs View Channel, Send Messages, Embed Links and Mention E
 channel. Without the last one, Discord posts the report but does not notify a role that is set as not
 mentionable.
 
-> **Not confirmed by Tartarus (question 1 in section 5):** at start-up, Fauna refuses to start, with a plain
-> explanation, if `[channels] reports` and `[channels] admin` are the same ID. This stops a copy-paste slip
-> from making reports public. It can be dropped without affecting the rest.
+**Start-up check:** Fauna refuses to start, with a plain explanation, if `[channels] reports` and
+`[channels] admin` are the same ID. This stops a copy-paste slip from making reports public.
 
 **Pings:** only the moderator role. Allow that one role on the message, and keep everything a member typed,
 and the copied message, inside the cards, where Discord never pings.
@@ -217,14 +216,14 @@ together with a 1,500-character report; only the moderator role can be pinged, e
 copied message contains `@everyone` or other mentions; every reply to the member is private; each kind of
 failed delivery gives the right message, no confirmation and no cooldown; the error log holds none of the
 report or the people involved; the cooldown is shared by both ways; the switch covers both; the start-up
-check on equal channel IDs, if confirmed.
+check on equal channel IDs.
 
 **PC tests to add**, sent by a regular member who cannot see the reports channel: E11 (`/report`: delivered,
 moderators pinged, nothing visible in the channel it was sent from), E12 (right-click on a message), E13 (the
 same on a phone), E14 (delete the reported message: the copy is still readable), E15 (a report and a reported
 message containing `@everyone` ping nobody extra), E16 (cooldown), E17 (take away Fauna's permission to post
 in the reports channel: the member is told it was not delivered), E18 (switched off and on again), and
-E19 (the same ID for both channels: Fauna does not start and explains why), if that check is confirmed.
+E19 (the same ID for both channels: Fauna does not start and explains why).
 
 ### 2.3 `/mat` image card (step 3)
 
@@ -375,15 +374,15 @@ wording: 45 characters for form titles and box labels, and 32 for the right-clic
 3. `/mat` image card (section 2.3)
 4. Final pass (section 2.4)
 
-## 5. Questions to settle
+## 5. Answers and choices
 
-**Open, for Tartarus**
+**Answered by Tartarus on 2026-12-23.** Both are already worked into section 2:
 
-1. **Start-up check on the two channels** (section 2.2). Should Fauna refuse to start when the reports
-   channel and the public admin channel have the same ID? Claude suggests yes.
-2. **Empty box in `/arch`** (section 2.1). `/mat` suggests nothing until the first letter. Should `/arch` show
-   the first 25 names straight away instead? Claude suggests yes: the list is short, and people do not know
-   the names.
+1. **Start-up check on the two channels** (section 2.2): yes. Fauna refuses to start when the reports channel
+   and the public admin channel have the same ID.
+2. **Empty box in `/arch`** (section 2.1): yes. It shows the first 25 names before anything is typed.
+
+No questions are open.
 
 **Chosen while writing this brief.** The plan leaves these open. Build them as written unless Tartarus
 changes them:
