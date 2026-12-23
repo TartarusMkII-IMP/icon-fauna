@@ -33,7 +33,9 @@ here.
 Fauna is a private Discord bot for the ICON community in the MMO Prosperous Universe (PrUn). She:
 
 - welcomes new members in the welcome channel,
-- answers `/mat` price and volume lookups, using a downloaded copy of the refined-prices data,
+- answers `/mat` price and volume lookups with a picture, using a downloaded copy of the refined-prices data,
+- posts ready-made replies that moderators have saved (the Archive),
+- passes private reports from members on to the moderators,
 - reacts to a few trigger words,
 - lets anyone check the state of her price data (`/faunastatus`),
 - gives moderators commands to pull fresh price data and switch her features on and off,
@@ -58,6 +60,10 @@ server; the expected number of users is not known and does not matter.
 |---|---|---|---|
 | Welcome post (3.1) | a member joins | automatic | everyone in the welcome channel |
 | `/mat [ticker] [market]` price lookup (3.2) | slash command | everyone | everyone (failure messages and cooldown notice: only the person) |
+| `/arch [name]` posts a saved response (3.10) | slash command | everyone | everyone (failure messages and cooldown notice: only the person) |
+| `/archlist` (3.10) | slash command | everyone | only the person |
+| `/archadd`, `/archedit`, `/archremove` (3.10) | slash commands | `@moderator` role | only the moderator |
+| Private reports (3.11) | `/report`, or right-click a message | everyone | moderators, in the private reports channel (confirmation: only the person) |
 | `/faunastatus` (3.3) | slash command | everyone | only the person |
 | `/faunapull`, `/faunatoggle` (3.3) | slash commands | `@moderator` role | only the moderator |
 | Health alerts (3.4) | after each price pull | automatic | everyone who can see the admin channel |
@@ -67,8 +73,9 @@ server; the expected number of users is not known and does not matter.
 | Word triggers (3.8) | any message | automatic | everyone in the channel |
 | Startup and shutdown messages (3.9) | she starts or stops | automatic | everyone who can see the admin channel |
 
-All command names are lowercase because Discord requires it. Fauna uses slash commands only. Some
-features have an on/off switch (see 3.3); others, such as the moderator commands, do not. A switched-off command answers "This function is currently disabled."
+All command names are lowercase because Discord requires it. Everything people
+start themselves is a slash command, except one right-click command for reporting a message (3.11). Some
+features have an on/off switch (see 3.3); others, such as `/faunapull` and `/faunatoggle`, do not. A switched-off command answers "This function is currently disabled."
 (only the person sees it).
 
 ## 3. Features in detail
@@ -110,14 +117,29 @@ Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
   `/mat` is switched off.
 - **market** (optional): a dropdown of the six exchange codes (IC1, NC1, CI1, AI1, CI2, NC2). If left out,
   the default market from config is used (`IC1`).
-- **The reply is a public embed** (a card with a soft green side colour):
+- **The reply is a public embed** (a card with a soft green side colour). From top to bottom: the stale
+  warning if there is one, one line of text (`RAT.IC1 | 7d avg. - 229.88 | 10% d.vol. - 8,182.41`, for screen
+  readers and Discord search), the picture, and the footer: `Data updated via refined-prices`, followed by the
+  time refined-prices last updated that entry. Discord shows that time in each reader's own local time zone.
+- **The picture** (1200 x 600, drawn by `fauna/matcard.py`) shows:
+  - a banner with the readable name, the category, and the ticker and market in a box. Behind them are green
+    and cyan diamond tiles, scattered at random, so every card looks a little different;
+  - the 7-day average price, the 7-day volume, and the estimated daily volume with the target production
+    under it (10% of the daily volume, two decimals; the 10% is a config value, `target_share`);
+  - the 7-day average price on every exchange as a strip, always in the order AI1, CI1, IC1, NC1, CI2, NC2
+    (the last two are far away and rarely used). The strips do not start at zero: the starting point is
+    worked out from the item's own prices, so differences are easy to see. An exchange without trades has
+    an empty strip and says `no trades`.
+  - The exchange asked for has a thicker strip. IC1, ICON's home, is gold with an ear of wheat when it is the
+    one asked for; any other is cyan. This does not depend on the default market.
+- **How it is sent:** Discord shows "thinking" while the picture is drawn (about 0.3 seconds in the cloud).
+  Pictures are drawn one at a time, outside the main program so that nothing else waits, and are never saved.
+- **The plain card** is sent instead when the item has no trades on the market asked for, or when the picture
+  cannot be drawn or sent (that also goes in the error log). It has the same warning and footer, and:
   - Title: readable name, ticker and market, e.g. `Basic Rations (RAT) · IC1`.
   - Fields: `7-day average price (VWAP)`, `7-day volume`, `Estimated daily volume`, and `10%`
-    (the target production: 10% of the estimated daily volume, two decimals). Numbers have thousands
-    separators, e.g. `81,824.14`. The 10% is a config value (`target_share`).
-  - Footer: `Data updated via refined-prices`, followed by the time refined-prices last updated that
-    entry. Discord shows that time in each reader's own local time zone.
-- **No trades in 7 days** (empty values, or a volume of 0): the numbers are replaced by
+    (the target production). Numbers have thousands separators, e.g. `81,824.14`.
+- **No trades in 7 days** (empty values, or a volume of 0): the plain card, with the numbers replaced by
   `No trades in 7d`. An empty value is never shown as a price of 0.
 - **Stale data** (the newest data is more than 2 days old): a warning line is added above the numbers:
   `⚠ Notice: this price data is more than 2 days old and may be out of date.` This is worked out from
@@ -154,7 +176,7 @@ ephemeral (only the moderator sees them).
   moderators together, because the download is shared. It still works while the scheduled pull is
   switched off, so moderators can always pull by hand.
 - **`/faunatoggle [feature] [on/off]`:** the feature is picked from a dropdown: `welcome`, `mat`,
-  `triggers`, `faunasay`, `faunacredits`, `faunahelp`, `pricepull`. Replies e.g. `welcome is now off.`
+  `arch`, `report`, `triggers`, `faunasay`, `faunacredits`, `faunahelp`, `pricepull`. Replies e.g. `welcome is now off.`
   Switches are saved and survive a restart. Every feature starts switched on.
   - Switching off `pricepull` stops the scheduled 6-hourly downloads, and with them the failed-pull
     alerts.
@@ -197,15 +219,15 @@ everyone sees the thanks. The current text is a placeholder for Tartarus to rewr
 
 Anyone can run it. All replies are ephemeral.
 
-- **Everyone** gets one message, `Commands`, listing `/mat`, `/faunastatus`, `/faunacredits` and
-  `/faunahelp`, each with a one-line description and, where useful, an example (e.g. `/mat rat nc1`).
+- **Everyone** gets one message, `Commands`, listing `/mat`, `/arch`, `/archlist`, `/report`,
+  `/faunastatus`, `/faunacredits` and `/faunahelp`, each with a one-line description and, where useful, an example (e.g. `/mat rat nc1`).
 - **Moderators** also get a second, separate message, `Moderator commands`: the public commands plus
-  `/faunapull` and `/faunatoggle`. It is sent as a follow-up, so it never replaces the
+  `/faunapull`, `/faunatoggle`, `/archadd`, `/archedit` and `/archremove`. It is sent as a follow-up, so it never replaces the
   first.
 - **The owner** also sees `/faunasay`: in the moderator message if he is a moderator, otherwise in a
   short `Owner command` message of its own.
 - The lists come from one table in the code (`fauna/features/help.py`), so a new command means one new
-  row. A test fails if a command is ever added without a help line. The descriptions live in
+  row. A test fails if a slash command is ever added without a help line. The descriptions live in
   `[phrases.help]` in config.
 
 ### 3.8 Word triggers
@@ -249,6 +271,51 @@ have no on/off switch, and their wording is in `[phrases.startstop]`.
 - She knows a stop was unexpected from a `running` note in `data/state.json`: set once she is online,
   cleared on a normal stop. She cannot tell the causes apart.
 
+### 3.10 The Archive
+
+Moderators save ready-made replies from inside Discord, and anyone can have Fauna post one. This is separate
+from the word triggers (`fauna/features/arch.py`).
+
+- **`/arch [name]`** (everyone): posts that response publicly. It can ping nobody, whatever it contains.
+  Cooldown: 20 seconds per person (`[cooldowns] arch`); an unknown name also starts it.
+- **`/archlist`** (everyone): the names of all responses in alphabetical order, in more than one message if
+  needed. Only the person who asked sees it.
+- **`/archadd`** and **`/archedit [name]`** (moderators): a form with a name (at most 50 characters) and a text
+  (at most 2,000). Editing can also change the name.
+- **`/archremove [name]`** (moderators): deletes a response.
+- Any moderator can change or remove any response. Changes work right away, without a restart.
+- Capitals are ignored when looking up a name, and two responses cannot share one.
+- **Suggestions while typing** a name work like `/mat`'s, but an empty box already shows the first 25 names.
+- If a form cannot be saved (for example because the name is taken), the moderator is told why and gets the
+  typed text back in a private message. The role is checked again when the form is sent. If two moderators
+  edit the same response at once, the last one wins.
+- The switch `arch` turns all five off; the responses are kept.
+- **Storage:** `data/archive.json`, names and texts only. If that file is damaged, Fauna refuses to start and
+  explains why, because starting with an empty Archive would overwrite the moderators' work.
+
+### 3.11 Private reports
+
+A member tells the moderators something without anyone else in the server noticing
+(`fauna/features/report.py`).
+
+- **Two ways, one form:** `/report`, or right-click a message (press and hold on a phone) > **Apps** >
+  **Report to moderators**. The form has one box (at most 1,500 characters) and says that the moderators will
+  see who sent the report.
+- **What the moderators get,** in the private reports channel (`[channels] reports`): a ping of the moderator
+  role, and a card with the report, who sent it, from which channel, and when. For a reported message there is a
+  second card with a copy of its text, its author, its time, a link, and how many files it had (files are not
+  copied). The copy stays readable if the original is deleted.
+- **Pings:** only the moderator role. Everything people typed is inside the cards, where Discord never pings.
+- **The member** gets a private confirmation, only once Discord has accepted the post. If the report could not
+  be delivered, she says so and gives the text back.
+- **Cooldown:** 60 seconds per person, shared by both ways (`[cooldowns] report`). It is checked before the form
+  opens, and a report that failed does not start it.
+- **Privacy:** Fauna saves nothing about reports. The error log only holds the channel ID and the kind of error,
+  never the report or who was involved.
+- **The reports channel must not be the admin channel,** which everyone can see. Fauna refuses to start if both
+  have the same ID.
+- The switch `report` turns both ways off. A form that is already open can still be sent.
+
 ## 4. Fauna's voice and look
 
 - **Persona:** a sci-fi AI or virtual intelligence, though she is only a bot. Gentle but mechanical,
@@ -259,7 +326,8 @@ have no on/off switch, and their wording is in `[phrases.startstop]`.
 - The error log (seen only by whoever runs her) is plain technical notes, not in her voice.
 - **Look:** her profile picture is meant to be a virtual anthropomorphic doe with a glowing green overlay
   (the species may change). Tartarus adds it by hand in the Discord developer portal; nothing in the code.
-  The `/mat` embed uses a soft green side colour to match.
+  The `/mat` embed uses a soft green side colour to match, and its picture is a green and cyan "hologram" with
+  scan-lines, a soft glow and split colours at the edge.
 
 ## 5. Data
 
@@ -303,19 +371,21 @@ refined-prices has tickers only, so readable names come from `data/materials.csv
 
 ## 6. Permissions, intents and IDs
 
-- **Bot permissions:** View Channels, Send Messages, Embed Links, Read Message History, Add Reactions,
-  Mention Everyone. Nothing else, and no Administrator. Permission number for the invite link: `216128`.
+- **Bot permissions:** View Channels, Send Messages, Embed Links, Attach Files (for the `/mat` picture), Read
+  Message History, Add Reactions, Mention Everyone. Nothing else, and no Administrator. Permission number for
+  the invite link: `248896`.
 - **Scopes** for the invite link: `bot` and `applications.commands`.
 - **Roles:** Fauna must be given the permissions she needs: the list above, plus permission to post in
-  the admin channel. Which roles give her those is Tartarus's call, made by hand in each server.
+  the admin channel, and to see and post in the private reports channel (View Channel, Send Messages, Embed
+  Links and Mention Everyone; the last one makes sure the moderator role is really notified). Which roles give her those is Tartarus's call, made by hand in each server.
 - **Gateway intents:** server information and messages, plus two privileged ones that must be switched on
   in the developer portal: **Server Members** (to see people join) and **Message Content** (to read
   messages for word triggers). Discord only requires approval for these at 100+ servers.
 - **Role hierarchy:** not a concern, because Fauna manages no roles and changes no nicknames.
-- **Slash commands** are registered to the one server only ("guild-scoped"), so changes show up at once.
+- **Commands** (slash commands and the right-click one) are registered to the one server only ("guild-scoped"), so changes show up at once.
   The server ID is in config, so switching between the test server and ICON is a config edit.
 - **Mentions:** by default nothing Fauna posts can ping anyone. Only the welcome post (the new member),
-  `/faunasay` (as typed) and word-trigger replies that use `{user}` (the message's author) are
+  private reports (the moderator role), `/faunasay` (as typed) and word-trigger replies that use `{user}` (the message's author) are
   allowed to.
 
 **IDs.** These live in `config.toml`; the template holds the test server's.
@@ -326,6 +396,7 @@ refined-prices has tickers only, so readable names come from `data/materials.csv
 | Welcome channel | 1523593036578295870 (#welcome-mat) | 1579103935057363074 |
 | Rules channel | 1523592383667900446 (#rules) | 1579103964291408002 |
 | Admin/alerts channel | 1523600334793216070 (#admin-discussion-public) | 1579107452396503040 |
+| Private reports channel | not recorded yet (section 15) | 1585141648738877532 |
 | Moderator role | 1524648130656731268 | 1579104065642569829 |
 | Owner user | 87596565149028352 | 87596565149028352 |
 | ICON logo emoji | 1526856504924307567 (lives in the ICON server) | same |
@@ -339,19 +410,20 @@ keeps:
 - `data/prices.json`: the price copy.
 - `data/state.json`: the status flag, the last download's time and result, each feature's on/off switch,
   whether the stale notice was already posted, and whether she is running (to notice an unexpected stop).
+- `data/archive.json`: the Archive, each saved response's name and text. It does not say who wrote it.
 - `logs/errors.log`: errors only, kept forever (no rotation). Never the token, never member information.
 - In memory only, lost on restart: the cooldown timers (they hold a user or channel ID briefly and forget
   it when the cooldown ends).
 
-Today she does not store message content, member lists, names of people she welcomed or answered, or command
-history. Because nothing per-person is kept, there is nothing to delete or export for a member.
+Today she does not store message content, member lists, names of people she welcomed or answered, reports, or
+command history. (Reports exist only as posts in the private reports channel on Discord.) Because nothing per-person is kept, there is nothing to delete or export for a member.
 
 None of these files are uploaded to GitHub (they are in `.gitignore`).
 
 ## 8. Architecture and settings
 
 - **Language and libraries:** Python 3.12 or newer (tested on 3.12 and 3.13), `discord.py` 2.7.1 for
-  Discord, `pytest` 9.2.0 for tests. The tool `uv` installs them: `pyproject.toml` lists what Fauna
+  Discord, `pillow` 13.0.0 for drawing the `/mat` picture, `pytest` 9.2.0 for tests. The tool `uv` installs them: `pyproject.toml` lists what Fauna
   needs, and `uv.lock` holds the exact version of every package. The download uses
   `aiohttp`, which comes with discord.py.
 - **One program:** `uv run python -m fauna` starts everything. The 6-hourly price download runs inside the bot as
@@ -366,7 +438,9 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
   fauna/prices.py        download, status flag, lookups, the 10% math
   fauna/names.py         loads materials.csv
   fauna/state.py         reads and writes data/state.json
-  fauna/features/        one file per feature: welcome, mat, admin, status, alerts, startstop, say, credits, help, triggers
+  fauna/matcard.py       draws the picture that /mat answers with
+  fauna/fonts/           the lettering in that picture, with its licence (committed)
+  fauna/features/        one file per feature: welcome, mat, arch, report, admin, status, alerts, startstop, say, credits, help, triggers
   tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
   data/materials.csv     item names (committed)
   data/CREDITS.md        data credits (committed)
@@ -445,8 +519,10 @@ language and runs the cloud tests; Tartarus checks the behavior himself with the
 - Dependencies are pinned. Every few months, or when something breaks, upgrade one library at a time with
   Claude, run the cloud tests, then the PC tests.
 - No metrics, since no command history is kept.
-- **Backups:** none needed beyond GitHub. Nothing Fauna stores is precious: the
-  price copy downloads again and the feature switches are quick to set again.
+- **Backups:** the code is on GitHub. The one precious file Fauna keeps herself is `data/archive.json`, the
+  moderators' saved responses. It is not on GitHub, so **copy it over whenever Fauna moves to another
+  machine.** The rest is easy to replace: the price copy downloads again and the feature switches are quick to
+  set again.
 - **Change record:** every change and decision is written in `docs/CHANGELOG.md` (newest first, in plain
   words, with the reason). Git history on GitHub also keeps every edit. Fauna does not show a changelog
   to members.
@@ -461,6 +537,8 @@ language and runs the cloud tests; Tartarus checks the behavior himself with the
 - refined-prices has no license of its own; the refined-prun extension repository is MIT-licensed and the
   extension loads the same file. Decision: assume razenpok's permission (4 downloads a day is a tiny
   load) and credit razenpok in `/faunacredits` and `data/CREDITS.md`.
+- The lettering in the `/mat` picture, Chakra Petch, has the SIL Open Font License, which allows shipping it
+  with Fauna. The licence is in `fauna/fonts/OFL.txt`, and the credit in `data/CREDITS.md`.
 
 ## 14. Risks
 
@@ -471,8 +549,10 @@ Likelihood and impact are first-pass estimates for Tartarus to adjust.
 | Token leak | Low | High: someone could act as Fauna | Token only in `config.toml`, never on GitHub or in chat; private repo; reset it in the developer portal if it leaks |
 | Fauna's roles give her more than her code needs | Low | Medium | Tartarus chooses her roles by hand in each server; her code only uses the permissions in section 6 |
 | refined-prices stops updating, changes format, or goes away | Medium | High: /mat has no fresh data | Last good copy stays in use; stale warning and admin alerts; a broken download is rejected; "Failed lookup" names what is missing; ask razenpok. Switching to FIO would need a redesign |
-| Discord API or policy change | Low | Medium | Pinned versions; slash commands only; no DMs; upgrade one library at a time with the tests |
-| Abuse or spam of features | Low | Low | 20-second /mat and /faunastatus cooldowns; moderator switches; triggers ignore bots and have a per-channel text cooldown |
+| Discord API or policy change | Low | Medium | Pinned versions; only slash commands and one right-click command; no DMs; upgrade one library at a time with the tests |
+| Abuse or spam of features | Low | Low | 20-second /mat, /arch and /faunastatus cooldowns, 60 seconds for reports; moderator switches; triggers ignore bots and have a per-channel text cooldown |
+| A private report becomes public | Low | High: it could expose a member | Reports have their own private channel; Fauna refuses to start if it is the same as the public admin channel; reports never go in the error log. Tartarus must make sure only moderators can see the channel |
+| The Archive is lost | Low | Medium: moderators would have to write everything again | Safe saving; a damaged file is never overwritten; copy the file when moving machines (section 12) |
 | Hosting outage | Medium | Medium | Friend's server with auto-restart (to settle); check her online status; only ever run one copy per token |
 | A /faunasay mistake (such as an unwanted @everyone) | Low | Medium | Owner only; accepted by choice with no extra checks, since deleting a message does not un-notify people |
 | Maintainer time runs out | Medium | Low | Small commented code, pinned versions, tests, GitHub history; if Tartarus stops, shut Fauna down and tell members |
@@ -488,7 +568,8 @@ These are not settled yet. Each says when it needs an answer.
 
 **Before going live in ICON**
 
-2. **ICON's server (guild) ID** is not recorded anywhere yet. It is needed in the live `config.toml`.
+2. **ICON's server (guild) ID** is not recorded anywhere yet. It is needed in the live `config.toml`. So is the
+   ID of **ICON's private reports channel**.
 3. **The friend's server:** its operating system, how Tartarus logs in, how Fauna is installed and
    started there, and what restarts her after a crash or a reboot.
 4. **The Carl-bot welcome:** how to adjust it so new members get only one welcome.
