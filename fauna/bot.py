@@ -7,6 +7,7 @@ the latest price data and the saved state. Features are added in setup_features(
 
 import asyncio
 import logging
+import signal
 import sys
 import time
 from datetime import datetime, timezone
@@ -15,10 +16,15 @@ import discord
 from discord import app_commands
 
 from fauna import prices as prices_module
-from fauna.features import admin, alerts, credits, help, mat, say, status, triggers, welcome
+from fauna.features import (
+    admin, alerts, credits, help, mat, say, startstop, status, triggers, welcome,
+)
 from fauna.state import feature_enabled, save_state
 
 log = logging.getLogger("fauna")
+
+# On a normal stop, how long Fauna waits for her goodbye to be sent before stopping anyway.
+STOP_WAIT_SECONDS = 5
 
 
 def _log_if_crashed(task: asyncio.Task) -> None:
@@ -69,6 +75,8 @@ class FaunaBot(discord.Client):
         self._pull_lock = asyncio.Lock()
         self.extra_events = {}  # event name -> list of feature functions to run for it
         self.pull_listeners = []  # feature functions to run after every pull attempt
+        self.stop_listeners = []  # feature functions to run on a normal stop
+        self._stop_signal_received = False
         self.setup_features()
 
     def add_listener(self, function, event_name: str) -> None:
@@ -106,6 +114,7 @@ class FaunaBot(discord.Client):
         credits.setup(self)
         help.setup(self)
         triggers.setup(self)
+        startstop.setup(self)
 
     def receive_prices(self, new_prices, status) -> None:
         """Called after every pull attempt: keep the newest data for /mat to use."""
@@ -132,6 +141,51 @@ class FaunaBot(discord.Client):
         """Let a feature run `function(pull_ok)` after every pull attempt (used by alerts)."""
         self.pull_listeners.append(function)
 
+    def add_stop_listener(self, function) -> None:
+        """Let a feature run `function()` on a normal stop, just before Fauna disconnects."""
+        self.stop_listeners.append(function)
+
+    async def _run_stop_listeners(self) -> None:
+        """Run the features' stop functions. A problem, or a slow connection, never blocks the stop."""
+        for listener in self.stop_listeners:
+            try:
+                await asyncio.wait_for(listener(), timeout=STOP_WAIT_SECONDS)
+            except Exception as error:
+                log.error("Could not finish the shutdown message: %s",
+                          error or type(error).__name__)
+
+    async def __aexit__(self, exc_type, exc_value, traceback) -> bool:
+        """discord.py calls this when Fauna stops, for any reason, while she is still connected.
+
+        A normal stop (Ctrl+C or the server's stop signal) reaches us as a "cancelled" error, so
+        that is when she says goodbye. Any other error means something broke: no goodbye, and the
+        "running" note stays, so the next start reports it.
+        """
+        if exc_type is not None and issubclass(exc_type, asyncio.CancelledError):
+            await self._run_stop_listeners()
+        await super().__aexit__(exc_type, exc_value, traceback)
+        # After a stop signal, returning True tells Python the "cancelled" error is dealt with, so
+        # the program ends cleanly. (After Ctrl+C, Python and discord.py do that themselves.)
+        return self._stop_signal_received
+
+    def _listen_for_stop_signal(self) -> None:
+        """Make the "please stop" signal (SIGTERM) of Linux servers stop Fauna the way Ctrl+C does.
+
+        Without this, that signal would end her on the spot, with no goodbye. Windows has no such
+        signal, so there this does nothing.
+        """
+        main_task = asyncio.current_task()
+
+        def stop() -> None:
+            if not self._stop_signal_received:  # a repeated signal must not cut the goodbye short
+                self._stop_signal_received = True
+                main_task.cancel()
+
+        try:
+            asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, stop)
+        except NotImplementedError:
+            pass  # Windows
+
     async def post_admin(self, text: str) -> None:
         """Post a message in the admin channel. Problems are logged, never crash Fauna.
 
@@ -157,9 +211,11 @@ class FaunaBot(discord.Client):
     async def setup_hook(self) -> None:
         """Runs once while Fauna logs in, before she starts receiving events.
 
-        1. Register the slash commands with the one server (guild-scoped, so they update at once).
-        2. Start the price updater (pull now, then every few hours) in the background.
+        1. Listen for the server's stop signal.
+        2. Register the slash commands with the one server (guild-scoped, so they update at once).
+        3. Start the price updater (pull now, then every few hours) in the background.
         """
+        self._listen_for_stop_signal()
         try:
             await self.tree.sync(guild=self.guild)
         except discord.Forbidden as error:

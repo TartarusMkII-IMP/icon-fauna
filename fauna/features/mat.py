@@ -5,6 +5,7 @@ While someone types in the ticker box, Discord asks Fauna for suggestions (autoc
 answers with matching items from materials.csv, like "RAT - Basic Rations".
 The reply is a public embed (a card) with the 7-day average price, the 7-day volume,
 the estimated daily volume and the target production (10% of the daily volume).
+Failure messages (such as an unknown ticker) are only seen by the person who typed the command.
 
 This file has two parts:
   1. Plain functions that decide what to reply (no Discord inside, so they can be tested offline).
@@ -248,7 +249,8 @@ def setup(bot) -> None:
             ticker, market.value if market else None,
             bot.prices, bot.materials, data_is_stale(bot), bot.config)
         if isinstance(reply, MatProblem):
-            await interaction.response.send_message(reply.text)
+            # A failure is only useful to the person who typed the command, so only they see it.
+            await interaction.response.send_message(reply.text, ephemeral=True)
         else:
             await interaction.response.send_message(embed=card_to_embed(reply))
 

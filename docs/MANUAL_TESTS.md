@@ -59,7 +59,7 @@ Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 
 ## After step 7: word triggers
 - [ ] B25. A message with a trigger word gets its reaction or response ("Fauna" gets the eyes emoji).
-- [ ] B26. A message with two triggers gets only the first in the list; bots are ignored.
+- [ ] B26. A message with two triggers sets off both (since 1.2: see D4 and D5); bots are ignored.
 - [ ] B27. A second text response in the same channel within the cooldown is skipped while reactions still
   work; changing the cooldown value in `config.toml` takes effect after a restart.
 - [ ] B28. The "Insitor" emoji reaction (check the emoji really is named `ICLOGO`): it appears, or (if the emoji is not available in the test server)
@@ -111,3 +111,48 @@ from `[phrases.admin]`. If anything is missing, Fauna won't start and will list 
 - [ ] C10. Run `/faunastatus` twice within 20 seconds. You should see: the second reply is
   `Please wait N more seconds before using /faunastatus again.`, only you can see it. Someone else can
   still use it straight away.
+
+## Fauna 1.2
+
+Run these with the test bot in the test server. **Before you start**, your `config.toml` needs one new
+section: copy the whole `[phrases.startstop]` section from the template into it. If it is missing, Fauna
+won't start and will list what to add.
+
+### Private `/mat` error messages (step 1)
+- [ ] D1. Run `/mat` with a made-up ticker such as `zzz`. You should see: `Unknown ticker. Please try
+  again.`, marked "Only you can see this".
+- [ ] D2. Wait 20 seconds, then run `/mat cmk`. You should see: `Failed lookup: no entry for CMK.IC1.`,
+  again only visible to you.
+- [ ] D3. Wait 20 seconds, then run `/mat rat`. You should see: the normal price card, without "Only you can
+  see this", so everyone in the channel sees it.
+
+### Several triggers per message (step 2)
+- [ ] D4. In `config.toml`, add this test trigger at the end of the file and restart:
+
+  ```toml
+  [[triggers]]
+  name = "test"
+  words = ["testing"]
+  reactions = ["✅"]
+  messages = []
+  ```
+
+  Then say "fauna testing". You should see: both 👀 and ✅ on your message.
+- [ ] D5. Change the test trigger to `reactions = []` and `messages = ["Test reply."]`, and add a second one
+  with `name = "test 2"`, the same `words`, `reactions = []` and `messages = ["Second reply."]` below it.
+  Restart and say "fauna testing". You should see: 👀 on your message and the reply `Test reply.`, never
+  `Second reply.` Say it again within 15 seconds: 👀 again, but no reply. Remove both test triggers afterwards.
+
+### Startup and shutdown messages (step 3)
+Watch the admin channel for these.
+- [ ] D6. Start Fauna. You should see: one post, `I am online. All systems are ready.`
+- [ ] D7. Stop her with Ctrl+C. You should see: `I am shutting down. Goodbye for now.`
+- [ ] D8. Start her, wait for the online post, then close her window with the X. Start her again. You should
+  see: `I am online again. My last shutdown was unexpected.` (Usually there is no goodbye when the window
+  is closed this way.)
+- [ ] D9. Stop her with Ctrl+C and start her once more. You should see: the goodbye, then the normal
+  `I am online. All systems are ready.`
+
+Only once she runs on the live server (it can't be tested on Windows):
+- [ ] D10. Stop or restart her the normal way for that server. You should see: the goodbye, and then the
+  normal online message, not the "unexpected" one.

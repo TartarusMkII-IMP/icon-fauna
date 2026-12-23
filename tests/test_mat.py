@@ -256,3 +256,47 @@ def test_autocomplete_does_not_use_the_mat_cooldown(bot):
 def test_autocomplete_gives_nothing_while_mat_is_off(bot):
     bot.state["features"]["mat"] = False
     assert run_autocomplete(bot, "rat") == []
+
+
+# --- Who sees the reply (1.2) ------------------------------------------------
+
+def run_mat(bot, ticker, market=None):
+    """Run /mat the way Discord would. Returns the text, the embed, and whether it was private."""
+    sent = []
+
+    async def send_message(text=None, embed=None, ephemeral=False):
+        sent.append(SimpleNamespace(text=text, embed=embed, ephemeral=ephemeral))
+
+    interaction = SimpleNamespace(user=SimpleNamespace(id=1),
+                                  response=SimpleNamespace(send_message=send_message))
+    command = bot.tree.get_command("mat", guild=bot.guild)
+    choice = app_commands.Choice(name=market, value=market) if market else None
+    asyncio.run(command.callback(interaction, ticker, choice))
+    assert len(sent) == 1
+    return sent[0]
+
+
+@pytest.mark.parametrize("ticker, market, has_prices, text", [
+    ("zzz", None, True, "Unknown ticker. Please try again."),
+    ("rat", "CI2", True, "Failed lookup: no entry for RAT.CI2."),
+    ("rat", None, False, "Failed lookup: price data has not been downloaded yet."),
+])
+def test_failure_messages_are_private(bot, ticker, market, has_prices, text):
+    if not has_prices:
+        bot.prices = None
+    reply = run_mat(bot, ticker, market)
+    assert reply.text == text
+    assert reply.ephemeral is True
+
+
+def test_price_card_is_public(bot):
+    reply = run_mat(bot, "rat")
+    assert reply.embed.title.startswith("Basic Rations (RAT)")
+    assert reply.ephemeral is False
+
+
+def test_no_trades_card_is_public(bot):
+    """"No trades in 7d" is a real answer, not a failure, so everyone sees it."""
+    reply = run_mat(bot, "aar", "CI1")
+    assert reply.embed.fields[0].name == "No trades in 7d"
+    assert reply.ephemeral is False

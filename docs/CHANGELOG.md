@@ -5,6 +5,17 @@ Every change to Fauna is recorded here: what changed, when, and why. Newest firs
 **For builders:** log every change here (code, settings, wording, and documents that change how Fauna
 or the build works) in the same commit, in plain words with the reason. Record Tartarus's decisions too.
 
+## 1.2
+
+| Date | Change | Why | PR |
+|---|---|---|---|
+| 2026-12-22 | Design doc updated (Tartarus approved) for 1.2: private `/mat` failure messages, every matching trigger fires, startup and shutdown messages (new section 3.9), and the `running` note | Keep the design doc describing Fauna as built | #21 |
+| 2026-12-22 | Step 4, final pass: all 203 cloud tests pass on Python 3.12 and 3.13, and the start-up run stops at the placeholder token as expected. Ctrl+C, a server stop signal and a forced kill were also tried on the real program with a stand-in for Discord: each gave the right messages. The PC test list for 1.2 (D1 to D10) is complete in `docs/MANUAL_TESTS.md` | Brief section 2.4 | #21 |
+| 2026-12-22 | Step 3: Fauna posts in the admin channel when she comes online (once per start) and when she is stopped normally. If her last stop was not normal, the online message says so. She knows from a new `running` note in `data/state.json`, set once she is online and cleared on a normal stop. Normal means Ctrl+C, or the stop signal a Linux server sends, which she now handles. A goodbye that cannot be sent holds up the stop for at most 5 seconds. New file `fauna/features/startstop.py` (also in the `CLAUDE.md` folder layout). **An existing `config.toml` needs the new `[phrases.startstop]` section** (the start-up check lists what is missing). New cloud tests; PC tests D6 to D10 added | Brief section 2.3: moderators can see when she goes down or comes back, and whether it was planned | #21 |
+| 2026-12-22 | Step 2: every word trigger that matches a message now fires, not just the first in the list. Each picks one of its own responses; all the reactions picked are added (the same emoji once, at most 20), but at most one text reply is posted, from the trigger highest in the list. The reply cooldown per channel is unchanged and never blocks reactions. If one reaction fails, the others still go ahead. The triggers guide, the template's comments and PC test B26 now describe the new rule. New cloud tests; PC tests D4 and D5 added | Brief section 2.2: with one trigger per message, a second trigger word was silently ignored | #21 |
+| 2026-12-22 | Step 1: the three `/mat` failure messages (unknown ticker, no entry on that market, no price data yet) are now only seen by the person who typed the command. Price cards stay public, including "No trades in 7d". The wording is unchanged. New cloud tests; PC tests D1 to D3 added | Brief section 2.1: a typo should not clutter the channel for everyone | #21 |
+| 2026-12-22 | New build brief for 1.2 (replaces the 1.1 brief, which stays in the Git history at commit `cf1cb71`): private `/mat` error messages, several triggers per message, and startup and shutdown messages. Tartarus gave the go-ahead for the whole round, so builders do not wait between steps | Each build round gets a new brief, written from the Fauna Feature Plan (sections 9, 10 and 12) | #21 |
+
 ## After 1.1
 
 | Date | Change | Why | PR |

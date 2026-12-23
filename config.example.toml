@@ -31,7 +31,8 @@ welcome = 1579103935057363074
 # The rules channel. The welcome post links to it.
 rules = 1579103964291408002
 
-# Where health alerts go (failed price pull, stale data, data current again).
+# Where health alerts (failed price pull, stale data, data current again) and the startup and
+# shutdown messages go.
 # Reminder: only moderators can post here, so give Fauna the moderator role or a custom
 # role that lets her post in this channel.
 admin = 1579107452396503040
@@ -197,6 +198,19 @@ current = "✅ Price data is current again."
 
 
 # ---------------------------------------------------------------------------
+# PHRASES: startup and shutdown messages (posted in the admin channel)
+# ---------------------------------------------------------------------------
+[phrases.startstop]
+# Each time Fauna is started and comes online.
+started = "I am online. All systems are ready."
+# Instead of the one above, when her last stop was not a normal one (a crash, a power cut, or her
+# window closed with the X).
+started_after_unexpected = "I am online again. My last shutdown was unexpected."
+# When she is stopped normally (Ctrl+C, or a normal stop by the server she runs on).
+stopping = "I am shutting down. Goodbye for now."
+
+
+# ---------------------------------------------------------------------------
 # PHRASES: /faunasay (owner only)
 # ---------------------------------------------------------------------------
 [phrases.say]
@@ -247,10 +261,11 @@ faunasay_example = "/faunasay #general Hello!"
 # ---------------------------------------------------------------------------
 # Step-by-step how-to, with examples: docs/TRIGGERS_GUIDE.md
 #
-# When a message contains one of a trigger's words, Fauna answers with ONE response picked at
-# random from that trigger's reactions and messages together.
+# When a message contains one of a trigger's words, that trigger picks ONE response at random from
+# its own reactions and messages together.
 # - Matching ignores capitals and also matches inside longer words ("Faunas" matches "fauna").
-# - Triggers are checked from top to bottom; only the FIRST match fires, once per message.
+# - If a message matches several triggers, they ALL fire, once each. Every reaction picked is added,
+#   but at most one text reply is posted: the one from the trigger highest in this list.
 # - Bots (and Fauna herself) are ignored.
 # - reactions: emoji Fauna adds to the message. No cooldown.
 #   A normal emoji is written as itself, e.g. "👀".

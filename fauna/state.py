@@ -2,7 +2,7 @@
 
 Allowed contents (and nothing else): the price data status, when the last pull happened and
 whether it worked, which features are switched on or off (Step 4), and which alerts were
-already posted (Step 5). No message content, member lists or command history, ever.
+already posted (Step 5), and whether Fauna is running. No message content, member lists or command history, ever.
 """
 
 import copy
@@ -20,6 +20,7 @@ DEFAULT_STATE = {
     "last_pull_ok": None,      # True if that pull worked, False if it failed, None if never tried
     "features": {},            # feature on/off switches (Step 4)
     "alerts": {},              # which alerts were already posted (Step 5)
+    "running": False,          # True while she is online; still True at a start = unexpected stop
 }
 
 

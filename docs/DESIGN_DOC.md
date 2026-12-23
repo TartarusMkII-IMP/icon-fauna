@@ -37,6 +37,7 @@ Fauna is a private Discord bot for the ICON community in the MMO Prosperous Univ
 - reacts to a few trigger words,
 - lets anyone check the state of her price data (`/faunastatus`),
 - gives moderators commands to pull fresh price data and switch her features on and off,
+- tells the admin channel when she comes online and when she shuts down,
 - warns moderators when her price data has a problem.
 
 **What she is not**
@@ -56,7 +57,7 @@ server; the expected number of users is not known and does not matter.
 | Feature | How it starts | Who can use it | Reply visible to |
 |---|---|---|---|
 | Welcome post (3.1) | a member joins | automatic | everyone in the welcome channel |
-| `/mat [ticker] [market]` price lookup (3.2) | slash command | everyone | everyone (cooldown notice: only the person) |
+| `/mat [ticker] [market]` price lookup (3.2) | slash command | everyone | everyone (failure messages and cooldown notice: only the person) |
 | `/faunastatus` (3.3) | slash command | everyone | only the person |
 | `/faunapull`, `/faunatoggle` (3.3) | slash commands | `@moderator` role | only the moderator |
 | Health alerts (3.4) | after each price pull | automatic | everyone who can see the admin channel |
@@ -64,6 +65,7 @@ server; the expected number of users is not known and does not matter.
 | `/faunacredits` (3.6) | slash command | everyone | everyone |
 | `/faunahelp` (3.7) | slash command | everyone (moderators and the owner see more) | only the person |
 | Word triggers (3.8) | any message | automatic | everyone in the channel |
+| Startup and shutdown messages (3.9) | she starts or stops | automatic | everyone who can see the admin channel |
 
 All command names are lowercase because Discord requires it. Fauna uses slash commands only. Some
 features have an on/off switch (see 3.3); others, such as the moderator commands, do not. A switched-off command answers "This function is currently disabled."
@@ -120,7 +122,7 @@ Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
 - **Stale data** (the newest data is more than 2 days old): a warning line is added above the numbers:
   `⚠ Notice: this price data is more than 2 days old and may be out of date.` This is worked out from
   the age of the data itself, so it also shows while downloads are failing.
-- **Failure messages** (public, plain text):
+- **Failure messages** (plain text, ephemeral: only the person who typed the command sees them):
   - Ticker in neither the item list nor the price data: `Unknown ticker. Please try again.`
   - Known ticker, but no entry on that market: `Failed lookup: no entry for CMK.IC1.`
     (CMK is a real example: it is in the item list but has no price entries.)
@@ -211,11 +213,13 @@ Anyone can run it. All replies are ephemeral.
 - Triggers are listed in `config.toml` as `[[triggers]]` blocks at the end of the file. Each has a name,
   the words to look for, a list of emoji reactions and a list of text messages. Adding a trigger means
   copying a block, nothing else.
-- On each message in the server: bots (including Fauna) are ignored. Triggers are checked from top to
-  bottom, and **only the first match fires**, once per message.
+- On each message in the server: bots (including Fauna) are ignored. **Every matching trigger
+  fires**, once per message.
 - **Matching ignores capitals and also matches inside longer words** ("Faunas" matches "fauna"). This is
   on purpose: triggers are for fun, so the odd misfire is fine.
-- One response is picked at random from that trigger's reactions and messages together.
+- Each matching trigger picks one response at random from its own reactions and messages together. All
+  the reactions picked are added (the same emoji only once, and at most 20, which is Discord's limit).
+  **At most one text reply** is posted per message: the one from the trigger highest in the list.
 - **Text replies** share a cooldown per channel (15 seconds, config). **Reactions** have no cooldown.
 - How to write triggers by hand is in `docs/TRIGGERS_GUIDE.md`.
 - Starting triggers:
@@ -230,6 +234,20 @@ Anyone can run it. All replies are ephemeral.
 - If a reaction or reply fails (for example a server emoji from a server Fauna is not in), the error log
   records the trigger name, the emoji or text, and Discord's reason. Fauna keeps running.
 - Fauna reads the message text to check it, but stores none of it.
+
+### 3.9 Startup and shutdown messages
+
+Fauna posts in the admin channel when she comes online and when she shuts down. The posts ping nobody,
+have no on/off switch, and their wording is in `[phrases.startstop]`.
+
+- **Startup:** `I am online. All systems are ready.` Once per start, not each time Discord drops and
+  restores the connection.
+- **Startup after an unexpected stop:** `I am online again. My last shutdown was unexpected.` instead.
+- **Shutdown:** `I am shutting down. Goodbye for now.` Posted on Ctrl+C and on the normal stop signal a
+  Linux server sends. She waits at most 5 seconds for it to go out. A crash, a power cut or closing the
+  window with the X gives no shutdown message.
+- She knows a stop was unexpected from a `running` note in `data/state.json`: set once she is online,
+  cleared on a normal stop. She cannot tell the causes apart.
 
 ## 4. Fauna's voice and look
 
@@ -320,7 +338,7 @@ keeps:
 
 - `data/prices.json`: the price copy.
 - `data/state.json`: the status flag, the last download's time and result, each feature's on/off switch,
-  and whether the stale notice was already posted.
+  whether the stale notice was already posted, and whether she is running (to notice an unexpected stop).
 - `logs/errors.log`: errors only, kept forever (no rotation). Never the token, never member information.
 - In memory only, lost on restart: the cooldown timers (they hold a user or channel ID briefly and forget
   it when the cooldown ends).
@@ -348,7 +366,7 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
   fauna/prices.py        download, status flag, lookups, the 10% math
   fauna/names.py         loads materials.csv
   fauna/state.py         reads and writes data/state.json
-  fauna/features/        one file per feature: welcome, mat, admin, status, alerts, say, credits, help, triggers
+  fauna/features/        one file per feature: welcome, mat, admin, status, alerts, startstop, say, credits, help, triggers
   tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
   data/materials.csv     item names (committed)
   data/CREDITS.md        data credits (committed)
