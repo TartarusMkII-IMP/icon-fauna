@@ -86,6 +86,9 @@ trigger_text = 15
 # How long one person waits between /faunastatus commands.
 status = 20
 
+# How long one person waits between /arch commands.
+arch = 20
+
 
 # ---------------------------------------------------------------------------
 # PHRASES: WELCOME POST
@@ -132,6 +135,46 @@ no_entry = "Failed lookup: no entry for {full_ticker}."
 no_data = "Failed lookup: price data has not been downloaded yet."
 # Only the person who ran /mat sees this. {seconds} = seconds left to wait.
 cooldown = "Please wait {seconds} more seconds before using /mat again."
+
+
+# ---------------------------------------------------------------------------
+# PHRASES: the Archive (/arch, /archlist, and for moderators /archadd, /archedit, /archremove)
+# ---------------------------------------------------------------------------
+# The responses themselves are not here: moderators write them in Discord, and Fauna keeps them in
+# data/archive.json.
+[phrases.arch]
+# Command and box descriptions in Discord's command picker (100 characters at most).
+description = "Post a saved response from the archive."
+name_description = "The name of the response"
+list_description = "List the responses in the archive."
+add_description = "Moderators: add a response to the archive."
+edit_description = "Moderators: change a response in the archive."
+remove_description = "Moderators: delete a response from the archive."
+
+# The form behind /archadd and /archedit (45 characters at most each).
+add_title = "Add a response"
+edit_title = "Edit a response"
+name_label = "Name"
+text_label = "Response text"
+
+# What the moderator sees after a change. {name} = the response's name.
+added = "{name} is now in the archive."
+edited = "{name} is updated."
+removed = "{name} is removed from the archive."
+
+# When something is wrong. Only the person who used the command sees these.
+unknown = "There is no response with that name in the archive."
+name_taken = "The archive already has a response with that name. Nothing was saved."
+blank = "A response needs a name and a text. Nothing was saved."
+not_saved = "I could not save that change. Please try again."
+post_failed = "I could not post that response."
+
+# /archlist
+list_header = "**Archive**"
+list_empty = "The archive is empty."
+
+# The reply when someone uses /arch again too soon. {seconds} = seconds left.
+cooldown = "Please wait {seconds} more seconds before using /arch again."
 
 
 # ---------------------------------------------------------------------------
@@ -246,12 +289,17 @@ example = " Example: `{example}`"
 # One description per command (and an example where it helps).
 mat = "Look up the 7-day price and volume of a material."
 mat_example = "/mat rat nc1"
+arch = "Post a saved response from the archive."
+archlist = "List the responses in the archive."
 faunacredits = "Show the credits."
 faunahelp = "Show this list."
 faunastatus = "Show the price data status and feature switches."
 faunapull = "Download fresh price data now."
 faunatoggle = "Switch a feature on or off."
 faunatoggle_example = "/faunatoggle welcome off"
+archadd = "Add a response to the archive."
+archedit = "Change a response's name or text."
+archremove = "Delete a response from the archive."
 faunasay = "Post a message as Fauna."
 faunasay_example = "/faunasay #general Hello!"
 

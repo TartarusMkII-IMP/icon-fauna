@@ -156,3 +156,43 @@ Watch the admin channel for these.
 Only once she runs on the live server (it can't be tested on Windows):
 - [ ] D10. Stop or restart her the normal way for that server. You should see: the goodbye, and then the
   normal online message, not the "unexpected" one.
+
+## Fauna 1.3
+
+Run these with the test bot in the test server. **Before you start:**
+
+1. In PowerShell, run `uv sync` once. It installs the new package that draws the `/mat` picture.
+2. Add the new settings to your `config.toml`, copying them from the template (`config.example.toml`). If
+   anything is missing, Fauna won't start and will list what to add. You need:
+   - in `[channels]`: `reports`;
+   - in `[cooldowns]`: `arch` and `report`;
+   - the whole `[phrases.arch]` and `[phrases.report]` sections;
+   - in `[phrases.mat]`: `text_line` and the lines that start with `card_`;
+   - in `[phrases.help]`: `arch`, `archlist`, `archadd`, `archedit`, `archremove` and `report`.
+3. In the test server, give Fauna the **Attach Files** permission. In the private reports channel, give her
+   **View Channel, Send Messages, Embed Links, Attach Files** and **Mention Everyone**.
+
+### Archive (step 1)
+- [ ] E1. As a moderator, run `/archadd`, fill in a name and a text, and send. You should see:
+  `… is now in the archive.`, only visible to you. Then run `/arch` with that name, without restarting Fauna.
+  You should see: Fauna posts the text, visible to everyone.
+- [ ] E2. Add two or three more responses. Type `/arch` and go to the name box without typing anything. You
+  should see: the names, in alphabetical order. Type a letter or two: the list gets shorter. Do the same on a
+  phone: the names are readable and can be tapped.
+- [ ] E3. Run `/archedit`, pick a response, and change both its name and its text. You should see: the form
+  opens with the current name and text filled in, and `/arch` then knows the new name and posts the new text.
+  Try to give it the name of another response: you are told the name is taken, and your text comes back in a
+  second private message.
+- [ ] E4. Run `/archremove` and pick a response. You should see: `… is removed from the archive.`, and the name
+  is gone from the suggestions.
+- [ ] E5. Run `/archlist`. You should see: all the names in alphabetical order and no word triggers, only
+  visible to you.
+- [ ] E6. Add a response with the text `Hello @everyone <@&1579104065642569829>` (that number is the test
+  moderator role) and post it with `/arch`. You should see: the text appears, and nobody gets a notification.
+- [ ] E7. As a regular member, run `/archadd`, `/archedit` and `/archremove`. You should see:
+  `Sorry, this command is for moderators only.` each time, and no form.
+- [ ] E8. Run `/arch` twice within 20 seconds. You should see: the second time,
+  `Please wait N more seconds before using /arch again.`, only visible to you.
+- [ ] E9. Run `/faunatoggle arch off`, then try `/arch` and `/archadd`. You should see:
+  `This function is currently disabled.` and no suggestions. Switch it on again: your responses are still there.
+- [ ] E10. Stop Fauna with Ctrl+C and start her again. You should see: `/archlist` still shows every response.

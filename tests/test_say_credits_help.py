@@ -103,6 +103,8 @@ def test_ordinary_member_gets_one_message(config):
         "**Commands**\n"
         "**/mat** [ticker] [market]: Look up the 7-day price and volume of a material. "
         "Example: `/mat rat nc1`\n"
+        "**/arch** [name]: Post a saved response from the archive.\n"
+        "**/archlist**: List the responses in the archive.\n"
         "**/faunastatus**: Show the price data status and feature switches.\n"
         "**/faunacredits**: Show the credits.\n"
         "**/faunahelp**: Show this list."
@@ -115,7 +117,8 @@ def test_moderator_gets_a_second_message(config):
     assert messages[0].startswith("**Commands**")
     second = messages[1]
     assert second.startswith("**Moderator commands**")
-    for name in ("mat", "faunacredits", "faunahelp", "faunastatus", "faunapull", "faunatoggle"):
+    for name in ("mat", "faunacredits", "faunahelp", "faunastatus", "faunapull", "faunatoggle",
+                 "arch", "archlist", "archadd", "archedit", "archremove"):
         assert f"**/{name}**" in second
     assert "/faunasay" not in "".join(messages)  # not for moderators who are not the owner
 
@@ -136,6 +139,12 @@ def test_every_registered_command_is_in_the_help_table(bot):
     """Guards against adding a command later and forgetting its help row."""
     registered = {command.name for command in bot.tree.get_commands(guild=bot.guild)}
     assert registered == {row.name for row in COMMANDS}
+
+
+def test_every_help_message_fits_in_one_discord_message(config):
+    """The longest case: the owner, who is also a moderator."""
+    for message in build_help([config["roles"]["moderator"]], OWNER, config):
+        assert len(message) <= 2000
 
 
 def test_help_is_ephemeral_and_second_message_is_a_followup(bot, config):

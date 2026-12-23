@@ -22,7 +22,8 @@ If the most recent build brief and the design doc disagree, the brief wins. If u
 - **The bot token is a secret.** It lives only in `config.toml`, which is git-ignored. Never put a token
   in code, commits, logs, error messages, comments or chat, and never ask Tartarus for it. He pastes it
   into his own `config.toml` on his PC; agents never see or handle it.
-- **Never commit `config.toml`, `data/prices.json`, `data/state.json`, or anything in `logs/`.** Only
+- **Never commit `config.toml`, `data/prices.json`, `data/state.json`, `data/archive.json`, or anything in
+  `logs/`.** Only
   `config.example.toml` (placeholders) is committed.
 - **Do not invent item names.** `data/materials.csv` is the source of truth and Tartarus owns it.
   If it is missing or has the wrong columns, stop and ask him for it.
@@ -90,7 +91,7 @@ fauna/config.py        loads and checks config.toml
 fauna/prices.py        download, status flag, lookups, the 10% math
 fauna/names.py         loads materials.csv
 fauna/state.py         reads and writes data/state.json
-fauna/features/        one file per feature: welcome, mat, admin, status, alerts, startstop, say, credits, help, triggers
+fauna/features/        one file per feature: welcome, mat, arch, admin, status, alerts, startstop, say, credits, help, triggers
 tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
 data/materials.csv     item names (committed)
 data/CREDITS.md        data credits (committed)

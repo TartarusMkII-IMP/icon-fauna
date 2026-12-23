@@ -35,6 +35,7 @@ REQUIRED_SETTINGS = [
     ("cooldowns", "force_pull", "number", "the forced-pull cooldown in seconds"),
     ("cooldowns", "trigger_text", "number", "the word-trigger text cooldown in seconds"),
     ("cooldowns", "status", "number", "the /faunastatus cooldown in seconds"),
+    ("cooldowns", "arch", "number", "the /arch cooldown in seconds"),
     ("phrases.welcome", "text", "text", "the welcome post text"),
     ("credits", "text", "text", "the /faunacredits text"),
 ]
@@ -67,6 +68,17 @@ STATUS_PHRASES = [
 REQUIRED_SETTINGS += [
     ("phrases.status", key, "text", f"a /faunastatus phrase ({key})") for key in STATUS_PHRASES
 ]
+
+# The Archive phrases (/arch and its moderator commands).
+ARCH_PHRASES = [
+    "description", "name_description", "list_description", "add_description",
+    "edit_description", "remove_description", "add_title", "edit_title", "name_label",
+    "text_label", "added", "edited", "removed", "unknown", "name_taken", "blank", "not_saved",
+    "post_failed", "list_header", "list_empty", "cooldown",
+]
+REQUIRED_SETTINGS += [
+    ("phrases.arch", key, "text", f"an Archive phrase ({key})") for key in ARCH_PHRASES
+]
 REQUIRED_SETTINGS.append(("phrases.common", "disabled", "text", "the 'feature disabled' reply"))
 REQUIRED_SETTINGS += [
     ("phrases.alerts", key, "text", f"an admin alert ({key})")
@@ -85,7 +97,24 @@ REQUIRED_SETTINGS += [
     ("phrases.help", key, "text", f"a /faunahelp phrase ({key})")
     for key in ("description", "public_header", "moderator_header", "owner_header", "line",
                 "example", "mat", "faunacredits", "faunahelp", "faunastatus", "faunapull",
-                "faunatoggle", "faunasay")
+                "faunatoggle", "faunasay", "arch", "archlist", "archadd", "archedit",
+                "archremove")
+]
+
+# Wording that Discord refuses when it is too long: (section, names, most characters allowed).
+LENGTH_LIMITS = [
+    # Command descriptions and the descriptions of their options.
+    ("phrases.mat", ("description", "ticker_description", "market_description"), 100),
+    ("phrases.admin", ("pull_description", "toggle_description",
+                       "toggle_feature_description", "toggle_setting_description"), 100),
+    ("phrases.status", ("description",), 100),
+    ("phrases.say", ("description", "channel_description", "text_description"), 100),
+    ("phrases.credits", ("description",), 100),
+    ("phrases.help", ("description",), 100),
+    ("phrases.arch", ("description", "name_description", "list_description", "add_description",
+                      "edit_description", "remove_description"), 100),
+    # Form titles and the labels of the boxes in a form.
+    ("phrases.arch", ("add_title", "edit_title", "name_label", "text_label"), 45),
 ]
 
 
@@ -154,22 +183,13 @@ def validate_config(data: dict) -> list[str]:
     share = prices.get("target_share")
     if _kind_is_right(share, "number") and share > 1:
         problems.append("[prices] target_share should be between 0 and 1 (0.10 means 10%).")
-    # Discord refuses command and option descriptions longer than 100 characters.
-    for section_name, keys in (
-        ("phrases.mat", ("description", "ticker_description", "market_description")),
-        ("phrases.admin", ("pull_description", "toggle_description",
-                           "toggle_feature_description", "toggle_setting_description")),
-        ("phrases.status", ("description",)),
-        ("phrases.say", ("description", "channel_description", "text_description")),
-        ("phrases.credits", ("description",)),
-        ("phrases.help", ("description",)),
-    ):
+    for section_name, keys, limit in LENGTH_LIMITS:
         section = _get_section(data, section_name) or {}
         for key in keys:
             value = section.get(key)
-            if isinstance(value, str) and len(value) > 100:
+            if isinstance(value, str) and len(value) > limit:
                 problems.append(
-                    f"[{section_name}] {key} is {len(value)} characters; Discord allows 100.")
+                    f"[{section_name}] {key} is {len(value)} characters; Discord allows {limit}.")
     for key in ("pull_every_hours", "stale_after_days"):
         value = prices.get(key)
         if _kind_is_right(value, "number") and value == 0:
