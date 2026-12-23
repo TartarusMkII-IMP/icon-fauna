@@ -5,6 +5,12 @@ Every change to Fauna is recorded here: what changed, when, and why. Newest firs
 **For builders:** log every change here (code, settings, wording, and documents that change how Fauna
 or the build works) in the same commit, in plain words with the reason. Record Tartarus's decisions too.
 
+## 1.3
+
+| Date | Change | Why | PR |
+|---|---|---|---|
+| 2026-12-23 | New `docs/BUILD_BRIEF.md` for the 1.3 round: Archive (canned responses made by moderators) and private reports to moderators. It replaces the 1.2 brief, which stays in the Git history. Nothing is built yet | Tartarus asked for a brief of the two features that are ready in the feature plan. He may add the `/mat` image card before the build starts | PRNUM |
+
 ## 1.2
 
 | Date | Change | Why | PR |
