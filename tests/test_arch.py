@@ -16,8 +16,8 @@ from fauna.bot import FaunaBot
 from fauna.config import ConfigError, load_config
 from fauna.features import arch as arch_module
 from fauna.features.arch import (
-    ArchiveFileError, ArchiveProblem, Response, ResponseForm, list_messages, load_archive,
-    name_key, save_archive, suggest_names, with_response, without_response,
+    ArchiveFileError, ArchiveProblem, Response, ResponseForm, Signer, list_messages, load_archive,
+    name_key, save_archive, signature, signed_messages, suggest_names, with_response, without_response,
 )
 from fauna.names import load_materials
 from fauna.state import DEFAULT_STATE
@@ -49,8 +49,12 @@ def bot(config, tmp_path):
 class Person:
     """A fake interaction: who is asking, and everything they (or the channel) were shown."""
 
-    def __init__(self, roles=(), user_id=42, fail_first=False):
-        self.user = SimpleNamespace(id=user_id, roles=[SimpleNamespace(id=r) for r in roles])
+    def __init__(self, roles=(), user_id=42, fail_first=False, name="Ana", members=None):
+        """`members` are the names people use in the server now: {user ID: name}."""
+        self.user = SimpleNamespace(id=user_id, display_name=name,
+                                    roles=[SimpleNamespace(id=r) for r in roles])
+        now = {key: SimpleNamespace(display_name=value) for key, value in (members or {}).items()}
+        self.guild = SimpleNamespace(get_member=now.get)
         self.sent, self.modals = [], []
         self.fail_first = fail_first
         self.response = SimpleNamespace(send_message=self._send, send_modal=self._modal)
@@ -178,7 +182,7 @@ def test_missing_file_is_an_empty_archive(tmp_path):
     assert load_archive(tmp_path / "archive.json") == {}
 
 
-def test_only_names_and_texts_are_saved(tmp_path):
+def test_a_response_without_people_is_saved_as_before(tmp_path):
     path = tmp_path / "archive.json"
     save_archive(path, archive_of("Règles 🦌"))
     assert json.loads(path.read_text()) == [{"name": "Règles 🦌", "text": "Text of Règles 🦌"}]
@@ -189,6 +193,10 @@ def test_only_names_and_texts_are_saved(tmp_path):
     b'[{"name": "Rules", "te', b"", b"{}", b'[{"name": "Rules"}]', b'["Rules"]', b"\xff\xfe",
     b'[{"name": " ", "text": "x"}]',
     b'[{"name": "A", "text": "x"}, {"name": "a", "text": "y"}]',
+    b'[{"name": "A", "text": "x", "submitted_by": "Ana"}]',
+    b'[{"name": "A", "text": "x", "submitted_by": {"id": "1", "name": "Ana"}}]',
+    b'[{"name": "A", "text": "x", "edited_by": {"id": 1}}]',
+    b'[{"name": "A", "text": "x", "edited_by": null}]',
 ])
 def test_damaged_file_stops_fauna_and_is_left_alone(
         tmp_path, monkeypatch, config_path, capsys, content):
@@ -213,7 +221,7 @@ def test_add_works_at_once_and_after_a_restart(bot, moderator):
     assert person.texts == ["New \\*one\\* is now in the archive."] and person.sent[0].private
     reader = Person()
     run(bot, "arch", reader, "new *ONE*")
-    assert reader.texts == ["Hello"]
+    assert reader.texts == ["Hello\n-# Submitted by Ana"]
     assert load_archive(bot.paths["archive"]) == bot.archive and len(bot.archive) == 3
 
 
@@ -222,7 +230,7 @@ def test_edit_and_rename(bot, moderator):
     submit(bot, person, "Laws", "New text", editing="Rules")  # another moderator's response
     assert person.texts == ["Laws is updated."]
     reloaded = load_archive(bot.paths["archive"])
-    assert reloaded["laws"] == Response("Laws", "New text") and "rules" not in reloaded
+    assert reloaded["laws"] == Response("Laws", "New text", None, Signer(42, "Ana")) and "rules" not in reloaded
 
 
 def test_edit_opens_the_form_filled_in(bot, moderator):
@@ -368,6 +376,77 @@ def test_the_switch_covers_all_five(bot, moderator):
         run(bot, command, person, *args)
         assert person.texts == [DISABLED] and person.sent[0].private and not person.modals
     assert len(bot.archive) == 2  # the responses are kept
+
+
+# --- Who submitted and edited a response ------------------------------------------
+
+ANA, BEN, CLEO = Signer(1, "Ana"), Signer(2, "Ben"), Signer(3, "Cleo")
+
+
+def test_people_are_remembered_through_edits_and_a_rename(bot, moderator):
+    """The submitter never changes, and the last editor is always the latest one."""
+    submit(bot, moderator(user_id=1, name="Ana"), "New", "one")
+    assert load_archive(bot.paths["archive"])["new"] == Response("New", "one", ANA, None)
+    submit(bot, moderator(user_id=2, name="Ben"), "New", "two", editing="New")
+    assert load_archive(bot.paths["archive"])["new"] == Response("New", "two", ANA, BEN)
+    submit(bot, moderator(user_id=3, name="Cleo"), "Renamed", "two", editing="New")
+    assert load_archive(bot.paths["archive"])["renamed"] == Response("Renamed", "two", ANA, CLEO)
+    assert load_archive(bot.paths["archive"]) == bot.archive
+
+
+def test_a_file_from_before_names_still_works(bot, moderator):
+    bot.paths["archive"].parent.mkdir()
+    bot.paths["archive"].write_text('[{"name": "Old", "text": "Text"}]', encoding="utf-8")
+    bot.archive = load_archive(bot.paths["archive"])
+    submit(bot, moderator(user_id=2, name="Ben"), "Old", "New text", editing="Old")
+    person = Person()
+    run(bot, "arch", person, "old")
+    assert person.texts == ["New text\n-# Last edited by Ben"]
+
+
+def test_names_are_the_ones_used_now_or_the_saved_ones(bot):
+    bot.archive = {"a": Response("A", "Text", ANA, BEN)}
+    person = Person(members={1: "Ana the Great"})  # Ben has left the server
+    run(bot, "arch", person, "a")
+    assert person.texts == ["Text\n-# Submitted by Ana the Great · Last edited by Ben"]
+
+
+def test_names_are_plain_text(config):
+    phrases = config["phrases"]["arch"]
+    line = signature(Response("A", "x", Signer(1, "**[ICON]** _x_ {name}")), lambda _: None, phrases)
+    assert line == "-# Submitted by \\*\\*[ICON]\\*\\* \\_x\\_ {name}"
+    line = signature(Response("A", "x", Signer(1, "<@123456789012345678> @everyone")),
+                     lambda _: None, phrases)
+    assert "<@1" not in line and "@everyone" not in line
+
+
+def test_names_move_to_a_second_message_when_they_do_not_fit():
+    line = "-# Submitted by Ana"
+    fits = "x" * (2000 - 1 - len(line))
+    assert signed_messages(fits, line) == [f"{fits}\n{line}"]
+    assert signed_messages(fits + "x", line) == [fits + "x", line]
+    assert signed_messages("x" * 2000, "") == ["x" * 2000]
+
+
+def test_the_second_message_is_public_and_pings_nobody(bot):
+    bot.archive = {"a": Response("A", "x" * 2000, ANA)}
+    person = Person()
+    run(bot, "arch", person, "a")
+    assert person.texts == ["x" * 2000, "-# Submitted by Ana"]
+    for message in person.sent:
+        assert not message.private
+        assert not (message.mentions.everyone or message.mentions.roles or message.mentions.users)
+
+
+def test_a_second_message_that_fails_is_only_logged(bot, caplog):
+    bot.archive = {"a": Response("A", "x" * 2000, ANA)}
+    person = Person()
+
+    async def broken(*args, **kwargs):
+        raise discord.HTTPException(SimpleNamespace(status=400, reason="Bad Request"), "no")
+    person.followup.send = broken
+    run(bot, "arch", person, "a")
+    assert person.texts == ["x" * 2000] and "Could not post the names" in caplog.text
 
 
 # --- Settings ----------------------------------------------------------------

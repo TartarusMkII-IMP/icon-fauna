@@ -246,3 +246,15 @@ Run these with the test bot in the test server.
   `server.toml`.
 - [ ] F3. With both files in place, look at the **Changes** tab in GitHub Desktop (or run `git status`). You
   should see: neither `token.toml` nor `server.toml` is listed.
+
+### Names under Archive responses (step 2)
+- [ ] F4. Add a response with `/archadd` and post it with `/arch`. You should see: the response, and under it in
+  small text `Submitted by` with your server name. Nobody is pinged.
+- [ ] F5. Change it with `/archedit` (someone else with the moderator role, if possible) and post it again. You
+  should see: `Submitted by … · Last edited by …`.
+- [ ] F6. Post a response you made before this update. You should see: no names. Edit it and post it again: only
+  `Last edited by …`.
+- [ ] F7. Save a response of nearly 2,000 characters and post it. You should see: the whole response, and the
+  names in a second small message right below it.
+- [ ] F8. Save a response that is only a link to an image, and post it. You should see: the picture still shows.
+  Discord may now also show the link above it. Tell Claude if that bothers you.

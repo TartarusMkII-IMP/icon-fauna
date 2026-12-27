@@ -112,7 +112,7 @@ ARCH_PHRASES = [
     "description", "name_description", "list_description", "add_description",
     "edit_description", "remove_description", "add_title", "edit_title", "name_label",
     "text_label", "added", "edited", "removed", "unknown", "name_taken", "blank", "not_saved",
-    "post_failed", "list_header", "list_empty", "cooldown",
+    "post_failed", "submitted_by", "edited_by", "list_header", "list_empty", "cooldown",
 ]
 REQUIRED_SETTINGS += [
     ("phrases.arch", key, "text", f"an Archive phrase ({key})") for key in ARCH_PHRASES

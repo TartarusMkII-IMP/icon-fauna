@@ -4,8 +4,8 @@
 - /archlist: list the names of all responses. Only the person who asked sees it.
 - /archadd, /archedit [name], /archremove [name]: moderators only. The first two open a form.
 
-The responses are kept in data/archive.json: only each one's name and text, never who wrote it.
-This is separate from the word triggers.
+The responses are kept in data/archive.json: each one's name and text, who submitted it, and who last
+edited it. /arch shows those two people in small text under the response. This is separate from the word triggers.
 
 This file has three parts:
   1. Plain functions that decide things (no Discord inside, so they can be tested offline).
@@ -16,7 +16,7 @@ This file has three parts:
 import json
 import logging
 import os
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import discord
@@ -40,11 +40,21 @@ FORM_SECONDS = 24 * 3600  # an open form is forgotten after a day, so abandoned 
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
+class Signer:
+    """Someone who submitted or edited a response."""
+
+    id: int    # their Discord ID, to find the name they use now
+    name: str  # their server name at that moment, for when they have left
+
+
+@dataclass(frozen=True)
 class Response:
     """One saved response."""
 
     name: str  # as the moderator typed it
     text: str
+    submitted_by: Signer | None = None  # None: saved before Fauna kept track of this
+    edited_by: Signer | None = None     # None: never edited since then
 
 
 class ArchiveProblem(Exception):
@@ -60,10 +70,12 @@ def name_key(name: str) -> str:
     return name.strip().casefold()
 
 
-def with_response(responses: dict, name: str, text: str, replacing: str | None = None) -> dict:
+def with_response(responses: dict, name: str, text: str, person: Signer | None = None,
+                  replacing: str | None = None) -> dict:
     """Return a copy of the Archive with one response added or changed.
 
     responses: the Archive, a lookup table from name_key(name) to Response
+    person: who is adding or changing it. Who submitted it first never changes.
     replacing: the current name of the response being edited, or None when adding a new one
 
     The original is left alone, so nothing changes in use until the copy is safely on disk.
@@ -71,13 +83,16 @@ def with_response(responses: dict, name: str, text: str, replacing: str | None =
     """
     name, text = name.strip(), text.strip()
     changed = dict(responses)
-    if replacing is not None and changed.pop(name_key(replacing), None) is None:
+    old = None if replacing is None else changed.pop(name_key(replacing), None)
+    if replacing is not None and old is None:
         raise ArchiveProblem("unknown")  # someone removed it while the form was open
     if not name or not text:
         raise ArchiveProblem("blank")
     if name_key(name) in changed:
         raise ArchiveProblem("name_taken")
-    changed[name_key(name)] = Response(name, text)
+    changed[name_key(name)] = (
+        Response(name, text, submitted_by=person) if old is None
+        else Response(name, text, submitted_by=old.submitted_by, edited_by=person))
     return changed
 
 
@@ -110,6 +125,31 @@ def suggest_names(text: str, responses: dict) -> list[str]:
     return [responses[key].name for key in found[:MAX_SUGGESTIONS]]
 
 
+def signature(response: Response, current_name, phrases: dict) -> str:
+    """The small line under a response, e.g. "-# Submitted by Ana · Last edited by Ben".
+
+    current_name: a function that gives the server name someone uses now, or None if they have left
+
+    Returns "" if nobody is known. The names are plain text: their formatting characters are
+    escaped, and nothing in them can turn into a mention.
+    """
+    parts = []
+    for key in ("submitted_by", "edited_by"):
+        person = getattr(response, key)
+        if person:
+            name = discord.utils.escape_markdown(current_name(person.id) or person.name)
+            parts.append(phrases[key].format(name=discord.utils.escape_mentions(name)))
+    return "-# " + " · ".join(parts) if parts else ""  # Discord shows a "-# " line in small text
+
+
+def signed_messages(text: str, small_line: str) -> list[str]:
+    """A response with its names underneath: one message, or two if they do not fit in one."""
+    if not small_line:
+        return [text]
+    together = f"{text}\n{small_line}"
+    return [together] if len(together) <= MAX_TEXT else [text, small_line]
+
+
 def list_messages(responses: dict, phrases: dict) -> list[str]:
     """The /archlist reply: one name per line, in as many messages as it takes.
 
@@ -135,6 +175,17 @@ class ArchiveFileError(Exception):
     """Raised when archive.json exists but cannot be used. The message is meant for people."""
 
 
+def read_signer(item: dict, key: str, number: int) -> Signer | None:
+    """Read who submitted or edited a response. None if the file does not say (an older response)."""
+    if key not in item:
+        return None
+    saved = item[key]
+    if not isinstance(saved, dict) or type(saved.get("id")) is not int \
+            or not isinstance(saved.get("name"), str):
+        raise ValueError(f'"{key}" of response {number} does not have an id and a name')
+    return Signer(saved["id"], saved["name"])
+
+
 def load_archive(path: Path) -> dict[str, Response]:
     """Read archive.json. No file yet means an empty Archive.
 
@@ -155,6 +206,10 @@ def load_archive(path: Path) -> dict[str, Response]:
                 raise ValueError(f"response {number} does not have a name and a text")
             try:
                 responses = with_response(responses, item["name"], item["text"])
+                key = name_key(item["name"])
+                responses[key] = replace(responses[key],
+                                         submitted_by=read_signer(item, "submitted_by", number),
+                                         edited_by=read_signer(item, "edited_by", number))
             except ArchiveProblem as problem:
                 raise ValueError({
                     "blank": f"response {number} has an empty name or text",
@@ -176,11 +231,13 @@ def save_archive(path: Path, responses: dict) -> None:
 
     That way a crash in the middle never leaves a half-written file behind.
     """
+    # Someone who is not known is left out of the file.
+    saved = [{key: value for key, value in asdict(item).items() if value is not None}
+             for item in responses.values()]
     path.parent.mkdir(parents=True, exist_ok=True)
     temp_path = path.with_name(path.name + ".tmp")
     with open(temp_path, "w", encoding="utf-8") as file:
-        json.dump([{"name": item.name, "text": item.text} for item in responses.values()],
-                  file, indent=2)
+        json.dump(saved, file, indent=2)
     os.replace(temp_path, path)
 
 
@@ -225,7 +282,8 @@ class ResponseForm(discord.ui.Modal):
         # The role is checked again: it may have been taken away while the form was open.
         if not await refuse_if_not_moderator(self.bot, interaction):
             try:
-                changed = with_response(self.bot.archive, name, text,
+                person = Signer(interaction.user.id, interaction.user.display_name)
+                changed = with_response(self.bot.archive, name, text, person,
                                         replacing=self.existing.name if self.existing else None)
                 reason = None if store(self.bot, changed) else "not_saved"
             except ArchiveProblem as problem:
@@ -281,13 +339,26 @@ def setup(bot) -> None:
         if response is None:
             await interaction.response.send_message(phrases["unknown"], ephemeral=True)
             return
+
+        def current_name(user_id: int) -> str | None:
+            """The name someone uses in the server now, or None if they have left."""
+            member = interaction.guild.get_member(user_id)
+            return member.display_name if member else None
+
+        first, *more = signed_messages(response.text, signature(response, current_name, phrases))
+        nobody = discord.AllowedMentions.none()  # it never pings, whatever a moderator wrote in it
         try:
-            # A response can never ping anyone, whatever a moderator wrote in it.
-            await interaction.response.send_message(
-                response.text, allowed_mentions=discord.AllowedMentions.none())
+            await interaction.response.send_message(first, allowed_mentions=nobody)
         except discord.HTTPException as error:
             log.error("Could not post a response from the Archive: %s", error)
             await interaction.response.send_message(phrases["post_failed"], ephemeral=True)
+            return
+        try:
+            for message in more:
+                await interaction.followup.send(message, allowed_mentions=nobody)
+        except discord.HTTPException as error:
+            # The response itself is there, so there is nothing to tell the person who asked.
+            log.error("Could not post the names under a response from the Archive: %s", error)
 
     @app_commands.command(name="archlist", description=phrases["list_description"])
     async def archlist(interaction: discord.Interaction):

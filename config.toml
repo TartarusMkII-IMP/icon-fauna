@@ -155,6 +155,10 @@ blank = "A response needs a name and a text. Nothing was saved."
 not_saved = "I could not save that change. Please try again."
 post_failed = "I could not post that response."
 
+# The small line under a response that /arch posts. {name} = the person's name in the server.
+submitted_by = "Submitted by {name}"
+edited_by = "Last edited by {name}"
+
 # /archlist
 list_header = "**Archive**"
 list_empty = "The archive is empty."
