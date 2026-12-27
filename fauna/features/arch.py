@@ -28,7 +28,7 @@ from fauna.state import feature_enabled
 
 log = logging.getLogger("fauna")
 
-FEATURE = "arch"
+FEATURE = "archive"  # the name of its on/off switch; only the slash commands say "arch", to be short
 
 MAX_NAME = 50        # characters in a name
 MAX_TEXT = 2000      # characters in a text: the most a normal Discord message holds
