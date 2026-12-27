@@ -193,7 +193,7 @@ Run these with the test bot in the test server. **Before you start:**
   `Sorry, this command is for moderators only.` each time, and no form.
 - [ ] E8. Run `/arch` twice within 20 seconds. You should see: the second time,
   `Please wait N more seconds before using /arch again.`, only visible to you.
-- [ ] E9. Run `/faunatoggle arch off`, then try `/arch` and `/archadd`. You should see:
+- [ ] E9. Run `/faunatoggle archive off`, then try `/arch` and `/archadd`. You should see:
   `This function is currently disabled.` and no suggestions. Switch it on again: your responses are still there.
 - [ ] E10. Stop Fauna with Ctrl+C and start her again. You should see: `/archlist` still shows every response.
 

@@ -145,7 +145,7 @@ def suggestions(bot, command, text):
 def test_suggestions_through_the_bot(bot, command):
     assert suggestions(bot, command, "") == ["Rules", "Trade guide"]
     assert suggestions(bot, command, "GUIDE") == ["Trade guide"]
-    bot.state["features"]["arch"] = False
+    bot.state["features"]["archive"] = False
     assert suggestions(bot, command, "") == []
 
 
@@ -361,7 +361,7 @@ def test_failed_post_is_told_privately(bot, caplog):
 
 
 def test_the_switch_covers_all_five(bot, moderator):
-    bot.state["features"]["arch"] = False
+    bot.state["features"]["archive"] = False
     for command, args in (("arch", ("Rules",)), ("archlist", ()), ("archadd", ()),
                           ("archedit", ("Rules",)), ("archremove", ("Rules",))):
         person = moderator()

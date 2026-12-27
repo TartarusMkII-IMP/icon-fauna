@@ -176,7 +176,7 @@ ephemeral (only the moderator sees them).
   moderators together, because the download is shared. It still works while the scheduled pull is
   switched off, so moderators can always pull by hand.
 - **`/faunatoggle [feature] [on/off]`:** the feature is picked from a dropdown: `welcome`, `mat`,
-  `arch`, `report`, `triggers`, `faunasay`, `faunacredits`, `faunahelp`, `pricepull`. Replies e.g. `welcome is now off.`
+  `archive`, `report`, `triggers`, `faunasay`, `faunacredits`, `faunahelp`, `pricepull`. Replies e.g. `welcome is now off.`
   Switches are saved and survive a restart. Every feature starts switched on.
   - Switching off `pricepull` stops the scheduled 6-hourly downloads, and with them the failed-pull
     alerts.
@@ -289,7 +289,7 @@ from the word triggers (`fauna/features/arch.py`).
 - If a form cannot be saved (for example because the name is taken), the moderator is told why and gets the
   typed text back in a private message. The role is checked again when the form is sent. If two moderators
   edit the same response at once, the last one wins.
-- The switch `arch` turns all five off; the responses are kept.
+- The switch `archive` turns all five off; the responses are kept.
 - **Storage:** `data/archive.json`, names and texts only. If that file is damaged, Fauna refuses to start and
   explains why, because starting with an empty Archive would overwrite the moderators' work.
 

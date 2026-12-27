@@ -12,7 +12,7 @@ points the plan did not settle are listed in section 5.
 | Version being built | 1.3 |
 | Starts from | `main` with all of 1.2 (203 cloud tests pass; PC tests passed 2026-12-22) |
 | Brief written | 2026-12-23 |
-| Status | **Built on 2026-12-23**, with Tartarus's go-ahead for the whole round. PC tests E1 to E26 are still to do |
+| Status | **Built on 2026-12-23**, with Tartarus's go-ahead for the whole round. Tartarus reported on 2026-12-26 that PC tests E1 to E26 passed |
 
 ## 0. How to work through this brief
 
@@ -65,7 +65,7 @@ separate from the word triggers, which stay as they are. New file: `fauna/featur
 - Anyone else who uses a moderator command gets the existing refusal (`[phrases.admin] refused`). Check the
   role again when a form is submitted.
 - Every reply is ephemeral (only the person sees it), except the response that `/arch` posts.
-- `/faunatoggle` gets a new feature, `arch`, which switches off all five. The saved responses are kept.
+- `/faunatoggle` gets a new feature, `archive`, which switches off all five. The saved responses are kept.
 - `/faunahelp` lists `/arch` and `/archlist` for everyone, and the other three for moderators.
 
 **Names and texts**
@@ -389,7 +389,7 @@ changes them:
 
 - `/archlist` shows names only, not the texts.
 - The edit form can also change a response's name. Names are at most 50 characters.
-- Switching `arch` off also switches off the moderators' add, edit and remove commands.
+- Switching `archive` off also switches off the moderators' add, edit and remove commands.
 - Text from a form that could not be saved or delivered is sent back to the person who typed it.
 - A damaged Archive file stops Fauna at start-up instead of starting with an empty Archive.
 - A report is at most 1,500 characters, and files attached to a reported message are counted, not copied.
