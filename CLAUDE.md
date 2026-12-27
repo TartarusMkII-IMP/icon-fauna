@@ -94,9 +94,10 @@ fauna/names.py         loads materials.csv
 fauna/state.py         reads and writes data/state.json
 fauna/matcard.py       draws the picture that /mat answers with
 fauna/fonts/           the lettering in that picture, with its licence (committed)
-fauna/features/        one file per feature: welcome, mat, arch, report, admin, status, alerts, startstop, say, credits, help, triggers
+fauna/features/        one file per feature: welcome, mat, arch, report, admin, status, alerts, startstop, say, credits, help, triggers, matemojis
 tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
 data/materials.csv     item names (committed)
+data/mat_emojis.csv    which emoji belongs to which MAT; Tartarus edits it by hand (committed)
 data/CREDITS.md        data credits (committed)
 pyproject.toml         the Python version and packages Fauna needs
 uv.lock                exact version of every package (written by uv, never by hand)

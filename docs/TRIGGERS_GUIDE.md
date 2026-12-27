@@ -139,3 +139,26 @@ If a block is wrong, Fauna does not start. She prints what is wrong in plain wor
 | A trigger never fires | Its words are not in the message exactly as written in the file, or triggers are switched off (`/faunastatus` shows it). |
 | A reply doesn't appear | Another trigger higher in the file posted its reply instead, a reply was already posted in that channel in the last 15 seconds, or she picked one of that trigger's reactions this time. |
 | A trigger fires when it shouldn't | One of its words appears inside other common words. Use a longer word. |
+
+## 9. Emojis for MATs
+
+Reactions to MATs (RAT, DW and so on) are not in `config.toml`. They have a file of their own,
+`data/mat_emojis.csv`, with one line per MAT:
+
+```
+triggers,emoji
+RAT; rations,<:rat:123456789012345678>
+```
+
+(That emoji code is made up. Section 5 shows how to find a real one.)
+
+- Before the comma: the ticker and any common names, separated by semicolons. After it: the emoji.
+- **These match differently from word triggers.** The word has to stand on its own: "500 rat", "500rat" and
+  "RAT.IC1" match, but "great" and "rats" do not. If "ration" and "rations" should both count, list both.
+- Some tickers are everyday words, such as SUN or WIN. For those, list only the common name.
+- At most 5 MAT emojis are added to one message, in the order the MATs appear in it.
+- A line without an emoji does nothing yet. A line with a mistake is skipped, and `logs/errors.log` says which
+  line and why. The other lines keep working.
+- Each server's emojis have their own IDs, so ICON needs other codes than the test server.
+- Edit the file on GitHub or in Notepad. A change needs a restart. To switch all of it off for a while, use
+  `/faunatoggle matemojis off`.

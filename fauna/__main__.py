@@ -6,6 +6,7 @@ What happens at start-up (Step 1):
      plain words and stop.
   3. Load the item names from data/materials.csv. If the file is wrong, explain and stop.
      Then load the Archive (data/archive.json). If it is damaged, explain and stop.
+     Then load the MAT emojis (data/mat_emojis.csv). Mistakes in it are logged, but never stop her.
   4. Load the saved state and work out the price data status from the copy we already have.
   5. Connect to Discord, register the slash commands for the server, and start the price
      download (now, then every few hours), printing the status each time.
@@ -24,6 +25,7 @@ from fauna import config as config_module
 from fauna import names, prices, state as state_module
 from fauna.bot import FaunaBot
 from fauna.features.arch import ArchiveFileError, load_archive
+from fauna.features.matemojis import load_mat_emojis
 
 # The project folder is the folder that holds the `fauna` folder.
 # All files are found from here, so it works no matter where you start the command from.
@@ -32,6 +34,7 @@ CONFIG_PATH = PROJECT_DIR / "config.toml"
 MATERIALS_PATH = PROJECT_DIR / "data" / "materials.csv"
 PRICES_PATH = PROJECT_DIR / "data" / "prices.json"
 STATE_PATH = PROJECT_DIR / "data" / "state.json"
+MAT_EMOJIS_PATH = PROJECT_DIR / "data" / "mat_emojis.csv"
 ARCHIVE_PATH = PROJECT_DIR / "data" / "archive.json"
 LOG_PATH = PROJECT_DIR / "logs" / "errors.log"
 
@@ -97,6 +100,9 @@ def main() -> int:
         print(f"Fauna cannot start.\n\n{error}", file=sys.stderr)
         return 1
 
+    mat_emojis, waiting = load_mat_emojis(MAT_EMOJIS_PATH)
+    print(f"MAT emojis loaded: {len(mat_emojis)}. Still without an emoji: {waiting}.")
+
     # Step 4: saved state and the status of the copy we already have.
     state = state_module.load_state(STATE_PATH)
     current = prices.load_price_file(PRICES_PATH)
@@ -122,7 +128,7 @@ def main() -> int:
 
     fauna = FaunaBot(config, materials, current, state,
                      {"prices": PRICES_PATH, "state": STATE_PATH, "archive": ARCHIVE_PATH},
-                     on_pull=after_pull, archive=archive)
+                     on_pull=after_pull, archive=archive, mat_emojis=mat_emojis)
     every = config["prices"]["pull_every_hours"]
     print(f"Connecting to Discord. Prices are downloaded now, then every {every} hours. "
           "Press Ctrl+C to stop.")

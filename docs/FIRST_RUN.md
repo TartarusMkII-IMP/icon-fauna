@@ -104,6 +104,7 @@ You should see, within a few seconds:
 
 ```
 Item names loaded: 370 items.
+MAT emojis loaded: 0. Still without an emoji: 5.
 At start-up, before downloading: Price data status: failed (no price data downloaded yet)
 Connecting to Discord. Prices are downloaded now, then every 6 hours. Press Ctrl+C to stop.
 [... UTC] Price pull done. Price data status: healthy (2214 entries, newest from ...)

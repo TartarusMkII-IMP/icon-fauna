@@ -17,7 +17,7 @@ from discord import app_commands
 
 from fauna import prices as prices_module
 from fauna.features import (
-    admin, alerts, arch, credits, help, mat, report, say, startstop, status, triggers,
+    admin, alerts, arch, credits, help, mat, matemojis, report, say, startstop, status, triggers,
     welcome,
 )
 from fauna.state import feature_enabled, save_state
@@ -43,8 +43,8 @@ def make_intents() -> discord.Intents:
     """The kinds of Discord events Fauna asks for.
 
     guilds: basic server information. members (privileged): to see people joining, for the
-    welcome post. message_content (privileged): to read messages for word triggers (nothing is
-    stored). Both privileged ones must be switched on in the Discord developer portal.
+    welcome post. message_content (privileged): to read messages for word triggers and MAT
+    emojis (nothing is stored). Both privileged ones must be switched on in the Discord developer portal.
     """
     intents = discord.Intents.none()
     intents.guilds = True
@@ -57,7 +57,8 @@ def make_intents() -> discord.Intents:
 class FaunaBot(discord.Client):
     """Fauna herself: the Discord connection plus the data her features share."""
 
-    def __init__(self, config, materials, prices_data, state, paths, on_pull=None, archive=None):
+    def __init__(self, config, materials, prices_data, state, paths, on_pull=None, archive=None,
+                 mat_emojis=None):
         super().__init__(
             intents=make_intents(),
             # By default nobody can be pinged by Fauna's messages. Features that need a
@@ -69,6 +70,7 @@ class FaunaBot(discord.Client):
         self.prices = prices_data       # the latest PriceData (None if nothing downloaded yet)
         self.state = state              # the saved state (status flag etc.)
         self.archive = archive or {}    # the saved responses for /arch (see arch.py)
+        self.mat_emojis = mat_emojis or []  # the MATs with an emoji (see matemojis.py)
         self.paths = paths              # where prices.json, state.json and archive.json live
         self.on_pull = on_pull          # optional: called after each pull (prints the status)
         self.guild = discord.Object(id=config["discord"]["guild_id"])  # the one server
@@ -118,6 +120,7 @@ class FaunaBot(discord.Client):
         credits.setup(self)
         help.setup(self)
         triggers.setup(self)
+        matemojis.setup(self)
         startstop.setup(self)
 
     def receive_prices(self, new_prices, status) -> None:

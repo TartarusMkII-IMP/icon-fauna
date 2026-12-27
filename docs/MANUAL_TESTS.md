@@ -271,3 +271,18 @@ there instead of the `0`. Restart Fauna.
   `Archive editor commands` with only the three commands.
 - [ ] F12. As someone with neither role, use `/archadd`. You should see:
   `Sorry, this command is for moderators and Archive editors only.`
+
+### MAT emoji reactions (step 4)
+Before these: upload a few emojis to the test server and put their codes in `data/mat_emojis.csv`
+(`docs/TRIGGERS_GUIDE.md`, sections 5 and 9). Normal emojis such as 🐀 work too, so you can use those for some.
+You need six lines with six different emojis for F16.
+- [ ] F13. Start Fauna. You should see, in her window: `MAT emojis loaded:` with the number of lines you filled in.
+- [ ] F14. Say `500 rat`, then `RAT.IC1`, then `500rat`. You should see: the RAT emoji on each message. Say
+  `great operation, rats`. You should see: no MAT emoji.
+- [ ] F15. Say `drinking water`. You should see: the DW emoji.
+- [ ] F16. Say six of your tickers in one message. You should see: five emojis, for the first five, in that order.
+- [ ] F17. Say `fauna, rat please`. You should see: both 👀 and the RAT emoji.
+- [ ] F18. Put a mistake in one line, for example `:rat:` as the emoji, and restart. You should see: an error that
+  names the line. Fauna starts anyway, and the other emojis still work. Repair the line.
+- [ ] F19. Run `/faunatoggle matemojis off` and say `rat`. You should see: nothing. `fauna` still gets its 👀.
+  Switch it on again.
