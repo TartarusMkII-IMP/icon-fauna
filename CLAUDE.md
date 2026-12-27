@@ -10,8 +10,8 @@ everything you do in plain language.
 ## Read first
 1. This file.
 2. `docs/BUILD_BRIEF.md`: the specification, the build order and the checks for each step. Follow it.
-3. `docs/DESIGN_DOC.md`: what Fauna is, how she is built, and why (only what is built now). Ask
-   Tartarus before modifying it.
+3. `docs/DESIGN_DOC.md`: what Fauna is, how she is built, and why (only what is built now).
+   Updating it is part of every build; for any other change to it, ask Tartarus first.
 4. `docs/CHANGELOG.md`: every change and decision so far, newest first. It is the only place history
    and decisions are kept; look there when you need more context.
 
@@ -50,7 +50,8 @@ If the most recent build brief and the design doc disagree, the brief wins. If u
 3. Commit with a clear message and push to the working branch (in the cloud, work that is not pushed can
    be lost when the session ends).
 4. Tell Tartarus which items in `docs/MANUAL_TESTS.md` are ready for him, and fix what he reports.
-5. Offer to update `docs/DESIGN_DOC.md` to describe what was built; edit it only once he says yes.
+5. Update `docs/DESIGN_DOC.md` to describe what was built, in the same pull request. His request to start the
+   build is the permission for this, so do not ask again.
 6. Ask whether to move to the next step.
 
 ## Ending each reply

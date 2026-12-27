@@ -26,8 +26,8 @@ three fixes and small updates, agreed with Tartarus. The points the plan did not
 until they pass. PC tests (Part B) are run by Tartarus, all together at the end of the round. They go in a new
 "Fauna 1.4" section at the end of `docs/MANUAL_TESTS.md`, numbered F1, F2, F3 and so on.
 
-**End of each step:** follow the list in `CLAUDE.md`. The offer to update the design doc is made once for
-the round (section 2.5 lists what it must cover).
+**End of each step:** follow the list in `CLAUDE.md`. The design doc is updated once for the round
+(section 2.5 lists what that must cover).
 
 ## 1. What 1.4 adds
 
@@ -214,7 +214,7 @@ Run every cloud test and the start-up run. Check that `docs/MANUAL_TESTS.md` has
 older tests no longer describe the old files, and that `docs/CHANGELOG.md` has every change. Open one pull
 request into `main`, starting with the warning about the first update.
 
-When you offer the design doc update, include these:
+The design doc update covers these:
 
 - **Settings, IDs and security (sections 6, 8, 9, 11 and 14):** the three files, and where the token lives.
 - **What Fauna stores (section 7):** the Archive now names who wrote and edited each response. The text there
@@ -243,7 +243,7 @@ tests/                          new tests for each step
 CLAUDE.md                       token rules, commands and folder layout
 docs/FIRST_RUN.md, docs/TRIGGERS_GUIDE.md, docs/MANUAL_TESTS.md
 docs/CHANGELOG.md               an entry for every change, in the same commit
-docs/DESIGN_DOC.md              only once Tartarus says yes to the proposed changes
+docs/DESIGN_DOC.md              describes what was built (step 5)
 ```
 
 ## 4. Build order
