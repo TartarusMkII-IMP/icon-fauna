@@ -30,3 +30,7 @@ reports = 1585141648738877532
 [roles]
 # Members with this role can use the moderator commands.
 moderator = 1579104065642569829
+
+# Optional: members with this role can add, edit and remove Archive responses, but cannot use any other
+# moderator command. To use it, remove the # from the line below and put in the role's ID.
+# archive_editor = 0

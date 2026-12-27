@@ -138,6 +138,26 @@ def test_owner_who_is_not_moderator_gets_faunasay_on_its_own(config):
     assert "/faunasay" in messages[1] and "/faunastatus" not in messages[1]
 
 
+def test_archive_editor_gets_only_the_three_archive_commands(config):
+    config["roles"]["archive_editor"] = 555
+    public, editor = build_help([555], 42, config)
+    assert public == build_help([], 42, config)[0]
+    assert [line.split("**")[1] for line in editor.split("\n")] == [
+        "Archive editor commands", "/archadd", "/archedit", "/archremove"]
+
+
+def test_a_moderator_who_is_also_an_editor_sees_nothing_twice(config):
+    config["roles"]["archive_editor"] = 555
+    moderator = config["roles"]["moderator"]
+    assert build_help([555, moderator], 42, config) == build_help([moderator], 42, config)
+
+
+def test_owner_who_is_an_editor_gets_both(config):
+    config["roles"]["archive_editor"] = 555
+    messages = build_help([555], OWNER, config)
+    assert len(messages) == 3 and "/archadd" in messages[1] and "/faunasay" in messages[2]
+
+
 def test_every_registered_command_is_in_the_help_table(bot):
     """Guards against adding a command later and forgetting its help row.
 

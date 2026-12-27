@@ -181,7 +181,7 @@ Run these with the test bot in the test server. **Before you start:**
 - [ ] E6. Add a response with the text `Hello @everyone <@&1579104065642569829>` (that number is the test
   moderator role) and post it with `/arch`. You should see: the text appears, and nobody gets a notification.
 - [ ] E7. As a regular member, run `/archadd`, `/archedit` and `/archremove`. You should see:
-  `Sorry, this command is for moderators only.` each time, and no form.
+  `Sorry, this command is for moderators and Archive editors only.` each time, and no form.
 - [ ] E8. Run `/arch` twice within 20 seconds. You should see: the second time,
   `Please wait N more seconds before using /arch again.`, only visible to you.
 - [ ] E9. Run `/faunatoggle archive off`, then try `/arch` and `/archadd`. You should see:
@@ -258,3 +258,16 @@ Run these with the test bot in the test server.
   names in a second small message right below it.
 - [ ] F8. Save a response that is only a link to an image, and post it. You should see: the picture still shows.
   Discord may now also show the link above it. Tell Claude if that bothers you.
+
+### Archive editor role (step 3)
+Before these: make a role in the test server, for example `Archive editor`, and give it to someone who is not a
+moderator. Copy the role's ID. In your `server.toml`, remove the `#` in front of `archive_editor` and put the ID
+there instead of the `0`. Restart Fauna.
+- [ ] F9. As that person, use `/archadd`, `/archedit` and `/archremove`. You should see: all three work, also on a
+  response a moderator made.
+- [ ] F10. As that person, use `/faunapull` and `/faunatoggle`. You should see:
+  `Sorry, this command is for moderators only.`
+- [ ] F11. As that person, use `/faunahelp`. You should see: the normal list, and a second message
+  `Archive editor commands` with only the three commands.
+- [ ] F12. As someone with neither role, use `/archadd`. You should see:
+  `Sorry, this command is for moderators and Archive editors only.`

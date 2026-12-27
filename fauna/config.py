@@ -111,7 +111,7 @@ REQUIRED_SETTINGS += [
 ARCH_PHRASES = [
     "description", "name_description", "list_description", "add_description",
     "edit_description", "remove_description", "add_title", "edit_title", "name_label",
-    "text_label", "added", "edited", "removed", "unknown", "name_taken", "blank", "not_saved",
+    "text_label", "refused", "added", "edited", "removed", "unknown", "name_taken", "blank", "not_saved",
     "post_failed", "submitted_by", "edited_by", "list_header", "list_empty", "cooldown",
 ]
 REQUIRED_SETTINGS += [
@@ -146,7 +146,8 @@ REQUIRED_SETTINGS += [
 REQUIRED_SETTINGS.append(("phrases.credits", "description", "text", "the /faunacredits description"))
 REQUIRED_SETTINGS += [
     ("phrases.help", key, "text", f"a /faunahelp phrase ({key})")
-    for key in ("description", "public_header", "moderator_header", "owner_header", "line",
+    for key in ("description", "public_header", "moderator_header", "editor_header",
+                "owner_header", "line",
                 "example", "mat", "faunacredits", "faunahelp", "faunastatus", "faunapull",
                 "faunatoggle", "faunasay", "arch", "archlist", "archadd", "archedit",
                 "archremove", "report")
@@ -240,6 +241,11 @@ def validate_server(data: dict) -> list[str]:
     problems += [f"{name} does not belong in this file. Move it to {CONFIG_FILE}."
                  for name in data if name not in SERVER_SECTIONS
                  and name.lower() != "token"]  # a token has its own message, see find_exposed_tokens
+    # The Archive editor role is optional, but if it is there it has to be an ID.
+    roles = _get_section(data, "roles") or {}
+    if "archive_editor" in roles and not _kind_is_right(roles["archive_editor"], "id"):
+        problems.append("[roles] archive_editor should be a Discord ID (a whole number, no quotes). "
+                        "To run without Archive editors, put a # in front of the line.")
     # The admin channel is public. A copy-paste slip here would make every report public.
     channels = _get_section(data, "channels") or {}
     if _kind_is_right(channels.get("reports"), "id") and \

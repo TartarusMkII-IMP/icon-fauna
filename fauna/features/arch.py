@@ -2,7 +2,8 @@
 
 - /arch [name]: post a saved response in the channel, for everyone to see (cooldown per person).
 - /archlist: list the names of all responses. Only the person who asked sees it.
-- /archadd, /archedit [name], /archremove [name]: moderators only. The first two open a form.
+- /archadd, /archedit [name], /archremove [name]: moderators, and members with the optional Archive
+  editor role (server.toml: roles.archive_editor). The first two open a form.
 
 The responses are kept in data/archive.json: each one's name and text, who submitted it, and who last
 edited it. /arch shows those two people in small text under the response. This is separate from the word triggers.
@@ -22,7 +23,7 @@ from pathlib import Path
 import discord
 from discord import app_commands
 
-from fauna.features.admin import refuse_if_not_moderator
+from fauna.features.admin import is_moderator
 from fauna.features.mat import MAX_SUGGESTIONS, Cooldown
 from fauna.state import feature_enabled
 
@@ -63,6 +64,14 @@ class ArchiveProblem(Exception):
     def __init__(self, reason: str):
         super().__init__(reason)
         self.reason = reason  # "blank", "name_taken" or "unknown"
+
+
+def can_edit_archive(role_ids, roles: dict) -> bool:
+    """True if someone may change the Archive: a moderator or an Archive editor.
+
+    roles: the [roles] section of server.toml. Without an archive_editor there, only moderators may.
+    """
+    return is_moderator(role_ids, roles["moderator"]) or roles.get("archive_editor") in set(role_ids)
 
 
 def name_key(name: str) -> str:
@@ -256,6 +265,16 @@ def store(bot, responses: dict) -> bool:
     return True
 
 
+async def refuse_if_not_editor(bot, interaction: discord.Interaction) -> bool:
+    """Send the refusal and return True if the person may not change the Archive."""
+    role_ids = [role.id for role in getattr(interaction.user, "roles", [])]
+    if can_edit_archive(role_ids, bot.config["roles"]):
+        return False
+    await interaction.response.send_message(
+        bot.config["phrases"]["arch"]["refused"], ephemeral=True)
+    return True
+
+
 class ResponseForm(discord.ui.Modal):
     """The form behind /archadd and /archedit: a box for the name and a box for the text."""
 
@@ -275,12 +294,12 @@ class ResponseForm(discord.ui.Modal):
         self.add_item(discord.ui.Label(text=phrases["text_label"], component=self.text_box))
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
-        """Runs when the moderator sends the form: save it, or say why not and return the text."""
+        """Runs when someone sends the form: save it, or say why not and return the text."""
         phrases = self.bot.config["phrases"]["arch"]
         name, text = self.name_box.value.strip(), self.text_box.value.strip()
 
         # The role is checked again: it may have been taken away while the form was open.
-        if not await refuse_if_not_moderator(self.bot, interaction):
+        if not await refuse_if_not_editor(self.bot, interaction):
             try:
                 person = Signer(interaction.user.id, interaction.user.display_name)
                 changed = with_response(self.bot.archive, name, text, person,
@@ -372,8 +391,8 @@ def setup(bot) -> None:
 
     @app_commands.command(name="archadd", description=phrases["add_description"])
     async def archadd(interaction: discord.Interaction):
-        """Moderators: open an empty form."""
-        if await refuse_if_not_moderator(bot, interaction) or await refuse_if_off(interaction):
+        """Moderators and Archive editors: open an empty form."""
+        if await refuse_if_not_editor(bot, interaction) or await refuse_if_off(interaction):
             return
         await interaction.response.send_modal(ResponseForm(bot))
 
@@ -381,8 +400,8 @@ def setup(bot) -> None:
     @app_commands.describe(name=phrases["name_description"])
     @app_commands.autocomplete(name=name_suggestions)
     async def archedit(interaction: discord.Interaction, name: str):
-        """Moderators: open the form with the current name and text filled in."""
-        if await refuse_if_not_moderator(bot, interaction) or await refuse_if_off(interaction):
+        """Moderators and Archive editors: open the form with the current name and text."""
+        if await refuse_if_not_editor(bot, interaction) or await refuse_if_off(interaction):
             return
         response = bot.archive.get(name_key(name))
         if response is None:
@@ -394,8 +413,8 @@ def setup(bot) -> None:
     @app_commands.describe(name=phrases["name_description"])
     @app_commands.autocomplete(name=name_suggestions)
     async def archremove(interaction: discord.Interaction, name: str):
-        """Moderators: delete a response."""
-        if await refuse_if_not_moderator(bot, interaction) or await refuse_if_off(interaction):
+        """Moderators and Archive editors: delete a response."""
+        if await refuse_if_not_editor(bot, interaction) or await refuse_if_off(interaction):
             return
         response = bot.archive.get(name_key(name))
         if response is None:

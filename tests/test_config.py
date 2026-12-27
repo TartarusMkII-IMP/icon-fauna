@@ -114,6 +114,17 @@ def test_sections_in_the_wrong_file_are_refused(config_path):
     assert "server.toml: cooldowns does not belong in this file" in message
 
 
+def test_archive_editor_role_is_optional_but_must_be_an_id(config_path):
+    server = config_path.with_name("server.toml")
+    assert "archive_editor" not in load_config(config_path)["roles"]
+    edit(server, "# archive_editor = 0", "archive_editor = 555")
+    assert load_config(config_path)["roles"]["archive_editor"] == 555
+    for wrong in ("0", '"555"'):
+        edit(server, "archive_editor = 555", f"archive_editor = {wrong}")
+        assert "[roles] archive_editor should be a Discord ID" in problem_with(config_path)
+        edit(server, f"archive_editor = {wrong}", "archive_editor = 555")
+
+
 def test_problems_in_several_files_are_listed_together(config_path):
     edit(config_path, "mat = 20\n", "")
     config_path.with_name("server.toml").unlink()

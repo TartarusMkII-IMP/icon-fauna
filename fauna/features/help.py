@@ -2,6 +2,8 @@
 
 - Everyone gets a first message with the public commands.
 - Moderators also get a second, separate message: the public commands plus the moderator ones.
+- Archive editors who are not moderators get a second message with only the commands that change the
+  Archive.
 - The owner also sees /faunasay (in the moderator message, or on its own if not a moderator).
 
 All commands are listed in ONE table below (COMMANDS). To add a command to the help later,
@@ -14,13 +16,15 @@ import discord
 from discord import app_commands
 
 from fauna.features.admin import is_moderator
+from fauna.features.arch import can_edit_archive
 from fauna.features.say import is_owner
 from fauna.state import feature_enabled
 
 FEATURE = "faunahelp"
 
 # Who may see a command in the help.
-PUBLIC, MODERATOR, OWNER = "public", "moderator", "owner"
+# EDITOR commands are for Archive editors, and for moderators too.
+PUBLIC, MODERATOR, EDITOR, OWNER = "public", "moderator", "editor", "owner"
 
 
 @dataclass(frozen=True)
@@ -29,7 +33,7 @@ class HelpRow:
 
     name: str      # e.g. "mat"; its description is [phrases.help] mat
     usage: str     # what to type after the name, e.g. " [ticker] [market]" (or "")
-    audience: str  # PUBLIC, MODERATOR or OWNER
+    audience: str  # PUBLIC, MODERATOR, EDITOR or OWNER
 
 
 # The one table of commands, in the order they are listed.
@@ -43,9 +47,9 @@ COMMANDS = [
     HelpRow("faunahelp", "", PUBLIC),
     HelpRow("faunapull", "", MODERATOR),
     HelpRow("faunatoggle", " [feature] [on/off]", MODERATOR),
-    HelpRow("archadd", "", MODERATOR),
-    HelpRow("archedit", " [name]", MODERATOR),
-    HelpRow("archremove", " [name]", MODERATOR),
+    HelpRow("archadd", "", EDITOR),
+    HelpRow("archedit", " [name]", EDITOR),
+    HelpRow("archremove", " [name]", EDITOR),
     HelpRow("faunasay", " [channel] [text]", OWNER),
 ]
 
@@ -67,8 +71,8 @@ def help_line(row: HelpRow, phrases: dict) -> str:
 def build_help(role_ids, user_id: int, config: dict) -> list[str]:
     """Return the help messages for this person, in the order to send them.
 
-    1 message for ordinary members, 2 for moderators (the second never replaces the first),
-    and the owner also sees /faunasay.
+    1 message for ordinary members, 2 for moderators and for Archive editors (the second never
+    replaces the first), and the owner also sees /faunasay.
     """
     phrases = config["phrases"]["help"]
     moderator = is_moderator(role_ids, config["roles"]["moderator"])
@@ -80,9 +84,12 @@ def build_help(role_ids, user_id: int, config: dict) -> list[str]:
 
     messages = [section(phrases["public_header"], {PUBLIC})]
     if moderator:
-        audiences = {PUBLIC, MODERATOR} | ({OWNER} if owner else set())
+        audiences = {PUBLIC, MODERATOR, EDITOR} | ({OWNER} if owner else set())
         messages.append(section(phrases["moderator_header"], audiences))
-    elif owner:
+        return messages
+    if can_edit_archive(role_ids, config["roles"]):
+        messages.append(section(phrases["editor_header"], {EDITOR}))
+    if owner:
         messages.append(section(phrases["owner_header"], {OWNER}))
     return messages
 

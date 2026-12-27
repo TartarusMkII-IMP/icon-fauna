@@ -124,18 +124,18 @@ cooldown = "Please wait {seconds} more seconds before using /mat again."
 
 
 # ---------------------------------------------------------------------------
-# PHRASES: the Archive (/arch, /archlist, and for moderators /archadd, /archedit, /archremove)
+# PHRASES: the Archive (/arch, /archlist, and to change it /archadd, /archedit, /archremove)
 # ---------------------------------------------------------------------------
-# The responses themselves are not here: moderators write them in Discord, and Fauna keeps them in
-# data/archive.json.
+# The responses themselves are not here: moderators and Archive editors write them in Discord, and Fauna
+# keeps them in data/archive.json. (The Archive editor role is set in server.toml.)
 [phrases.arch]
 # Command and box descriptions in Discord's command picker (100 characters at most).
 description = "Post a saved response from the archive."
 name_description = "The name of the response"
 list_description = "List the responses in the archive."
-add_description = "Moderators: add a response to the archive."
-edit_description = "Moderators: change a response in the archive."
-remove_description = "Moderators: delete a response from the archive."
+add_description = "Moderators and Archive editors: add a response to the archive."
+edit_description = "Moderators and Archive editors: change a response in the archive."
+remove_description = "Moderators and Archive editors: delete a response from the archive."
 
 # The form behind /archadd and /archedit (45 characters at most each).
 add_title = "Add a response"
@@ -143,7 +143,10 @@ edit_title = "Edit a response"
 name_label = "Name"
 text_label = "Response text"
 
-# What the moderator sees after a change. {name} = the response's name.
+# The reply to anyone who may not change the archive.
+refused = "Sorry, this command is for moderators and Archive editors only."
+
+# What the person sees after a change. {name} = the response's name.
 added = "{name} is now in the archive."
 edited = "{name} is updated."
 removed = "{name} is removed from the archive."
@@ -305,6 +308,8 @@ description = "Show the credits."
 description = "Show the commands you can use."
 public_header = "**Commands**"
 moderator_header = "**Moderator commands**"
+# Shown to Archive editors who are not moderators.
+editor_header = "**Archive editor commands**"
 # Shown to the owner when they are not also a moderator.
 owner_header = "**Owner command**"
 # How each line looks. {command} = name, {usage} = what to type after it, {description} = below.

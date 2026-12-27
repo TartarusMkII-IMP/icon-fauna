@@ -23,7 +23,7 @@ from fauna.names import load_materials
 from fauna.state import DEFAULT_STATE
 
 DISABLED = "This function is currently disabled."
-REFUSED = "Sorry, this command is for moderators only."
+REFUSED = "Sorry, this command is for moderators and Archive editors only."
 UNKNOWN = "There is no response with that name in the archive."
 
 
@@ -321,7 +321,13 @@ def test_failed_save_keeps_the_old_list(bot, moderator, monkeypatch, caplog):
     assert bot.archive == before and "disk full" in caplog.text
 
 
-def test_non_moderators_are_refused(bot):
+EDITOR_ROLE = 555
+
+
+@pytest.mark.parametrize("configured", [True, False])
+def test_others_are_refused(bot, configured):
+    if configured:  # with or without the optional role, someone who has neither role is refused
+        bot.config["roles"]["archive_editor"] = EDITOR_ROLE
     before = dict(bot.archive)
     for command, args in (("archadd", ()), ("archedit", ("Rules",)), ("archremove", ("Rules",))):
         person = Person([123])
@@ -332,6 +338,34 @@ def test_non_moderators_are_refused(bot):
     submit(bot, person, "New", "My text")
     assert person.texts == [REFUSED, "My text"] and all(m.private for m in person.sent)
     assert bot.archive == before
+
+
+def test_an_editor_can_do_all_three(bot):
+    bot.config["roles"]["archive_editor"] = EDITOR_ROLE
+    editor = Person([123, EDITOR_ROLE])
+    run(bot, "archadd", editor)
+    run(bot, "archedit", editor, "Rules")  # a response someone else made
+    assert len(editor.modals) == 2
+    submit(bot, editor, "New", "My text")
+    submit(bot, editor, "Rules", "New rules", editing="Rules")
+    run(bot, "archremove", editor, "Trade guide")
+    assert editor.texts == ["New is now in the archive.", "Rules is updated.",
+                            "Trade guide is removed from the archive."]
+    assert set(bot.archive) == {"new", "rules"}
+
+
+def test_an_editor_is_no_moderator(bot):
+    bot.config["roles"]["archive_editor"] = EDITOR_ROLE
+    for command, args in (("faunapull", ()), ("faunatoggle", (None, None))):
+        editor = Person([EDITOR_ROLE])
+        run(bot, command, editor, *args)
+        assert editor.texts == ["Sorry, this command is for moderators only."]
+
+
+def test_without_the_setting_the_role_means_nothing(bot):
+    person = Person([EDITOR_ROLE])
+    run(bot, "archadd", person)
+    assert person.texts == [REFUSED] and not person.modals
 
 
 # --- /arch -------------------------------------------------------------------
