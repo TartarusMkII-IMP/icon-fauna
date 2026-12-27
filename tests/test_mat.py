@@ -18,8 +18,8 @@ MATERIALS = load_materials(FIXTURES / "sample_materials.csv")
 
 
 @pytest.fixture
-def config(example_config_path):
-    return load_config(example_config_path)
+def config(config_path):
+    return load_config(config_path)
 
 
 def reply(config, ticker, market=None, stale=False, prices=PRICES):

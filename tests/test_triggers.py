@@ -149,8 +149,8 @@ def test_responses_include_reactions_and_messages():
 
 # --- Config checks -------------------------------------------------------------
 
-def test_example_triggers_load(example_config_path):
-    config = load_config(example_config_path)
+def test_example_triggers_load(config_path):
+    config = load_config(config_path)
     assert [t["name"] for t in config["triggers"]] == ["fauna", "insitor"]
 
 
@@ -159,11 +159,11 @@ def test_example_triggers_load(example_config_path):
     ('[[triggers]]\nname = "x"\nwords = ["x"]\nreactions = []\nmessages = []\n', "reaction or message"),
     ('[[triggers]]\nname = "x"\nwords = "x"\nreactions = ["👀"]\nmessages = []\n', "words should be a list"),
 ])
-def test_bad_triggers_are_explained(example_config_path, block, message):
-    with open(example_config_path, "a", encoding="utf-8") as file:
+def test_bad_triggers_are_explained(config_path, block, message):
+    with open(config_path, "a", encoding="utf-8") as file:
         file.write("\n" + block)
     with pytest.raises(ConfigError, match=message):
-        load_config(example_config_path)
+        load_config(config_path)
 
 
 # --- The triggers guide ----------------------------------------------------------
@@ -189,26 +189,26 @@ def test_every_guide_example_is_valid_toml(example):
     tomllib.loads("\n".join(line.strip() for line in example.splitlines()))
 
 
-def test_guide_trigger_blocks_pass_the_config_check(example_config_path):
-    """The full [[triggers]] examples in the guide, added to the template, load and pass the check."""
+def test_guide_trigger_blocks_pass_the_config_check(config_path):
+    """The full [[triggers]] examples in the guide, added to config.toml, load and pass the check."""
     blocks = [e for e in guide_examples() if "[[triggers]]" in e]
     assert len(blocks) >= 2
-    with open(example_config_path, "a", encoding="utf-8") as file:
+    with open(config_path, "a", encoding="utf-8") as file:
         for block in blocks:
             file.write("\n" + block)
-    config = load_config(example_config_path)
+    config = load_config(config_path)
     assert len(config["triggers"]) == 2 + len(blocks)
 
 
-def test_guide_one_line_examples_fit_into_a_trigger(example_config_path):
+def test_guide_one_line_examples_fit_into_a_trigger(config_path):
     """Lines like `messages = [...]` from the guide, put into a trigger block, pass the check."""
     lines = [e.strip() for e in guide_examples() if e.strip().startswith("messages")]
     assert lines
-    with open(example_config_path, "a", encoding="utf-8") as file:
+    with open(config_path, "a", encoding="utf-8") as file:
         for number, line in enumerate(lines):
             file.write(f'\n[[triggers]]\nname = "guide {number}"\nwords = ["w{number}"]\n'
                        f'reactions = []\n{line}\n')
-    load_config(example_config_path)
+    load_config(config_path)
 
 
 # --- {user} in replies ------------------------------------------------------------
@@ -267,8 +267,8 @@ class FakeMessage:
 
 
 @pytest.fixture
-def bot(example_config_path, tmp_path):
-    config = load_config(example_config_path)
+def bot(config_path, tmp_path):
+    config = load_config(config_path)
     state = {**DEFAULT_STATE, "features": {}, "alerts": {}}
     return FaunaBot(config, load_materials(FIXTURES / "sample_materials.csv"), None, state,
                     {"prices": tmp_path / "p.json", "state": tmp_path / "s.json"})

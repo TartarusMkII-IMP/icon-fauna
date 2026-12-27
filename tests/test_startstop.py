@@ -25,12 +25,12 @@ STOPPING = "I am shutting down. Goodbye for now."
 
 
 @pytest.fixture
-def make_bot(example_config_path, tmp_path, monkeypatch):
+def make_bot(config_path, tmp_path, monkeypatch):
     """Makes a Fauna. Making a second one is like restarting: it reads the same state.json."""
     paths = {"prices": tmp_path / "p.json", "state": tmp_path / "s.json"}
 
     def make():
-        bot = FaunaBot(load_config(example_config_path),
+        bot = FaunaBot(load_config(config_path),
                        load_materials(FIXTURES / "sample_materials.csv"), None,
                        load_state(paths["state"]), paths)
         bot.posted = []
@@ -82,8 +82,8 @@ NORMAL_STOPS = [ctrl_c, pytest.param(server_stop, marks=not_on_windows)]
 
 # --- Startup -----------------------------------------------------------------
 
-def test_startup_wording(example_config_path):
-    phrases = load_config(example_config_path)["phrases"]["startstop"]
+def test_startup_wording(config_path):
+    phrases = load_config(config_path)["phrases"]["startstop"]
     assert startup_text(False, phrases) == STARTED
     assert startup_text(True, phrases) == AFTER_UNEXPECTED
 
@@ -190,12 +190,12 @@ def test_a_goodbye_that_cannot_be_sent_never_blocks_the_stop(make_bot, monkeypat
 
 # --- Settings ----------------------------------------------------------------
 
-def test_missing_phrases_are_named(example_config_path):
+def test_missing_phrases_are_named(config_path):
     """An older config.toml without the new section gets a list of what to add."""
-    text = example_config_path.read_text(encoding="utf-8")
+    text = config_path.read_text(encoding="utf-8")
     for key in ("started = ", "started_after_unexpected = ", "stopping = "):
         text = text.replace("\n" + key, "\n# " + key)
-    example_config_path.write_text(text, encoding="utf-8")
+    config_path.write_text(text, encoding="utf-8")
     with pytest.raises(ConfigError, match=r"3 problem\(s\)") as caught:
-        load_config(example_config_path)
+        load_config(config_path)
     assert "[phrases.startstop] stopping is missing" in str(caught.value)

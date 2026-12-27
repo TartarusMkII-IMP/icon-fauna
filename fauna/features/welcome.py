@@ -70,7 +70,7 @@ def setup(bot) -> None:
         channel = bot.get_channel(channel_id)
         if channel is None:
             log.error("Welcome not posted: channel %s was not found (check [channels] welcome "
-                      "in config.toml and that Fauna can see it).", channel_id)
+                      "in server.toml and that Fauna can see it).", channel_id)
             return
         try:
             await channel.send(text, allowed_mentions=welcome_mentions(member))

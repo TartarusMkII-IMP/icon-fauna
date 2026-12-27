@@ -1,55 +1,18 @@
-# Fauna settings: TEMPLATE
+# Fauna settings
 #
-# This file is a template, and it is safe to upload to GitHub because it holds no secrets.
-# To use it:
-#   1. Copy this file and name the copy  config.toml  (in the same folder).
-#   2. In config.toml, replace PASTE_TOKEN_HERE with the bot token.
-# config.toml is listed in .gitignore, so it is never uploaded and the token stays on your computer.
+# Every setting and phrase, the same for the test server and ICON. This file is on GitHub, so it must
+# never hold a secret. Two things are kept in files of their own, next to this one:
+#   token.toml    the bot token (secret, never uploaded). Made by copying token.example.toml.
+#   server.toml   the IDs of the server Fauna runs in. Made by copying server.test.toml or
+#                 server.icon.toml.
 #
-# The IDs below are for the TEST server. For the live ICON server, swap in ICON's IDs in config.toml.
+# Change this file on GitHub, then pull and restart Fauna.
 # Lines starting with # are comments. Fauna ignores them.
 
 
 # ---------------------------------------------------------------------------
-# DISCORD CONNECTION
+# PEOPLE
 # ---------------------------------------------------------------------------
-[discord]
-# The bot token. SECRET: only ever put the real one in config.toml, never here and never in chat.
-token = "PASTE_TOKEN_HERE"
-
-# The server (guild) Fauna works in. Her slash commands are registered only here.
-guild_id = 544207942669303809
-
-
-# ---------------------------------------------------------------------------
-# CHANNELS (right-click a channel in Discord > Copy Channel ID)
-# ---------------------------------------------------------------------------
-[channels]
-# Where the welcome post for new members goes.
-welcome = 1579103935057363074
-
-# The rules channel. The welcome post links to it.
-rules = 1579103964291408002
-
-# Where health alerts (failed price pull, stale data, data current again) and the startup and
-# shutdown messages go.
-# Reminder: only moderators can post here, so give Fauna the moderator role or a custom
-# role that lets her post in this channel.
-admin = 1579107452396503040
-
-# Where private reports from members go. This must be a private channel that only moderators can see,
-# never the admin channel above, which everyone can see. Fauna refuses to start if they are the same.
-# Fauna needs View Channel, Send Messages, Embed Links and Mention Everyone in this channel.
-reports = 1585141648738877532
-
-
-# ---------------------------------------------------------------------------
-# ROLES AND PEOPLE
-# ---------------------------------------------------------------------------
-[roles]
-# Members with this role can use the moderator commands.
-moderator = 1579104065642569829
-
 [users]
 # The owner. Only this user can use /faunasay.
 owner = 87596565149028352

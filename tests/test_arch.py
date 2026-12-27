@@ -28,8 +28,8 @@ UNKNOWN = "There is no response with that name in the archive."
 
 
 @pytest.fixture
-def config(example_config_path):
-    return load_config(example_config_path)
+def config(config_path):
+    return load_config(config_path)
 
 
 def archive_of(*names):
@@ -191,12 +191,12 @@ def test_only_names_and_texts_are_saved(tmp_path):
     b'[{"name": "A", "text": "x"}, {"name": "a", "text": "y"}]',
 ])
 def test_damaged_file_stops_fauna_and_is_left_alone(
-        tmp_path, monkeypatch, example_config_path, capsys, content):
+        tmp_path, monkeypatch, config_path, capsys, content):
     path = tmp_path / "archive.json"
     path.write_bytes(content)
     with pytest.raises(ArchiveFileError):
         load_archive(path)
-    monkeypatch.setattr(start, "CONFIG_PATH", example_config_path)
+    monkeypatch.setattr(start, "CONFIG_PATH", config_path)
     monkeypatch.setattr(start, "LOG_PATH", tmp_path / "logs" / "errors.log")
     monkeypatch.setattr(start, "ARCHIVE_PATH", path)
     assert start.main() == 1
@@ -372,9 +372,9 @@ def test_the_switch_covers_all_five(bot, moderator):
 
 # --- Settings ----------------------------------------------------------------
 
-def test_too_long_form_wording_is_caught(example_config_path):
-    text = example_config_path.read_text(encoding="utf-8")
-    example_config_path.write_text(
+def test_too_long_form_wording_is_caught(config_path):
+    text = config_path.read_text(encoding="utf-8")
+    config_path.write_text(
         text.replace('add_title = "Add a response"', f'add_title = "{"x" * 46}"'), encoding="utf-8")
     with pytest.raises(ConfigError, match=r"add_title is 46 characters; Discord allows 45"):
-        load_config(example_config_path)
+        load_config(config_path)

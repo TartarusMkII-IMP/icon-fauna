@@ -2,7 +2,8 @@
 
 What happens at start-up (Step 1):
   1. Set up the error log (logs/errors.log).
-  2. Load and check config.toml. If something is wrong, explain it in plain words and stop.
+  2. Load and check config.toml, server.toml and token.toml. If something is wrong, explain it in
+     plain words and stop.
   3. Load the item names from data/materials.csv. If the file is wrong, explain and stop.
      Then load the Archive (data/archive.json). If it is damaged, explain and stop.
   4. Load the saved state and work out the price data status from the copy we already have.
@@ -69,7 +70,7 @@ def describe(prices_data, status: str) -> str:
 
 def main() -> int:
     """Start Fauna. Returns an exit code: 0 means stopped normally, 1 means a problem."""
-    # Step 2: settings. A missing or broken config.toml stops Fauna with a clear message.
+    # Step 2: settings. A missing or broken file stops Fauna with a clear message.
     try:
         config = config_module.load_config(CONFIG_PATH)
     except config_module.ConfigError as error:
@@ -77,7 +78,7 @@ def main() -> int:
         return 1
 
     # Only set up the error log once the settings are fine, so a first run without
-    # config.toml does not create empty folders.
+    # its settings files does not create empty folders.
     setup_error_log(LOG_PATH)
 
     # Step 3: item names. A wrong materials.csv stops Fauna: we never guess names.
@@ -110,8 +111,8 @@ def main() -> int:
 
     # Step 5: connect to Discord. The price download runs inside Fauna once she is connected.
     if config_module.token_is_placeholder(config):
-        print("Fauna cannot start: config.toml still has the placeholder token.\n"
-              f"Open config.toml and replace {config_module.TOKEN_PLACEHOLDER} with the bot token.",
+        print("Fauna cannot start: token.toml still has the placeholder token.\n"
+              f"Open token.toml and replace {config_module.TOKEN_PLACEHOLDER} with the bot token.",
               file=sys.stderr)
         return 1
 
@@ -129,7 +130,7 @@ def main() -> int:
         # log_handler=None: keep our own error log set-up instead of discord.py's.
         fauna.run(config["discord"]["token"], log_handler=None)
     except discord.LoginFailure:
-        print("Fauna could not log in: Discord did not accept the token in config.toml.\n"
+        print("Fauna could not log in: Discord did not accept the token in token.toml.\n"
               "Check that you copied the whole token, for the right bot.", file=sys.stderr)
         return 1
     except discord.PrivilegedIntentsRequired:

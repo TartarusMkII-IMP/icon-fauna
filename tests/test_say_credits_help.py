@@ -18,8 +18,8 @@ OWNER = 87596565149028352
 
 
 @pytest.fixture
-def config(example_config_path):
-    return load_config(example_config_path)
+def config(config_path):
+    return load_config(config_path)
 
 
 @pytest.fixture

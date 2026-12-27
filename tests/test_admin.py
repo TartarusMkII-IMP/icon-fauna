@@ -21,8 +21,8 @@ NOW = datetime(2026, 12, 6, 12, 2, tzinfo=timezone.utc)  # 5 hours after the sam
 
 
 @pytest.fixture
-def config(example_config_path):
-    return load_config(example_config_path)
+def config(config_path):
+    return load_config(config_path)
 
 
 def fresh_state():

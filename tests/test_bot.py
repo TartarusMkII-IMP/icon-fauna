@@ -11,8 +11,8 @@ from fauna.state import DEFAULT_STATE
 
 
 @pytest.fixture
-def bot(example_config_path, tmp_path):
-    config = load_config(example_config_path)
+def bot(config_path, tmp_path):
+    config = load_config(config_path)
     return FaunaBot(config, load_materials(FIXTURES / "sample_materials.csv"), None,
                     dict(DEFAULT_STATE), {"prices": tmp_path / "p.json", "state": tmp_path / "s.json"})
 

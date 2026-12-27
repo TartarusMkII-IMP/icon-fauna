@@ -16,8 +16,8 @@ NEW_MEMBER_ID = 111222333444555666
 
 
 @pytest.fixture
-def config(example_config_path):
-    return load_config(example_config_path)
+def config(config_path):
+    return load_config(config_path)
 
 
 def fresh_state():

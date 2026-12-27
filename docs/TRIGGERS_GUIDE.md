@@ -7,10 +7,11 @@ triggers yourself, with no code changes.
 ## 1. Where triggers live
 
 - Triggers are at the **very end of `config.toml`**, in the section headed `WORD TRIGGERS`.
-- `config.toml` is the real settings file on the computer that runs Fauna. It is never uploaded to GitHub.
-- `config.example.toml` is only the template. Changing it does nothing to a running Fauna. (It is worth
-  copying a good trigger into the template too, so it is not lost if you ever rebuild `config.toml`.)
-- Open `config.toml` in any plain text editor (Notepad is fine). Do not use Word.
+- `config.toml` is on GitHub. Change it there, then pull the change to the computer that runs Fauna. Never
+  put the bot token in it.
+- To try something out first, you can change the copy on your PC in any plain text editor (Notepad is fine; do
+  not use Word). Undo it afterwards: in GitHub Desktop, **Changes** tab, right-click `config.toml`, **Discard
+  changes**. Otherwise the next update may refuse to come in.
 
 Lines starting with `#` are comments. Fauna ignores them.
 
@@ -122,7 +123,7 @@ No file editing needed: a moderator can type `/faunatoggle triggers off` (and `o
 
 ## 7. Making changes take effect
 
-Save `config.toml`, then **restart Fauna**: stop her with Ctrl+C in her window, and start her again
+Pull the change (or save your copy, if you are only trying it out), then **restart Fauna**: stop her with Ctrl+C in her window, and start her again
 with `uv run python -m fauna`. Fauna reads the file only when she starts.
 
 If a block is wrong, Fauna does not start. She prints what is wrong in plain words, for example

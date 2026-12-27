@@ -19,11 +19,13 @@ Open `docs/MANUAL_TESTS.md` (the live checks Tartarus runs himself) when you add
 If the most recent build brief and the design doc disagree, the brief wins. If unsure, ask Tartarus.
 
 ## Hard rules (never break these)
-- **The bot token is a secret.** It lives only in `config.toml`, which is git-ignored. Never put a token
+- **The bot token is a secret.** It lives only in `token.toml`, which is git-ignored. Never put a token
   in code, commits, logs, error messages, comments or chat, and never ask Tartarus for it. He pastes it
-  into his own `config.toml` on his PC; agents never see or handle it.
-- **Never commit `config.toml`, `data/prices.json`, `data/state.json`, `data/archive.json`, or anything in
-  `logs/`.** Only `config.example.toml` (placeholders) is committed.
+  into his own `token.toml` on his PC; agents never see or handle it.
+- **Never commit `token.toml`, `server.toml`, `data/prices.json`, `data/state.json`, `data/archive.json`, or
+  anything in `logs/`.** `config.toml` is committed, so it must never hold a secret.
+- **`config.toml` holds Tartarus's own wording.** Add the new settings a feature needs freely, but ask him
+  before changing anything that is already there.
 - **Do not invent item names.** `data/materials.csv` is the source of truth and Tartarus owns it.
   If it is missing or has the wrong columns, stop and ask him for it.
 - **Never run the live bot.** Tartarus runs it on his PC with the test token.
@@ -75,8 +77,8 @@ change is in a pull request, a link to it (the link does not count toward the 10
 
 ## Commands (cloud sandbox: Linux, starts fresh from the GitHub repo)
 - Set up once per session: `uv sync` (makes `.venv` and installs the exact versions in `uv.lock`)
-- Create `config.toml` by copying `config.example.toml`; keep the placeholder token. (Git-ignored files
-  do not exist in a fresh session.)
+- Create the two private files: `cp server.test.toml server.toml` and `cp token.example.toml token.toml`.
+  Keep the placeholder token. (Git-ignored files do not exist in a fresh session.)
 - Start-up run: `uv run python -m fauna` (with the placeholder token it runs its checks and stops).
 - Run the tests: `uv run python -m pytest`
 
@@ -86,7 +88,7 @@ Keep this list matching the real files.
 ```
 fauna/__main__.py      starts Fauna, with plain-language start-up checks
 fauna/bot.py           the Discord connection; plugs in each feature; runs the price download
-fauna/config.py        loads and checks config.toml
+fauna/config.py        loads and checks config.toml, server.toml and token.toml
 fauna/prices.py        download, status flag, lookups, the 10% math
 fauna/names.py         loads materials.csv
 fauna/state.py         reads and writes data/state.json
@@ -98,6 +100,11 @@ data/materials.csv     item names (committed)
 data/CREDITS.md        data credits (committed)
 pyproject.toml         the Python version and packages Fauna needs
 uv.lock                exact version of every package (written by uv, never by hand)
-config.example.toml    settings template (committed, no secrets)
+config.toml            every setting and phrase, the same for both servers (committed, no secrets)
+server.test.toml       the test server's IDs (committed)
+server.icon.toml       ICON's IDs (committed)
+server.toml            a copy of one of those two: the server Fauna runs in (never committed)
+token.example.toml     shows what token.toml looks like (committed, placeholder only)
+token.toml             the bot token (never committed)
 docs/                  brief, change log, manual tests, guides
 ```

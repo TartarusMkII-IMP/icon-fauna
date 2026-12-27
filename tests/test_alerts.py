@@ -45,8 +45,8 @@ def test_feed_down_for_days_gives_both_alerts():
     assert decide_alerts(False, True, True, alerts) == [PULL_FAILED]
 
 
-def test_alert_wording(example_config_path):
-    config = load_config(example_config_path)
+def test_alert_wording(config_path):
+    config = load_config(config_path)
     assert alert_text(PULL_FAILED, config).startswith("⚠ Price data pull failed. I am still using")
     assert "more than 2 days old" in alert_text(STALE, config)
     assert alert_text(CURRENT, config) == "✅ Price data is current again."
@@ -55,8 +55,8 @@ def test_alert_wording(example_config_path):
 # --- Through the bot: real pull logic, fake download and fake admin channel ---
 
 @pytest.fixture
-def bot(example_config_path, tmp_path, monkeypatch):
-    config = load_config(example_config_path)
+def bot(config_path, tmp_path, monkeypatch):
+    config = load_config(config_path)
     state = {**DEFAULT_STATE, "features": {}, "alerts": {}}
     bot = FaunaBot(config, load_materials(FIXTURES / "sample_materials.csv"), None, state,
                    {"prices": tmp_path / "prices.json", "state": tmp_path / "state.json"})
@@ -148,8 +148,8 @@ def test_mat_warns_when_stale_even_while_pulls_fail(bot):
     assert data_is_stale(bot)
 
 
-def test_post_admin_logs_a_missing_channel(example_config_path, tmp_path, monkeypatch, caplog):
-    config = load_config(example_config_path)
+def test_post_admin_logs_a_missing_channel(config_path, tmp_path, monkeypatch, caplog):
+    config = load_config(config_path)
     real_bot = FaunaBot(config, {}, None, dict(DEFAULT_STATE),
                         {"prices": tmp_path / "p.json", "state": tmp_path / "s.json"})
 

@@ -201,7 +201,7 @@ class FaunaBot(discord.Client):
         channel = self.get_channel(channel_id)
         if channel is None:
             log.error("Admin alert not posted: channel %s was not found (check [channels] admin "
-                      "in config.toml and that Fauna can see it). Alert: %s", channel_id, text)
+                      "in server.toml and that Fauna can see it). Alert: %s", channel_id, text)
             return
         try:
             await channel.send(text)  # mentions are off by default, so nobody is pinged
@@ -228,7 +228,7 @@ class FaunaBot(discord.Client):
             log.error("Could not register slash commands for server %s: %s",
                       self.config["discord"]["guild_id"], error)
             print("Fauna could not register her slash commands in the server.\n"
-                  "Check that [discord] guild_id in config.toml is the right server, and that\n"
+                  "Check that [discord] guild_id in server.toml is the right server, and that\n"
                   "Fauna was invited with both the 'bot' and 'applications.commands' scopes.",
                   file=sys.stderr)
             await self.close()

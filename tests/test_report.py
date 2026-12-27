@@ -24,8 +24,8 @@ REPORT = "Secret report text @everyone <@99>"
 
 
 @pytest.fixture
-def config(example_config_path):
-    return load_config(example_config_path)
+def config(config_path):
+    return load_config(config_path)
 
 
 class Channel:
@@ -257,19 +257,20 @@ def test_the_switch_covers_both_ways_but_not_an_open_form(bot):
 
 # --- Settings ------------------------------------------------------------------
 
-def test_same_id_for_reports_and_admin_is_refused(example_config_path):
-    text = example_config_path.read_text(encoding="utf-8")
-    example_config_path.write_text(
+def test_same_id_for_reports_and_admin_is_refused(config_path):
+    server_path = config_path.with_name("server.toml")
+    text = server_path.read_text(encoding="utf-8")
+    server_path.write_text(
         text.replace("reports = 1585141648738877532", "reports = 1579107452396503040"),
         encoding="utf-8")
     with pytest.raises(ConfigError, match="are the same channel"):
-        load_config(example_config_path)
+        load_config(config_path)
 
 
-def test_too_long_menu_name_is_caught(example_config_path):
-    text = example_config_path.read_text(encoding="utf-8")
-    example_config_path.write_text(
+def test_too_long_menu_name_is_caught(config_path):
+    text = config_path.read_text(encoding="utf-8")
+    config_path.write_text(
         text.replace('menu_name = "Report to moderators"', f'menu_name = "{"x" * 33}"'),
         encoding="utf-8")
     with pytest.raises(ConfigError, match="menu_name is 33 characters; Discord allows 32"):
-        load_config(example_config_path)
+        load_config(config_path)

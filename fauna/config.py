@@ -1,11 +1,16 @@
-"""Loads the settings file (config.toml) and checks it.
+"""Loads the three settings files and checks them.
 
-Every setting Fauna needs (IDs, cooldowns, thresholds, phrases) lives in config.toml so it can be
-edited by hand. This module reads that file and checks that every required setting is there and
-has the right kind of value. If something is wrong, it raises a ConfigError whose message explains
-the problem in plain words, so the person starting Fauna knows exactly what to fix.
+  config.toml   every setting and phrase (cooldowns, thresholds, wording). On GitHub.
+  server.toml   the IDs of the server Fauna runs in. A copy of server.test.toml or server.icon.toml.
+  token.toml    the bot token. Secret, never uploaded.
+
+This module reads them, checks that every required setting is there and has the right kind of
+value, and joins them into one table. If something is wrong, it raises a ConfigError whose message
+explains the problem in plain words, so the person starting Fauna knows exactly what to fix.
+No message ever shows the token.
 """
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -13,19 +18,49 @@ from pathlib import Path
 # not settings, so they live here rather than in config.toml.
 EXCHANGES = ("IC1", "NC1", "CI1", "AI1", "CI2", "NC2")
 
-# The placeholder written in config.example.toml where the real token goes.
+CONFIG_FILE, SERVER_FILE, TOKEN_FILE = "config.toml", "server.toml", "token.toml"
+TOKEN_EXAMPLE_FILE = "token.example.toml"
+
+# The files that go to GitHub, or are copied from one that does. None may hold the token.
+TOKEN_FREE_FILES = (CONFIG_FILE, SERVER_FILE, "server.test.toml", "server.icon.toml")
+
+# The placeholder written in token.example.toml where the real token goes, and the one written in a
+# server file for an ID that is not known yet.
 TOKEN_PLACEHOLDER = "PASTE_TOKEN_HERE"
+ID_PLACEHOLDER = 0
+
+# A line that sets a token, also when it is switched off with a # in front.
+TOKEN_LINE = re.compile(r"""^[#\s]*(discord\s*\.\s*)?["']?token["']?\s*=""",
+                        re.IGNORECASE | re.MULTILINE)
+
+# What to do when a file is missing.
+HOW_TO_MAKE = {
+    CONFIG_FILE: "It is part of Fauna on GitHub. Pull the newest version to get it back.",
+    SERVER_FILE: "Copy server.test.toml (the test server) or server.icon.toml (ICON) in the same "
+                 "folder,\n    and name the copy server.toml",
+    TOKEN_FILE: "Copy token.example.toml in the same folder, name the copy token.toml, and paste "
+                "the bot token\n    into it. token.toml is never uploaded to GitHub.",
+}
+
+TOKEN_FILE_SHAPE = ('It should hold one line, with the bot token between the quotes: '
+                    'token = "..."')
 
 # Every required setting: (section, name, kind of value, short explanation).
 # "id" means a Discord ID (a whole number). "number" means any number (like 6 or 0.10).
-REQUIRED_SETTINGS = [
-    ("discord", "token", "text", "the bot token"),
+# These are the settings in server.toml. Its sections may not be in config.toml, or the other way
+# round, so two files can never disagree.
+SERVER_SETTINGS = [
     ("discord", "guild_id", "id", "the server ID"),
     ("channels", "welcome", "id", "the welcome channel ID"),
     ("channels", "rules", "id", "the rules channel ID"),
     ("channels", "admin", "id", "the admin/alerts channel ID"),
     ("channels", "reports", "id", "the private reports channel ID"),
     ("roles", "moderator", "id", "the moderator role ID"),
+]
+SERVER_SECTIONS = ("discord", "channels", "roles")
+
+# These are the settings in config.toml.
+REQUIRED_SETTINGS = [
     ("users", "owner", "id", "the owner's user ID"),
     ("prices", "source_url", "text", "the address the price file is downloaded from"),
     ("prices", "pull_every_hours", "number", "how often to download prices, in hours"),
@@ -141,7 +176,7 @@ LENGTH_LIMITS = [
 
 
 class ConfigError(Exception):
-    """Raised when config.toml is missing or has a problem. The message is meant for people."""
+    """Raised when a settings file is missing or has a problem. The message is meant for people."""
 
 
 def _get_section(data: dict, dotted_name: str):
@@ -174,25 +209,59 @@ def _kind_is_right(value, kind: str) -> bool:
     return False
 
 
-def validate_config(data: dict) -> list[str]:
-    """Check loaded settings and return a list of problems in plain words (empty means all good).
+def check_required(data: dict, settings: list) -> list[str]:
+    """Check that every setting in a list is there and has the right kind of value.
 
     We collect every problem instead of stopping at the first one, so they can all be fixed at once.
     """
     problems = []
-    for section_name, key, kind, explanation in REQUIRED_SETTINGS:
+    for section_name, key, kind, explanation in settings:
         section = _get_section(data, section_name)
         where = f"[{section_name}] {key}"
         if section is None or key not in section:
             problems.append(f"{where} is missing ({explanation}).")
             continue
-        if not _kind_is_right(section[key], kind):
+        if kind == "id" and section[key] == ID_PLACEHOLDER:
+            problems.append(f"{where} is still the placeholder {ID_PLACEHOLDER} ({explanation}). "
+                            "Fill in the real ID.")
+        elif not _kind_is_right(section[key], kind):
             wanted = {
                 "text": "some text in quotes",
                 "id": "a Discord ID (a whole number, no quotes)",
                 "number": "a number of zero or more (no quotes)",
             }[kind]
             problems.append(f"{where} should be {wanted} ({explanation}).")
+    return problems
+
+
+def validate_server(data: dict) -> list[str]:
+    """Check server.toml and return a list of problems in plain words (empty means all good)."""
+    problems = check_required(data, SERVER_SETTINGS)
+    problems += [f"{name} does not belong in this file. Move it to {CONFIG_FILE}."
+                 for name in data if name not in SERVER_SECTIONS
+                 and name.lower() != "token"]  # a token has its own message, see find_exposed_tokens
+    # The admin channel is public. A copy-paste slip here would make every report public.
+    channels = _get_section(data, "channels") or {}
+    if _kind_is_right(channels.get("reports"), "id") and \
+            channels["reports"] == channels.get("admin"):
+        problems.append(
+            "[channels] reports and [channels] admin are the same channel. Reports are private and "
+            "the admin channel is public, so reports needs the ID of its own private channel.")
+    return problems
+
+
+def validate_token(data: dict) -> list[str]:
+    """Check token.toml: one line, holding some text. The message never says what was found."""
+    if set(data) == {"token"} and _kind_is_right(data["token"], "text"):
+        return []
+    return [TOKEN_FILE_SHAPE]
+
+
+def validate_config(data: dict) -> list[str]:
+    """Check config.toml and return a list of problems in plain words (empty means all good)."""
+    problems = check_required(data, REQUIRED_SETTINGS)
+    problems += [f"[{name}] does not belong in this file. The server's IDs go in {SERVER_FILE}."
+                 for name in SERVER_SECTIONS if name in data]
 
     # A few extra checks that need more than the kind of value.
     prices = _get_section(data, "prices") or {}
@@ -205,13 +274,6 @@ def validate_config(data: dict) -> list[str]:
     share = prices.get("target_share")
     if _kind_is_right(share, "number") and share > 1:
         problems.append("[prices] target_share should be between 0 and 1 (0.10 means 10%).")
-    # The admin channel is public. A copy-paste slip here would make every report public.
-    channels = _get_section(data, "channels") or {}
-    if _kind_is_right(channels.get("reports"), "id") and \
-            channels["reports"] == channels.get("admin"):
-        problems.append(
-            "[channels] reports and [channels] admin are the same channel. Reports are private and "
-            "the admin channel is public, so reports needs the ID of its own private channel.")
     for section_name, keys, limit in LENGTH_LIMITS:
         section = _get_section(data, section_name) or {}
         for key in keys:
@@ -253,49 +315,83 @@ def validate_triggers(data: dict) -> list[str]:
     return problems
 
 
-def load_config(path: Path) -> dict:
-    """Read config.toml, check it, and return the settings.
+def find_exposed_tokens(folder: Path) -> list[str]:
+    """Look for a bot token in the files that go to GitHub. Returns problems (empty means none).
 
-    Raises ConfigError with a plain-language message if the file is missing, cannot be read,
-    or has missing or wrong settings.
+    The text itself is searched, so a token is also noticed in a file with a typing mistake in it.
     """
+    def text_of(name: str) -> str:
+        """The file as text, or "" if it is not there (a missing file is reported elsewhere)."""
+        path = folder / name
+        return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+
+    exposed = [name for name in TOKEN_FREE_FILES if TOKEN_LINE.search(text_of(name))]
+    example = text_of(TOKEN_EXAMPLE_FILE)
+    if example and TOKEN_PLACEHOLDER not in example:
+        exposed.append(TOKEN_EXAMPLE_FILE)
+    return [
+        f"There is a bot token in {name}, and that kind of file goes to GitHub.\n"
+        f"    Move the token to {TOKEN_FILE} and take it out of {name}. If it was already uploaded,\n"
+        "    reset the token in the Discord developer portal (Bot page > Reset Token)."
+        for name in exposed
+    ]
+
+
+def read_settings_file(path: Path) -> dict:
+    """Read one of the three files. Raises ConfigError if it is missing or cannot be read."""
     if not path.exists():
-        raise ConfigError(
-            "The settings file is missing.\n\n"
-            f"Fauna looked for it here:\n  {path}\n\n"
-            "To fix this:\n"
-            "  1. Make a copy of config.example.toml in the same folder.\n"
-            "  2. Name the copy config.toml\n"
-            f"  3. Open config.toml and replace {TOKEN_PLACEHOLDER} with the bot token.\n\n"
-            "config.toml is never uploaded to GitHub, so the token stays on this computer."
-        )
+        raise ConfigError(f"{path.name} is missing. Fauna looked for it here: {path}\n"
+                          f"    {HOW_TO_MAKE[path.name]}")
     try:
-        with open(path, "rb") as file:
-            data = tomllib.load(file)
-    except tomllib.TOMLDecodeError as error:
-        # The error text says which line is wrong. It never includes the token's value.
+        # "utf-8-sig" also copes with the invisible marker some editors add at the start.
+        return tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
+        if path.name == TOKEN_FILE:
+            # Never repeat anything from this file, not even Python's own explanation.
+            raise ConfigError(f"{TOKEN_FILE} could not be read. {TOKEN_FILE_SHAPE}") from None
+        reason = error if isinstance(error, tomllib.TOMLDecodeError) else "it is not saved as UTF-8"
         raise ConfigError(
-            "The settings file config.toml could not be read because something in it is "
-            f"written wrongly:\n  {error}\n\n"
-            "Check that line against config.example.toml. Text needs quotes, numbers do not."
+            f"{path.name} could not be read because something in it is written wrongly: {reason}\n"
+            "    Check that line. Text needs quotes, numbers do not."
         ) from None
 
-    problems = validate_config(data) + validate_triggers(data)
+
+def load_config(path: Path) -> dict:
+    """Read config.toml and the two files next to it, check them, and return all the settings.
+
+    path: where config.toml is. server.toml and token.toml are looked for in the same folder.
+
+    The result is one table: the server's sections and the token are added to those of config.toml.
+    Raises ConfigError with a plain-language message that lists everything that is wrong.
+    """
+    checks = {
+        CONFIG_FILE: lambda data: validate_config(data) + validate_triggers(data),
+        SERVER_FILE: validate_server,
+        TOKEN_FILE: validate_token,
+    }
+    problems = find_exposed_tokens(path.parent)
+    loaded = {}
+    for name, check in checks.items():
+        try:
+            loaded[name] = read_settings_file(path.parent / name)
+        except ConfigError as error:
+            problems.append(str(error))
+        else:
+            problems += [f"{name}: {problem}" for problem in check(loaded[name])]
     if problems:
         listed = "\n".join(f"  - {problem}" for problem in problems)
-        raise ConfigError(
-            f"The settings file config.toml has {len(problems)} problem(s):\n{listed}\n\n"
-            "Compare it with config.example.toml, which has every setting with an explanation."
-        )
+        raise ConfigError(f"The settings files have {len(problems)} problem(s):\n{listed}")
 
+    config = {**loaded[CONFIG_FILE], **loaded[SERVER_FILE]}
+    config["discord"] = {**config["discord"], "token": loaded[TOKEN_FILE]["token"]}
     # Store the default market in capitals so "ic1" and "IC1" both work.
-    data["prices"]["default_market"] = data["prices"]["default_market"].upper()
-    return data
+    config["prices"]["default_market"] = config["prices"]["default_market"].upper()
+    return config
 
 
 def token_is_placeholder(config: dict) -> bool:
-    """True if the token in config.toml is still the template's placeholder.
+    """True if token.toml still has the example's placeholder.
 
-    Fauna needs a real token only to connect to Discord (from Step 2), so this is checked there.
+    Fauna needs a real token only to connect to Discord, so this is checked last, just before that.
     """
     return config["discord"]["token"].strip() == TOKEN_PLACEHOLDER

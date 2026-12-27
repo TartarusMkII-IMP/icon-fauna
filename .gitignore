@@ -225,8 +225,11 @@ __marimo__/
 # ---------------------------------------------------------------------------
 # Fauna: files that must never be uploaded to GitHub
 # ---------------------------------------------------------------------------
-# The real settings, including the bot token (secret).
-config.toml
+# The bot token (secret), and any copy of it with a slightly different name. Only the example is uploaded.
+token*.toml*
+!token.example.toml
+# Which server Fauna runs in on this computer: a copy of server.test.toml or server.icon.toml.
+server.toml
 # The downloaded price copy and Fauna's saved state.
 data/prices.json
 data/state.json

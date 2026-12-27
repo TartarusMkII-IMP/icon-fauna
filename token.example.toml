@@ -1,0 +1,4 @@
+# Fauna's bot token: EXAMPLE. This file is on GitHub, so the real token never goes in here.
+# To use it: copy this file, name the copy  token.toml  (in the same folder), and paste the token
+# between the quotes in the copy. token.toml is never uploaded.
+token = "PASTE_TOKEN_HERE"
