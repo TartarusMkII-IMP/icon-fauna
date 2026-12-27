@@ -12,7 +12,7 @@ three fixes and small updates, agreed with Tartarus. The points the plan did not
 | Version being built | 1.4 |
 | Starts from | `main` with all of 1.3 (293 cloud tests pass; PC tests passed 2026-12-26) |
 | Brief written | 2026-12-27 |
-| Status | Tartarus gave the go-ahead for the whole round on 2026-12-27, before the brief was written |
+| Status | **Built on 2026-12-27**, with Tartarus's go-ahead for the whole round. PC tests F1 to F19 are still to do |
 
 ## 0. How to work through this brief
 
