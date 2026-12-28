@@ -117,6 +117,16 @@ def test_tiles_are_random_unless_a_pattern_is_given():
     assert draw_card(RAT) != draw_card(RAT)
 
 
+def test_banner_tiles_are_green_and_gold_not_cyan():
+    """Look at the bare banner, before any text or lines are drawn on it."""
+    banner = matcard.draw_background(0, 7).convert("RGB")
+    right_half = banner.crop((1200, 0, 2400, 2 * matcard.BANNER))  # where the tiles are not darkened
+    bright = [colour for _, colour in right_half.getcolors(1_000_000) if max(colour) > 120]
+    assert any(red > green > 2 * blue for red, green, blue in bright)  # gold
+    assert any(green > 1.5 * red for red, green, blue in bright)       # green
+    assert not any(blue > .9 * green for red, green, blue in bright)   # cyan
+
+
 def test_unusual_items_can_be_drawn():
     """No category, only one known price, the longest name, and prices in the millions."""
     longest = max((item.readable_name for item in MATERIALS.values()), key=len)

@@ -9,6 +9,7 @@ or the build works) in the same commit, in plain words with the reason. Record T
 
 | Date | Change | Why | PR |
 |---|---|---|---|
+| 2026-12-28 | The cyan tiles in the banner of the `/mat` picture are now gold, on every exchange. The green tiles, the ticker box, the lines, the small text and the strip of an exchange other than IC1 keep their colours. Nothing in `config.toml` changes. New cloud test; PC test F20 added; design doc updated | Tartarus compared both versions and chose the gold | #30 |
 | 2026-12-27 | Design doc updated for 1.4: the three settings files, the names under Archive responses, the Archive editor role, MAT emoji reactions (new section 3.12), and what Fauna stores | Keep the design doc describing Fauna as built | #29 |
 | 2026-12-27 | New rule from Tartarus: builders update the design doc as part of every build, without asking. The request to start a build is the permission. Other changes to the design doc still need his yes. `CLAUDE.md`, the brief and the design doc say so | The doc should always match what was built | #29 |
 | 2026-12-27 | Step 5, final pass: all 402 cloud tests pass on Python 3.12 and 3.13, and the start-up run stops at the placeholder token as expected. The first update was also tried on a trial copy: Git replaced the old `config.toml` without a warning, and Fauna started her checks normally after the steps in `docs/FIRST_RUN.md`, section 8. The PC test list for 1.4 (F1 to F19) is complete in `docs/MANUAL_TESTS.md` | Brief section 2.5 | #29 |

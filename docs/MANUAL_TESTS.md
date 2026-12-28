@@ -286,3 +286,7 @@ You need six lines with six different emojis for F16.
   names the line. Fauna starts anyway, and the other emojis still work. Repair the line.
 - [ ] F19. Run `/faunatoggle matemojis off` and say `rat`. You should see: nothing. `fauna` still gets its 👀.
   Switch it on again.
+
+### Gold banner tiles
+- [ ] F20. Run `/mat rat` and `/mat rat nc1`. You should see: green and gold tiles in the banner of both pictures,
+  and no cyan ones. The ticker box, the lines and the NC1 strip are still cyan.
