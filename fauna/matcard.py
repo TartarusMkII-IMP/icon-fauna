@@ -128,7 +128,7 @@ def big(box) -> list[float]:
 # ---------------------------------------------------------------------------
 
 def draw_background(name_end: float, pattern) -> Image.Image:
-    """The empty card: a dark body, and a banner of green and cyan diamond tiles on top.
+    """The empty card: a dark body, and a banner of green and gold diamond tiles on top.
 
     name_end: where the name ends. The dark fade over the tiles reaches as far as the name does.
     pattern: see draw_card()
@@ -141,6 +141,8 @@ def draw_background(name_end: float, pattern) -> Image.Image:
         draw.line((0, y, width, y), fill=mix((3, 34, 31), (1, 17, 18), y / height))
 
     ground = (3, 50, 44)
+    # Each tile takes one of these at random: two chances of green, one of a cooler green, one of gold.
+    tile_colours = (GREEN, GREEN, mix(GREEN, CYAN, .15), mix(GREEN, GOLD, .9))
     banner = Image.new("RGB", (width, banner_height), ground)
     draw = ImageDraw.Draw(banner)
     # The tiles sit on the edges of a grid of triangles, so six meeting at a corner make a flower.
@@ -160,7 +162,7 @@ def draw_background(name_end: float, pattern) -> Image.Image:
                 sy = math.cos(angle) * side / (2 * root3)
                 corners = [(px, py), (mx + sx, my + sy), (qx, qy), (mx - sx, my - sy)]
                 corners = [(mx + (x - mx) * .86, my + (y - my) * .86) for x, y in corners]
-                hue = mix(GREEN, CYAN, dice.choice((0, 0, .15, .9)))
+                hue = dice.choice(tile_colours)
                 draw.polygon(corners, fill=mix(ground, hue, dice.uniform(.6, .95)))
 
     # Darken the left side of the banner so the name stays easy to read.

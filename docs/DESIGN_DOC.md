@@ -124,7 +124,7 @@ Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
   time refined-prices last updated that entry. Discord shows that time in each reader's own local time zone.
 - **The picture** (1200 x 600, drawn by `fauna/matcard.py`) shows:
   - a banner with the readable name, the category, and the ticker and market in a box. Behind them are green
-    and cyan diamond tiles, scattered at random, so every card looks a little different;
+    and gold diamond tiles, scattered at random, so every card looks a little different;
   - the 7-day average price, the 7-day volume, and the estimated daily volume with the target production
     under it (10% of the daily volume, two decimals; the 10% is a config value, `target_share`);
   - the 7-day average price on every exchange as a strip, always in the order AI1, CI1, IC1, NC1, CI2, NC2
@@ -358,7 +358,7 @@ separate from the word triggers, and both can react to the same message.
 - **Look:** her profile picture is meant to be a virtual anthropomorphic doe with a glowing green overlay
   (the species may change). Tartarus adds it by hand in the Discord developer portal; nothing in the code.
   The `/mat` embed uses a soft green side colour to match, and its picture is a green and cyan "hologram" with
-  scan-lines, a soft glow and split colours at the edge.
+  gold tiles in the banner, scan-lines, a soft glow and split colours at the edge.
 
 ## 5. Data
 
