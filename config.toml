@@ -1,55 +1,18 @@
-# Fauna settings: TEMPLATE
+# Fauna settings
 #
-# This file is a template, and it is safe to upload to GitHub because it holds no secrets.
-# To use it:
-#   1. Copy this file and name the copy  config.toml  (in the same folder).
-#   2. In config.toml, replace PASTE_TOKEN_HERE with the bot token.
-# config.toml is listed in .gitignore, so it is never uploaded and the token stays on your computer.
+# Every setting and phrase, the same for the test server and ICON. This file is on GitHub, so it must
+# never hold a secret. Two things are kept in files of their own, next to this one:
+#   token.toml    the bot token (secret, never uploaded). Made by copying token.example.toml.
+#   server.toml   the IDs of the server Fauna runs in. Made by copying server.test.toml or
+#                 server.icon.toml.
 #
-# The IDs below are for the TEST server. For the live ICON server, swap in ICON's IDs in config.toml.
+# Change this file on GitHub, then pull and restart Fauna.
 # Lines starting with # are comments. Fauna ignores them.
 
 
 # ---------------------------------------------------------------------------
-# DISCORD CONNECTION
+# PEOPLE
 # ---------------------------------------------------------------------------
-[discord]
-# The bot token. SECRET: only ever put the real one in config.toml, never here and never in chat.
-token = "PASTE_TOKEN_HERE"
-
-# The server (guild) Fauna works in. Her slash commands are registered only here.
-guild_id = 544207942669303809
-
-
-# ---------------------------------------------------------------------------
-# CHANNELS (right-click a channel in Discord > Copy Channel ID)
-# ---------------------------------------------------------------------------
-[channels]
-# Where the welcome post for new members goes.
-welcome = 1579103935057363074
-
-# The rules channel. The welcome post links to it.
-rules = 1579103964291408002
-
-# Where health alerts (failed price pull, stale data, data current again) and the startup and
-# shutdown messages go.
-# Reminder: only moderators can post here, so give Fauna the moderator role or a custom
-# role that lets her post in this channel.
-admin = 1579107452396503040
-
-# Where private reports from members go. This must be a private channel that only moderators can see,
-# never the admin channel above, which everyone can see. Fauna refuses to start if they are the same.
-# Fauna needs View Channel, Send Messages, Embed Links and Mention Everyone in this channel.
-reports = 1585141648738877532
-
-
-# ---------------------------------------------------------------------------
-# ROLES AND PEOPLE
-# ---------------------------------------------------------------------------
-[roles]
-# Members with this role can use the moderator commands.
-moderator = 1579104065642569829
-
 [users]
 # The owner. Only this user can use /faunasay.
 owner = 87596565149028352
@@ -161,18 +124,18 @@ cooldown = "Please wait {seconds} more seconds before using /mat again."
 
 
 # ---------------------------------------------------------------------------
-# PHRASES: the Archive (/arch, /archlist, and for moderators /archadd, /archedit, /archremove)
+# PHRASES: the Archive (/arch, /archlist, and to change it /archadd, /archedit, /archremove)
 # ---------------------------------------------------------------------------
-# The responses themselves are not here: moderators write them in Discord, and Fauna keeps them in
-# data/archive.json.
+# The responses themselves are not here: moderators and Archive editors write them in Discord, and Fauna
+# keeps them in data/archive.json. (The Archive editor role is set in server.toml.)
 [phrases.arch]
 # Command and box descriptions in Discord's command picker (100 characters at most).
 description = "Post a saved response from the archive."
 name_description = "The name of the response"
 list_description = "List the responses in the archive."
-add_description = "Moderators: add a response to the archive."
-edit_description = "Moderators: change a response in the archive."
-remove_description = "Moderators: delete a response from the archive."
+add_description = "Moderators and Archive editors: add a response to the archive."
+edit_description = "Moderators and Archive editors: change a response in the archive."
+remove_description = "Moderators and Archive editors: delete a response from the archive."
 
 # The form behind /archadd and /archedit (45 characters at most each).
 add_title = "Add a response"
@@ -180,7 +143,10 @@ edit_title = "Edit a response"
 name_label = "Name"
 text_label = "Response text"
 
-# What the moderator sees after a change. {name} = the response's name.
+# The reply to anyone who may not change the archive.
+refused = "Sorry, this command is for moderators and Archive editors only."
+
+# What the person sees after a change. {name} = the response's name.
 added = "{name} is now in the archive."
 edited = "{name} is updated."
 removed = "{name} is removed from the archive."
@@ -191,6 +157,10 @@ name_taken = "The archive already has a response with that name. Nothing was sav
 blank = "A response needs a name and a text. Nothing was saved."
 not_saved = "I could not save that change. Please try again."
 post_failed = "I could not post that response."
+
+# The small line under a response that /arch posts. {name} = the person's name in the server.
+submitted_by = "Submitted by {name}"
+edited_by = "Last edited by {name}"
 
 # /archlist
 list_header = "**Archive**"
@@ -338,6 +308,8 @@ description = "Show the credits."
 description = "Show the commands you can use."
 public_header = "**Commands**"
 moderator_header = "**Moderator commands**"
+# Shown to Archive editors who are not moderators.
+editor_header = "**Archive editor commands**"
 # Shown to the owner when they are not also a moderator.
 owner_header = "**Owner command**"
 # How each line looks. {command} = name, {usage} = what to type after it, {description} = below.

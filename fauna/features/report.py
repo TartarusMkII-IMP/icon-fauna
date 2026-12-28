@@ -89,7 +89,7 @@ async def deliver(bot, cards: list[discord.Embed]) -> bool:
     channel = bot.get_channel(channel_id)
     if channel is None:
         log.error("A report could not be delivered: channel %s was not found (check [channels] "
-                  "reports in config.toml and that Fauna can see it).", channel_id)
+                  "reports in server.toml and that Fauna can see it).", channel_id)
         return False
     try:
         await channel.send(

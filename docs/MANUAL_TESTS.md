@@ -9,8 +9,11 @@ For the first time on a new PC, follow `docs/FIRST_RUN.md` step by step instead.
 
 How to run the bot on the PC (PowerShell, from the repo folder, after pulling the branch):
 `uv sync`,
-copy `config.example.toml` to `config.toml`, paste the test bot token into `config.toml`, then
-`uv run python -m fauna`. Only one copy of the bot may run per token. Stop it (Ctrl+C) before running another.
+copy `server.test.toml` to `server.toml` and `token.example.toml` to `token.toml`, paste the test bot token into
+`token.toml`, then `uv run python -m fauna`. Only one copy of the bot may run per token. Stop it (Ctrl+C) before running another.
+
+Some tests ask you to change `config.toml`. That file is on GitHub, so undo your changes when you are done: in
+GitHub Desktop, **Changes** tab, right-click `config.toml`, **Discard changes**.
 
 Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 
@@ -42,7 +45,7 @@ Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 - [ ] B16. Restart the bot: the toggles and the data status are remembered.
 
 ## After step 5: health alerts
-- [ ] B17. Simulate stale data (lower the stale threshold in your `config.toml`): `/mat` adds the stale
+- [ ] B17. Simulate stale data (lower the stale threshold in `config.toml`): `/mat` adds the stale
   warning and one admin notice is posted; restore it and one recovery notice is posted.
 - [ ] B18. Simulate a failed pull (break the source address in `config.toml`): an admin alert is posted
   for every failed pull; restore it.
@@ -72,8 +75,8 @@ Mark each item when done: [ ] not yet, [x] passed, [!] failed (describe).
 
 ## Fauna 1.1
 
-Run these together with B1 to B30, with the test bot in the test server. Edit `config.toml` (not the
-template) and restart Fauna after each edit.
+Run these together with B1 to B30, with the test bot in the test server. Edit `config.toml` on your
+PC and restart Fauna after each edit.
 
 ### Word triggers (step 1)
 - [ ] C1. Following `docs/TRIGGERS_GUIDE.md`, add a text reply to the `fauna` trigger, for example
@@ -99,9 +102,6 @@ template) and restart Fauna after each edit.
 - [ ] C6. On a phone, do C2 again. You should see: the suggestions are readable and can be tapped.
 
 ### `/faunastatus` for everyone (step 3)
-Before these: your `config.toml` needs the new settings from the template. Copy `status = 20` into its
-`[cooldowns]` section and the whole `[phrases.status]` section, and delete the old `/faunastatus` lines
-from `[phrases.admin]`. If anything is missing, Fauna won't start and will list what to add.
 - [ ] C7. As a regular member (no moderator role), run `/faunastatus`. You should see: the same report a
   moderator gets (price data status, newest data, last pull, features), marked "Only you can see this".
 - [ ] C8. As a regular member, run `/faunapull` and `/faunatoggle`. You should see:
@@ -114,9 +114,7 @@ from `[phrases.admin]`. If anything is missing, Fauna won't start and will list 
 
 ## Fauna 1.2
 
-Run these with the test bot in the test server. **Before you start**, your `config.toml` needs one new
-section: copy the whole `[phrases.startstop]` section from the template into it. If it is missing, Fauna
-won't start and will list what to add.
+Run these with the test bot in the test server.
 
 ### Private `/mat` error messages (step 1)
 - [ ] D1. Run `/mat` with a made-up ticker such as `zzz`. You should see: `Unknown ticker. Please try
@@ -162,14 +160,7 @@ Only once she runs on the live server (it can't be tested on Windows):
 Run these with the test bot in the test server. **Before you start:**
 
 1. In PowerShell, run `uv sync` once. It installs the new package that draws the `/mat` picture.
-2. Add the new settings to your `config.toml`, copying them from the template (`config.example.toml`). If
-   anything is missing, Fauna won't start and will list what to add. You need:
-   - in `[channels]`: `reports`;
-   - in `[cooldowns]`: `arch` and `report`;
-   - the whole `[phrases.arch]` and `[phrases.report]` sections;
-   - in `[phrases.mat]`: `text_line` and the lines that start with `card_`;
-   - in `[phrases.help]`: `arch`, `archlist`, `archadd`, `archedit`, `archremove` and `report`.
-3. In the test server, give Fauna the **Attach Files** permission. In the private reports channel, give her
+2. In the test server, give Fauna the **Attach Files** permission. In the private reports channel, give her
    **View Channel, Send Messages, Embed Links** and **Mention Everyone**.
 
 ### Archive (step 1)
@@ -190,7 +181,7 @@ Run these with the test bot in the test server. **Before you start:**
 - [ ] E6. Add a response with the text `Hello @everyone <@&1579104065642569829>` (that number is the test
   moderator role) and post it with `/arch`. You should see: the text appears, and nobody gets a notification.
 - [ ] E7. As a regular member, run `/archadd`, `/archedit` and `/archremove`. You should see:
-  `Sorry, this command is for moderators only.` each time, and no form.
+  `Sorry, this command is for moderators and Archive editors only.` each time, and no form.
 - [ ] E8. Run `/arch` twice within 20 seconds. You should see: the second time,
   `Please wait N more seconds before using /arch again.`, only visible to you.
 - [ ] E9. Run `/faunatoggle archive off`, then try `/arch` and `/archadd`. You should see:
@@ -219,7 +210,7 @@ Send these as a regular member who cannot see the reports channel, and have a mo
   text. Give the permission back.
 - [ ] E18. Run `/faunatoggle report off` as a moderator, then try both ways. You should see:
   `This function is currently disabled.` Switch it on again: both ways work.
-- [ ] E19. In `config.toml`, give `reports` the same ID as `admin` and start Fauna. You should see: she does not
+- [ ] E19. In `server.toml`, give `reports` the same ID as `admin` and start Fauna. You should see: she does not
   start, and explains that the two must be different channels. Put the right ID back.
 
 ### `/mat` picture (step 3)
@@ -238,3 +229,60 @@ Wait 20 seconds between `/mat` commands.
   trades change from week to week. If HCB has been traded on IC1 by then, tell Claude and use another item.)
 - [ ] E26. Check that the suggestions still appear while you type a ticker, and that `/mat zzz` still gives
   `Unknown ticker. Please try again.`, only visible to you.
+
+## Fauna 1.4
+
+Run these with the test bot in the test server.
+
+> **Before you pull this update,** copy your `config.toml` to a folder outside the project. The update replaces
+> it without any warning, and your token and any wording you changed are in it. The steps are in
+> `docs/FIRST_RUN.md`, section 8.
+
+### Separate token and server files (step 1)
+- [ ] F1. Follow `docs/FIRST_RUN.md`, section 8, and start Fauna. You should see: she comes online in the test
+  server as usual, and `/mat rat` works.
+- [ ] F2. Stop her. Rename `token.toml` to `token2.toml` and start her. You should see: `Fauna cannot start.`, and
+  that `token.toml` is missing, with how to make it. Give it its old name back, then do the same with
+  `server.toml`.
+- [ ] F3. With both files in place, look at the **Changes** tab in GitHub Desktop (or run `git status`). You
+  should see: neither `token.toml` nor `server.toml` is listed.
+
+### Names under Archive responses (step 2)
+- [ ] F4. Add a response with `/archadd` and post it with `/arch`. You should see: the response, and under it in
+  small text `Submitted by` with your server name. Nobody is pinged.
+- [ ] F5. Change it with `/archedit` (someone else with the moderator role, if possible) and post it again. You
+  should see: `Submitted by … · Last edited by …`.
+- [ ] F6. Post a response you made before this update. You should see: no names. Edit it and post it again: only
+  `Last edited by …`.
+- [ ] F7. Save a response of nearly 2,000 characters and post it. You should see: the whole response, and the
+  names in a second small message right below it.
+- [ ] F8. Save a response that is only a link to an image, and post it. You should see: the picture still shows.
+  Discord may now also show the link above it. Tell Claude if that bothers you.
+
+### Archive editor role (step 3)
+Before these: make a role in the test server, for example `Archive editor`, and give it to someone who is not a
+moderator. Copy the role's ID. In your `server.toml`, remove the `#` in front of `archive_editor` and put the ID
+there instead of the `0`. Restart Fauna.
+- [ ] F9. As that person, use `/archadd`, `/archedit` and `/archremove`. You should see: all three work, also on a
+  response a moderator made.
+- [ ] F10. As that person, use `/faunapull` and `/faunatoggle`. You should see:
+  `Sorry, this command is for moderators only.`
+- [ ] F11. As that person, use `/faunahelp`. You should see: the normal list, and a second message
+  `Archive editor commands` with only the three commands.
+- [ ] F12. As someone with neither role, use `/archadd`. You should see:
+  `Sorry, this command is for moderators and Archive editors only.`
+
+### MAT emoji reactions (step 4)
+Before these: upload a few emojis to the test server and put their codes in `data/mat_emojis.csv`
+(`docs/TRIGGERS_GUIDE.md`, sections 5 and 9). Normal emojis such as 🐀 work too, so you can use those for some.
+You need six lines with six different emojis for F16.
+- [ ] F13. Start Fauna. You should see, in her window: `MAT emojis loaded:` with the number of lines you filled in.
+- [ ] F14. Say `500 rat`, then `RAT.IC1`, then `500rat`. You should see: the RAT emoji on each message. Say
+  `great operation, rats`. You should see: no MAT emoji.
+- [ ] F15. Say `drinking water`. You should see: the DW emoji.
+- [ ] F16. Say six of your tickers in one message. You should see: five emojis, for the first five, in that order.
+- [ ] F17. Say `fauna, rat please`. You should see: both 👀 and the RAT emoji.
+- [ ] F18. Put a mistake in one line, for example `:rat:` as the emoji, and restart. You should see: an error that
+  names the line. Fauna starts anyway, and the other emojis still work. Repair the line.
+- [ ] F19. Run `/faunatoggle matemojis off` and say `rat`. You should see: nothing. `fauna` still gets its 👀.
+  Switch it on again.

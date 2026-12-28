@@ -17,8 +17,8 @@ from discord import app_commands
 from fauna.features.mat import Cooldown
 
 # Every feature that can be switched on or off, in the order they are listed.
-FEATURES = ("welcome", "mat", "archive", "report", "triggers", "faunasay", "faunacredits",
-            "faunahelp", "pricepull")
+FEATURES = ("welcome", "mat", "archive", "report", "triggers", "matemojis", "faunasay",
+            "faunacredits", "faunahelp", "pricepull")
 
 
 # ---------------------------------------------------------------------------
@@ -44,7 +44,8 @@ def set_feature(state: dict, feature: str, on: bool) -> None:
 async def refuse_if_not_moderator(bot, interaction: discord.Interaction) -> bool:
     """Send the refusal and return True if the person is not a moderator.
 
-    Every moderator command uses this one check, including the ones in arch.py.
+    Both moderator commands use this one check. (The Archive has its own, which also lets Archive
+    editors in: see arch.py.)
     """
     role_ids = [role.id for role in getattr(interaction.user, "roles", [])]
     if is_moderator(role_ids, bot.config["roles"]["moderator"]):

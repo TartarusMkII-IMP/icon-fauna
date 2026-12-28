@@ -1,0 +1,37 @@
+# Fauna server IDs: ICON
+#
+# The IDs of the live ICON server. This file is on GitHub: never put the bot token in it.
+# To run Fauna in this server, copy this file and name the copy  server.toml  (in the same folder).
+# After a change to this file, copy it again: server.toml does not update itself.
+# To find an ID: right-click the server, channel or role in Discord > Copy ID.
+# An ID that is still 0 is not known yet. Fauna will not start until it is filled in.
+
+[discord]
+# The server (guild) Fauna works in. Her commands are registered only here.
+guild_id = 0
+
+[channels]
+# Where the welcome post for new members goes.
+welcome = 1523593036578295870  # #welcome-mat
+
+# The rules channel. The welcome post links to it.
+rules = 1523592383667900446  # #rules
+
+# Where health alerts (failed price pull, stale data, data current again) and the startup and
+# shutdown messages go.
+# Reminder: only moderators can post here, so give Fauna the moderator role or a custom
+# role that lets her post in this channel.
+admin = 1523600334793216070  # #admin-discussion-public
+
+# Where private reports from members go. This must be a private channel that only moderators can see,
+# never the admin channel above, which everyone can see. Fauna refuses to start if they are the same.
+# Fauna needs View Channel, Send Messages, Embed Links and Mention Everyone in this channel.
+reports = 0
+
+[roles]
+# Members with this role can use the moderator commands.
+moderator = 1524648130656731268
+
+# Optional: members with this role can add, edit and remove Archive responses, but cannot use any other
+# moderator command. To use it, remove the # from the line below and put in the role's ID.
+# archive_editor = 0

@@ -16,15 +16,15 @@ Planned features live in the planning doc and the current build brief (section 1
 - This file: what Fauna is and why. Read this first to understand her.
 - `docs/BUILD_BRIEF.md`: the build specification for the current build round. Each round gets a new
   brief that replaces the last; old briefs stay in the Git history.
-- `docs/TRIGGERS_GUIDE.md`: how to add word triggers and replies by hand.
+- `docs/TRIGGERS_GUIDE.md`: how to add word triggers, replies and MAT emojis by hand.
 - `docs/CHANGELOG.md`: every change and decision, newest first. Look there for history and for the
   reasons behind anything in this file.
 - `docs/MANUAL_TESTS.md`: the live checks Tartarus runs on his PC. `docs/FIRST_RUN.md`: the guide for the
   first run on that PC.
-- `config.example.toml`: the settings template, including every phrase Fauna says.
+- `config.toml`: the settings, including every phrase Fauna says.
 
-**Ask Tartarus before modifying this file.** Record changes and decisions in `docs/CHANGELOG.md`, not
-here.
+**Updating this file:** builders update it as part of every build, to describe what was built. For any
+other change, ask Tartarus first. Record changes and decisions in `docs/CHANGELOG.md`, not here.
 
 ---
 
@@ -34,9 +34,9 @@ Fauna is a private Discord bot for the ICON community in the MMO Prosperous Univ
 
 - welcomes new members in the welcome channel,
 - answers `/mat` price and volume lookups with a picture, using a downloaded copy of the refined-prices data,
-- posts ready-made replies that moderators have saved (the Archive),
+- posts ready-made replies that moderators and Archive editors have saved (the Archive),
 - passes private reports from members on to the moderators,
-- reacts to a few trigger words,
+- reacts to a few trigger words, and to the names of MATs (items) with their emoji,
 - lets anyone check the state of her price data (`/faunastatus`),
 - gives moderators commands to pull fresh price data and switch her features on and off,
 - tells the admin channel when she comes online and when she shuts down,
@@ -62,7 +62,7 @@ server; the expected number of users is not known and does not matter.
 | `/mat [ticker] [market]` price lookup (3.2) | slash command | everyone | everyone (failure messages and cooldown notice: only the person) |
 | `/arch [name]` posts a saved response (3.10) | slash command | everyone | everyone (failure messages and cooldown notice: only the person) |
 | `/archlist` (3.10) | slash command | everyone | only the person |
-| `/archadd`, `/archedit`, `/archremove` (3.10) | slash commands | `@moderator` role | only the moderator |
+| `/archadd`, `/archedit`, `/archremove` (3.10) | slash commands | `@moderator` role, or the Archive editor role | only the person |
 | Private reports (3.11) | `/report`, or right-click a message | everyone | moderators, in the private reports channel (confirmation: only the person) |
 | `/faunastatus` (3.3) | slash command | everyone | only the person |
 | `/faunapull`, `/faunatoggle` (3.3) | slash commands | `@moderator` role | only the moderator |
@@ -71,6 +71,7 @@ server; the expected number of users is not known and does not matter.
 | `/faunacredits` (3.6) | slash command | everyone | everyone |
 | `/faunahelp` (3.7) | slash command | everyone (moderators and the owner see more) | only the person |
 | Word triggers (3.8) | any message | automatic | everyone in the channel |
+| MAT emoji reactions (3.12) | any message | automatic | everyone in the channel |
 | Startup and shutdown messages (3.9) | she starts or stops | automatic | everyone who can see the admin channel |
 
 All command names are lowercase because Discord requires it. Everything people
@@ -176,7 +177,7 @@ ephemeral (only the moderator sees them).
   moderators together, because the download is shared. It still works while the scheduled pull is
   switched off, so moderators can always pull by hand.
 - **`/faunatoggle [feature] [on/off]`:** the feature is picked from a dropdown: `welcome`, `mat`,
-  `archive`, `report`, `triggers`, `faunasay`, `faunacredits`, `faunahelp`, `pricepull`. Replies e.g. `welcome is now off.`
+  `archive`, `report`, `triggers`, `matemojis`, `faunasay`, `faunacredits`, `faunahelp`, `pricepull`. Replies e.g. `welcome is now off.`
   Switches are saved and survive a restart. Every feature starts switched on.
   - Switching off `pricepull` stops the scheduled 6-hourly downloads, and with them the failed-pull
     alerts.
@@ -224,6 +225,8 @@ Anyone can run it. All replies are ephemeral.
 - **Moderators** also get a second, separate message, `Moderator commands`: the public commands plus
   `/faunapull`, `/faunatoggle`, `/archadd`, `/archedit` and `/archremove`. It is sent as a follow-up, so it never replaces the
   first.
+- **Archive editors** who are not moderators get a second message, `Archive editor commands`, with only
+  `/archadd`, `/archedit` and `/archremove`.
 - **The owner** also sees `/faunasay`: in the moderator message if he is a moderator, otherwise in a
   short `Owner command` message of its own.
 - The lists come from one table in the code (`fauna/features/help.py`), so a new command means one new
@@ -273,24 +276,34 @@ have no on/off switch, and their wording is in `[phrases.startstop]`.
 
 ### 3.10 The Archive
 
-Moderators save ready-made replies from inside Discord, and anyone can have Fauna post one. This is separate
+Moderators and Archive editors save ready-made replies from inside Discord, and anyone can have Fauna post one. This is separate
 from the word triggers (`fauna/features/arch.py`).
 
 - **`/arch [name]`** (everyone): posts that response publicly. It can ping nobody, whatever it contains.
   Cooldown: 20 seconds per person (`[cooldowns] arch`); an unknown name also starts it.
 - **`/archlist`** (everyone): the names of all responses in alphabetical order, in more than one message if
   needed. Only the person who asked sees it.
-- **`/archadd`** and **`/archedit [name]`** (moderators): a form with a name (at most 50 characters) and a text
+- **`/archadd`** and **`/archedit [name]`** (moderators and Archive editors): a form with a name (at most 50 characters) and a text
   (at most 2,000). Editing can also change the name.
-- **`/archremove [name]`** (moderators): deletes a response.
-- Any moderator can change or remove any response. Changes work right away, without a restart.
+- **`/archremove [name]`** (moderators and Archive editors): deletes a response.
+- **Archive editors** have an optional second role (`[roles] archive_editor` in `server.toml`), for trusted
+  members who are not moderators. It gives them these three commands and nothing else that is for moderators.
+  Without the setting, only moderators can change the Archive. Anyone else gets
+  `Sorry, this command is for moderators and Archive editors only.`
+- **Names under a response:** `/arch` adds a line in Discord's small subtext, such as
+  `Submitted by Ana · Last edited by Ben`. The submitter never changes; the last editor appears after the first
+  edit. They are the names people use in the server now, or the saved ones if they have left. If the line does
+  not fit within 2,000 characters, it goes in a second message. It is a normal message, not an embed, so images
+  and link previews still show. Older responses have no names until they are edited.
+- Anyone who can change the Archive can change or remove any response. Changes work right away, without a restart.
 - Capitals are ignored when looking up a name, and two responses cannot share one.
 - **Suggestions while typing** a name work like `/mat`'s, but an empty box already shows the first 25 names.
-- If a form cannot be saved (for example because the name is taken), the moderator is told why and gets the
-  typed text back in a private message. The role is checked again when the form is sent. If two moderators
+- If a form cannot be saved (for example because the name is taken), the person is told why and gets the
+  typed text back in a private message. The role is checked again when the form is sent. If two people
   edit the same response at once, the last one wins.
 - The switch `archive` turns all five off; the responses are kept.
-- **Storage:** `data/archive.json`, names and texts only. If that file is damaged, Fauna refuses to start and
+- **Storage:** `data/archive.json`: each response's name and text, and the Discord ID and server name of its
+  submitter and last editor. If that file is damaged, Fauna refuses to start and
   explains why, because starting with an empty Archive would overwrite the moderators' work.
 
 ### 3.11 Private reports
@@ -315,6 +328,24 @@ A member tells the moderators something without anyone else in the server notici
 - **The reports channel must not be the admin channel,** which everyone can see. Fauna refuses to start if both
   have the same ID.
 - The switch `report` turns both ways off. A form that is already open can still be sent.
+
+### 3.12 MAT emoji reactions
+
+When a message names a MAT, Fauna reacts with that MAT's emoji (`fauna/features/matemojis.py`). This is
+separate from the word triggers, and both can react to the same message.
+
+- **The list** is `data/mat_emojis.csv`, which Tartarus edits by hand: one line per MAT, with its triggers (the
+  ticker and any common names, separated by semicolons) and its emoji. It is on GitHub. Fauna reads it when she
+  starts.
+- **Matching:** a trigger has to stand on its own, in any capitals. There may be no letter directly before it,
+  and no letter or number directly after it. "500 rat", "RAT.IC1" and "500rat" match; "great" and "rats" do not.
+- **Tickers that are everyday words** (such as SUN) are best listed by their common name only.
+- At most 5 MAT emojis per message, in the order the MATs appear, each one once. There is no cooldown.
+- Bots are ignored, and nothing from the message is stored.
+- **Mistakes in the file** never stop her: a line she cannot read is skipped and noted in the error log. A line
+  without an emoji does nothing yet. At start-up she says how many MATs have an emoji and how many do not.
+- **Emoji:** a server emoji (it only works if Fauna is in that server) or a normal one.
+- The switch is `matemojis`.
 
 ## 4. Fauna's voice and look
 
@@ -380,15 +411,16 @@ refined-prices has tickers only, so readable names come from `data/materials.csv
   Links and Mention Everyone; the last one makes sure the moderator role is really notified). Which roles give her those is Tartarus's call, made by hand in each server.
 - **Gateway intents:** server information and messages, plus two privileged ones that must be switched on
   in the developer portal: **Server Members** (to see people join) and **Message Content** (to read
-  messages for word triggers). Discord only requires approval for these at 100+ servers.
+  messages for word triggers and MAT emojis). Discord only requires approval for these at 100+ servers.
 - **Role hierarchy:** not a concern, because Fauna manages no roles and changes no nicknames.
 - **Commands** (slash commands and the right-click one) are registered to the one server only ("guild-scoped"), so changes show up at once.
-  The server ID is in config, so switching between the test server and ICON is a config edit.
+  The server ID is in `server.toml`, so switching between the test server and ICON means copying the other
+  server file.
 - **Mentions:** by default nothing Fauna posts can ping anyone. Only the welcome post (the new member),
   private reports (the moderator role), `/faunasay` (as typed) and word-trigger replies that use `{user}` (the message's author) are
   allowed to.
 
-**IDs.** These live in `config.toml`; the template holds the test server's.
+**IDs.** The server's IDs live in `server.test.toml` and `server.icon.toml`; the owner's is in `config.toml`.
 
 | Setting | ICON (live) | Test server |
 |---|---|---|
@@ -398,6 +430,7 @@ refined-prices has tickers only, so readable names come from `data/materials.csv
 | Admin/alerts channel | 1523600334793216070 (#admin-discussion-public) | 1579107452396503040 |
 | Private reports channel | not recorded yet (section 15) | 1585141648738877532 |
 | Moderator role | 1524648130656731268 | 1579104065642569829 |
+| Archive editor role (optional) | not set | not set |
 | Owner user | 87596565149028352 | 87596565149028352 |
 | ICON logo emoji | 1526856504924307567 (lives in the ICON server) | same |
 
@@ -410,13 +443,15 @@ keeps:
 - `data/prices.json`: the price copy.
 - `data/state.json`: the status flag, the last download's time and result, each feature's on/off switch,
   whether the stale notice was already posted, and whether she is running (to notice an unexpected stop).
-- `data/archive.json`: the Archive, each saved response's name and text. It does not say who wrote it.
+- `data/archive.json`: the Archive, each saved response's name and text, and the Discord ID and server name of
+  the person who submitted it and the person who last edited it.
 - `logs/errors.log`: errors only, kept forever (no rotation). Never the token, never member information.
 - In memory only, lost on restart: the cooldown timers (they hold a user or channel ID briefly and forget
   it when the cooldown ends).
 
 Today she does not store message content, member lists, names of people she welcomed or answered, reports, or
-command history. (Reports exist only as posts in the private reports channel on Discord.) Because nothing per-person is kept, there is nothing to delete or export for a member.
+command history. (Reports exist only as posts in the private reports channel on Discord.) The names in the Archive are the only thing
+she keeps about a person. They go away when the response is removed, or can be taken out of the file by hand.
 
 None of these files are uploaded to GitHub (they are in `.gitignore`).
 
@@ -434,19 +469,25 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
   ```
   fauna/__main__.py      starts Fauna, with plain-language start-up checks
   fauna/bot.py           the Discord connection; plugs in each feature; runs the price download
-  fauna/config.py        loads and checks config.toml
+  fauna/config.py        loads and checks config.toml, server.toml and token.toml
   fauna/prices.py        download, status flag, lookups, the 10% math
   fauna/names.py         loads materials.csv
   fauna/state.py         reads and writes data/state.json
   fauna/matcard.py       draws the picture that /mat answers with
   fauna/fonts/           the lettering in that picture, with its licence (committed)
-  fauna/features/        one file per feature: welcome, mat, arch, report, admin, status, alerts, startstop, say, credits, help, triggers
+  fauna/features/        one file per feature: welcome, mat, arch, report, admin, status, alerts, startstop, say, credits, help, triggers, matemojis
   tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
   data/materials.csv     item names (committed)
+  data/mat_emojis.csv    which emoji belongs to which MAT; Tartarus edits it by hand (committed)
   data/CREDITS.md        data credits (committed)
   pyproject.toml         the Python version and packages Fauna needs
   uv.lock                exact version of every package (written by uv, never by hand)
-  config.example.toml    settings template (committed, no secrets)
+  config.toml            every setting and phrase, the same for both servers (committed, no secrets)
+  server.test.toml       the test server's IDs (committed)
+  server.icon.toml       ICON's IDs (committed)
+  server.toml            a copy of one of those two: the server Fauna runs in (never committed)
+  token.example.toml     shows what token.toml looks like (committed, placeholder only)
+  token.toml             the bot token (never committed)
   docs/                  brief, change log, manual tests, guides
   ```
 
@@ -456,27 +497,34 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
 - **Testable by design:** every feature file has plain functions that make the decisions (no Discord
   inside) and a small Discord part that gathers inputs and sends the result. That is what lets the cloud
   tests check almost everything without connecting to Discord.
-- **Settings (`config.toml`):** one file, edited by hand, in labeled sections: `[discord]` (token, server
-  ID), `[channels]`, `[roles]`, `[users]`, `[prices]` (source, pull interval, stale limit, default market,
-  target share), `[cooldowns]`, `[credits]`, `[phrases.*]` (all wording, per feature), and `[[triggers]]`
-  at the end. Changes take effect after a restart. Settings, IDs, cooldowns, thresholds, phrases and the
+- **Settings are split over three files, by purpose:**
+  - `config.toml`, on GitHub: everything that is the same for both servers, in labeled sections: `[users]`,
+    `[prices]` (source, pull interval, stale limit, default market, target share), `[cooldowns]`, `[credits]`,
+    `[phrases.*]` (all wording, per feature), and `[[triggers]]` at the end.
+  - `server.toml`, not on GitHub: the server's IDs (`[discord]`, `[channels]`, `[roles]`). It is a copy of
+    `server.test.toml` or `server.icon.toml`, which are on GitHub, and decides which server she runs in.
+  - `token.toml`, not on GitHub: the bot token.
+- Each section belongs in one file only, so two files can never disagree. Changes take effect after a restart. Settings, IDs, cooldowns, thresholds, phrases and the
   credits text are never hard-coded.
 - **Config check at start-up:** Fauna lists every missing or wrong setting at once in plain words and
-  stops. She also explains, and stops, if the token is still the placeholder, Discord rejects it, the
+  stops. That includes a file that is missing or damaged, an ID that is still the placeholder `0`, a section in
+  the wrong file, and a token in a file that goes to GitHub. She also explains, and stops, if the token is still the placeholder, Discord rejects it, the
   intents are off, Discord cannot be reached, or she cannot register her commands in the server.
 - **Errors:** anything that fails while running (a post, a download, a reaction) is logged and never
   crashes her.
 
 ## 9. Security
 
-- **The bot token is a secret.** It lives only in `config.toml` on the machine that runs Fauna, which is
+- **The bot token is a secret.** It lives only in `token.toml` on the machine that runs Fauna, which is
   never uploaded. It is never in code, commits, logs, error messages or chat, and Claude never sees it.
   The test bot and the live bot have separate tokens.
 - If a token leaks: reset it in the Discord developer portal (Bot page > Reset Token) and put the new one
-  in `config.toml`.
-- **How the token gets in:** Tartarus copies `config.example.toml` to make `config.toml` and pastes the
+  in `token.toml`.
+- **How the token gets in:** Tartarus copies `token.example.toml` to make `token.toml` and pastes the
   token into it himself. Claude and other agents never see or handle it; in the cloud sandbox,
-  `config.toml` keeps the placeholder.
+  `token.toml` keeps the placeholder.
+- **`config.toml` is on GitHub, so it must never hold a secret.** Fauna refuses to start if she finds a token in
+  it, in a server file or in the example file. No message of hers ever shows the token.
 - No other keys are needed: refined-prices is a public file.
 - The GitHub repository is private.
 - Access: only Tartarus has the developer portal, the GitHub repository and the machine Fauna runs on.
@@ -506,8 +554,8 @@ language and runs the cloud tests; Tartarus checks the behavior himself with the
   continue away from the PC. Live testing on Tartarus's Windows PC.
 - **Live hosting:** server space offered by a friend, who will set up a shell login for deploying and
   editing. Meant to run 24/7. The details are open (section 15).
-- **Going live in ICON:** make a `config.toml` on the server with the live bot's token and ICON's IDs
-  (section 6), invite the live bot with the same permissions, give it the permissions it needs (section 6), and adjust Carl-bot's existing welcome message so new members are not welcomed twice.
+- **Going live in ICON:** on the server, copy `server.icon.toml` to `server.toml` (with every ID filled in, section 6)
+  and make a `token.toml` with the live bot's token, put ICON's emoji codes in `data/mat_emojis.csv`, invite the live bot with the same permissions, give it the permissions it needs (section 6), and adjust Carl-bot's existing welcome message so new members are not welcomed twice.
 - **Rollback:** the code is on GitHub, so a broken update can be undone by going back to an earlier
   version.
 - **Health checks:** no outside monitoring. Tartarus checks that Fauna shows as online and answers. A
@@ -546,7 +594,7 @@ Likelihood and impact are first-pass estimates for Tartarus to adjust.
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Token leak | Low | High: someone could act as Fauna | Token only in `config.toml`, never on GitHub or in chat; private repo; reset it in the developer portal if it leaks |
+| Token leak | Low | High: someone could act as Fauna | Token only in `token.toml`, never on GitHub or in chat; Fauna refuses to start if it is in another settings file; private repo; reset it in the developer portal if it leaks |
 | Fauna's roles give her more than her code needs | Low | Medium | Tartarus chooses her roles by hand in each server; her code only uses the permissions in section 6 |
 | refined-prices stops updating, changes format, or goes away | Medium | High: /mat has no fresh data | Last good copy stays in use; stale warning and admin alerts; a broken download is rejected; "Failed lookup" names what is missing; ask razenpok. Switching to FIO would need a redesign |
 | Discord API or policy change | Low | Medium | Pinned versions; only slash commands and one right-click command; no DMs; upgrade one library at a time with the tests |
@@ -568,7 +616,7 @@ These are not settled yet. Each says when it needs an answer.
 
 **Before going live in ICON**
 
-2. **ICON's server (guild) ID** is not recorded anywhere yet. It is needed in the live `config.toml`. So is the
+2. **ICON's server (guild) ID** is not recorded anywhere yet. It is needed in `server.icon.toml`. So is the
    ID of **ICON's private reports channel**.
 3. **The friend's server:** its operating system, how Tartarus logs in, how Fauna is installed and
    started there, and what restarts her after a crash or a reboot.
@@ -576,10 +624,11 @@ These are not settled yet. Each says when it needs an answer.
 5. **Welcome text:** a placeholder for now; Tartarus edits it by hand at deployment.
 6. **Credits text:** the current text is a placeholder for Tartarus to rewrite.
 7. **Profile picture:** still to be made and added by hand.
+8. **ICON's MAT emoji codes** for `data/mat_emojis.csv`. The test server's emojis have other codes.
 
 **Whenever convenient**
 
-8. **Trigger text replies:** the feature is built, but there is no wording yet.
+9. **Trigger text replies:** the feature is built, but there is no wording yet.
 
 ## 16. Later plans
 
@@ -587,12 +636,12 @@ These are not settled yet. Each says when it needs an answer.
   work on together.
 - **Build brief:** each round's brief is written from the planning doc and goes in the repo as
   `docs/BUILD_BRIEF.md`. It replaces the previous brief; old briefs stay in the Git history.
-- When a step is built, the builder asks Tartarus before updating this file to describe it.
+- Updating this file is part of every build. The request to start a build is the permission for it.
 
 ## 17. History and decisions
 
 All changes and decisions, with their reasons, are recorded only in `docs/CHANGELOG.md`. Look there for
 more context.
 
-**Ask Tartarus before modifying this file.** Record changes and decisions in `docs/CHANGELOG.md`, not
-here.
+**Updating this file:** builders update it as part of every build, to describe what was built. For any
+other change, ask Tartarus first. Record changes and decisions in `docs/CHANGELOG.md`, not here.
