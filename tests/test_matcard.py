@@ -1,6 +1,7 @@
 """Tests for the /mat picture: strip lengths and colours, text that fits, and the finished PNG."""
 
 import io
+import random
 from dataclasses import replace
 from pathlib import Path
 
@@ -125,6 +126,50 @@ def test_banner_tiles_are_green_and_gold_not_cyan():
     assert any(red > green > 2 * blue for red, green, blue in bright)  # gold
     assert any(green > 1.5 * red for red, green, blue in bright)       # green
     assert not any(blue > .9 * green for red, green, blue in bright)   # cyan
+
+
+def average(image, box):
+    """The average colour of a part of a picture."""
+    return image.convert("RGB").crop(box).resize((1, 1), Image.BOX).getpixel((0, 0))
+
+
+@pytest.mark.parametrize("pattern", range(5))
+def test_blue_light_rises_from_the_bottom(pattern):
+    """Between the strips and the prices there are no words, so only the light shows there."""
+    image = picture(pattern=pattern)
+    bottom, top = average(image, (200, 556, 960, 580)), average(image, (985, 182, 1140, 196))
+    assert bottom[2] > bottom[1] > bottom[0]    # blue
+    assert bottom[2] > 2 * top[2]               # and much brighter than near the banner
+
+
+def test_the_light_is_different_on_every_card():
+    lights = {matcard.make_light(random.Random(seed)).tobytes() for seed in range(5)}
+    assert len(lights) == 5
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_streaks_and_sparks_stay_away_from_the_numbers(seed):
+    """Without light there are no specks, so anything left on a black picture is a streak or spark."""
+    dark = Image.new("L", (matcard.WIDTH // matcard.SOFT, matcard.HEIGHT // matcard.SOFT))
+    black = Image.new("RGB", (matcard.WIDTH, matcard.HEIGHT))
+    left, top, right, _ = matcard.add_noise(black, dark, random.Random(seed)).getbbox()
+    assert left > 130 and top > 340 and right < 980
+
+
+@pytest.mark.parametrize("pattern", range(10))
+def test_the_faintest_words_stay_readable(pattern):
+    """The bottom right "no trades" is the hardest to read. 4.5 is the usual minimum for contrast."""
+    def brightness(pixel):
+        parts = [value / 255 for value in pixel]
+        parts = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in parts]
+        return .2126 * parts[0] + .7152 * parts[1] + .0722 * parts[2]
+
+    data = replace(RAT, prices=RAT.prices | {"NC2": None})
+    words = picture(data, pattern).convert("RGB").crop((1040, 528, 1146, 552))
+    levels = sorted(brightness(words.getpixel((x, y)))
+                    for x in range(words.width) for y in range(words.height))
+    letters, behind = levels[int(len(levels) * .95)], levels[int(len(levels) * .35)]
+    assert (letters + .05) / (behind + .05) > 4.5
 
 
 def test_unusual_items_can_be_drawn():
