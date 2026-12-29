@@ -133,7 +133,11 @@ Examples: `/mat rat` (uses IC1) and `/mat rat nc1`.
     an empty strip and says `no trades`.
   - The exchange asked for has a thicker strip. IC1, ICON's home, is gold with an ear of wheat when it is the
     one asked for; any other is cyan. This does not depend on the default market.
-- **How it is sent:** Discord shows "thinking" while the picture is drawn (about 0.3 seconds in the cloud).
+  - Behind the words, a blue light rises from the bottom, as if a projector stood below the card: a glow and
+    beams, with fine noise, faint streaks and small sparks. It is random on every card, like the tiles. It is
+    dimmer behind the words, and streaks and sparks stay away from the numbers, because a spark could be
+    read as a decimal point.
+- **How it is sent:** Discord shows "thinking" while the picture is drawn (about 0.4 seconds in the cloud).
   Pictures are drawn one at a time, outside the main program so that nothing else waits, and are never saved.
 - **The plain card** is sent instead when the item has no trades on the market asked for, or when the picture
   cannot be drawn or sent (that also goes in the error log). It has the same warning and footer, and:
@@ -358,7 +362,8 @@ separate from the word triggers, and both can react to the same message.
 - **Look:** her profile picture is meant to be a virtual anthropomorphic doe with a glowing green overlay
   (the species may change). Tartarus adds it by hand in the Discord developer portal; nothing in the code.
   The `/mat` embed uses a soft green side colour to match, and its picture is a green and cyan "hologram" with
-  gold tiles in the banner, scan-lines, a soft glow and split colours at the edge.
+  gold tiles in the banner, blue projector light from below, scan-lines, a soft glow and split colours at the
+  edge.
 
 ## 5. Data
 

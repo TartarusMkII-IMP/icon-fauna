@@ -38,6 +38,15 @@ MINT, GREEN, CYAN = (226, 255, 240), (61, 220, 132), (84, 232, 240)
 DIM, GOLD, PALE_GOLD = (150, 205, 185), (255, 200, 72), (255, 232, 160)
 CATEGORY, STRAW = (176, 230, 210), (255, 214, 110)
 
+# The hologram light that rises from the bottom. It is blurry, so it is worked out at a quarter of the
+# final size, which is much faster. To make it brighter or dimmer, change the three strengths together.
+SOFT = 4
+DEEP_BLUE, PALE_BLUE = (14, 92, 255), (70, 185, 255)  # where the light is faint, and where it is bright
+GLOW_BEHIND = .528  # strength of the light behind the words and strips
+GLOW_OVER = .056    # strength of the thin haze over everything
+GRAIN = 27          # strength of the specks of noise
+STREAKS, SPARKS = 5, 45  # how many faint lines, and how many tiny dots of light
+
 
 @dataclass
 class CardData:
@@ -176,6 +185,101 @@ def draw_background(name_end: float, pattern) -> Image.Image:
     return img.convert("RGBA")
 
 
+def fade_up(brightness) -> Image.Image:
+    """A soft-size layer whose brightness depends only on the height.
+
+    brightness: a function that gets the height (0 = top, 1 = bottom) and gives 0 to 255.
+    """
+    width, height = WIDTH // SOFT, HEIGHT // SOFT
+    column = Image.new("L", (1, height))
+    for y in range(height):
+        column.putpixel((0, y), max(0, min(255, int(brightness(y / height)))))
+    return column.resize((width, height))
+
+
+def make_light(dice: random.Random) -> Image.Image:
+    """How bright the hologram light is at each point (0 to 255), at the soft size.
+
+    As if a projector stood below the card: a glow along the bottom, and beams that fan out upwards.
+    dice: decides the shape of the glow and where the beams go.
+    """
+    width, height = WIDTH // SOFT, HEIGHT // SOFT
+    size = (width, height)
+    # The glow: a few soft hills of light at random places, on top of an even wash.
+    hills = Image.new("L", size)
+    ImageDraw.Draw(hills).rectangle((0, height - 12, width, height), fill=150)
+    for _ in range(dice.randint(4, 6)):
+        x, rx, ry = dice.uniform(0, width), dice.uniform(28, 75), dice.uniform(28, 85)
+        hill = Image.new("L", size)
+        ImageDraw.Draw(hill).ellipse((x - rx, height - ry, x + rx, height + ry),
+                                     fill=dice.randint(70, 150))
+        hills = ImageChops.add(hills, hill)
+    hills = hills.filter(ImageFilter.GaussianBlur(15)).point(lambda value: int(value * .6))
+    light = ImageChops.add(hills, fade_up(lambda y: 170 * max(0, (y - .25) / .75) ** 2.2))
+
+    # The beams: long thin triangles from one point below the card, fading out on the way up.
+    start_x, start_y = width * dice.uniform(.3, .7), height * 1.55
+    beams = Image.new("L", size)
+    for _ in range(dice.randint(11, 16)):
+        x, half = dice.uniform(-.35, 1.35) * width, dice.uniform(1.5, 11)
+        beam = Image.new("L", size)
+        ImageDraw.Draw(beam).polygon(
+            [(start_x - 1, start_y), (x - half, 0), (x + half, 0), (start_x + 1, start_y)],
+            fill=dice.randint(45, 150))
+        beams = ImageChops.add(beams, beam)
+    fade = fade_up(lambda y: 306 * max(0, (y - .27) / .73) ** 1.1)
+    light = ImageChops.add(
+        light, ImageChops.multiply(beams.filter(ImageFilter.GaussianBlur(1.3)), fade))
+
+    # Soften the brightest spots, then dim the light behind words, so they stay easy to read.
+    light = light.point(lambda value: int(235 * (1 - math.exp(-value / 130))))
+    calm = Image.new("L", size, 255)
+    draw = ImageDraw.Draw(calm)
+    draw.rectangle((0, 84, 30, height), fill=105)       # the exchange codes
+    draw.rectangle((250, 84, width, height), fill=105)  # the prices
+    draw.rectangle((0, 0, width, 78), fill=150)         # the three numbers
+    light = ImageChops.multiply(light, calm.filter(ImageFilter.GaussianBlur(9)))
+    # A bright line along the very bottom, below the last words.
+    return ImageChops.add(light, fade_up(lambda y: 150 * max(0, (y * 150 - 136) / 14) ** 1.2))
+
+
+def shine(img, light, strength: float) -> Image.Image:
+    """Add the hologram light to a picture of any size, in blue."""
+    bands = [light.point([int(strength * value / 255 * (deep + (pale - deep) * value / 255))
+                          for value in range(256)])
+             for deep, pale in zip(DEEP_BLUE, PALE_BLUE)]
+    blue = Image.merge("RGB", bands).resize(img.size, Image.BICUBIC)
+    return ImageChops.screen(img.convert("RGB"), blue)
+
+
+def add_noise(img, light, dice: random.Random) -> Image.Image:
+    """Lay the hologram's noise over the final-size picture: specks, faint streaks and sparks.
+
+    The specks only show where there is light. Streaks and sparks stay between the exchange codes and
+    the prices, because a spark next to a number could be read as a decimal point.
+    """
+    # Specks of 2 x 2 pixels. Low random values are left out, so that there are gaps between them.
+    specks = Image.frombytes("L", (WIDTH // 2, HEIGHT // 2), dice.randbytes(WIDTH * HEIGHT // 4))
+    specks = specks.point([0 if value < 150 else GRAIN * (1 + (value - 150) // 36) // 3
+                           for value in range(256)]).resize((WIDTH, HEIGHT), Image.NEAREST)
+    where = light.resize((WIDTH, HEIGHT), Image.BICUBIC).point(lambda value: min(255, int(value * 1.7)))
+    specks = ImageChops.multiply(specks, where)
+    noise = Image.merge("RGB", [specks.point(lambda value, part=part: int(value * part))
+                                for part in (.45, .8, 1)])
+    draw = ImageDraw.Draw(noise)
+    black, top, bottom = (0, 0, 0), 350, HEIGHT - 20
+    for _ in range(STREAKS):
+        y, length = dice.randint(top, bottom), dice.randint(60, 420)
+        x = dice.randint(STRIP_LEFT, STRIP_RIGHT - length)
+        draw.rectangle((x, y, x + length, y + 1), fill=mix(black, PALE_BLUE, dice.uniform(.12, .3)))
+    for _ in range(SPARKS):  # most of them near the bottom
+        y, radius = max(top, bottom - abs(dice.gauss(0, 120))), dice.choice((1, 1, 1.5, 2))
+        x = dice.uniform(STRIP_LEFT, STRIP_RIGHT)
+        draw.ellipse((x - radius, y - radius, x + radius, y + radius),
+                     fill=mix(black, PALE_BLUE, dice.uniform(.3, .8)))
+    return ImageChops.screen(img, noise)
+
+
 def draw_text(img, x, y, words, weight, size, colour, anchor="ls") -> None:
     """Write words. `anchor` says which point of the words sits at x, y ("ls" = left end, on the line)."""
     ImageDraw.Draw(img).text((x * SCALE, y * SCALE), words, font=load_font(weight, size),
@@ -299,9 +403,13 @@ def draw_strips(img, data: CardData) -> None:
         y += height + 5
 
 
-def finish(img) -> Image.Image:
-    """Shrink to the final size, then add the glow, the scan-lines and the split-colour edge."""
+def finish(img, light, dice: random.Random) -> Image.Image:
+    """Shrink to the final size, then add the haze, noise, glow, scan-lines and split-colour edge.
+
+    light: from make_light(). dice: decides where the noise goes.
+    """
     small = img.convert("RGB").resize((WIDTH, HEIGHT), Image.LANCZOS)
+    small = add_noise(shine(small, light, GLOW_OVER), light, dice)
     glow = small.filter(ImageFilter.GaussianBlur(7)).point(lambda value: int(value * .22))
     out = ImageChops.screen(small, glow)
     lines = Image.new("L", (WIDTH, HEIGHT), 255)
@@ -347,11 +455,15 @@ def finish(img) -> Image.Image:
 def draw_card(data: CardData, pattern=None) -> bytes:
     """Draw the whole card and return it as a PNG file, in memory.
 
-    pattern: picks the scatter of the banner's tiles. Left out, every card gets a new random one
-             (Tartarus's choice). A fixed value always gives the same picture, which tests use.
+    pattern: picks the scatter of the banner's tiles, the hologram light and its noise. Left out,
+             every card gets new random ones (Tartarus's choice). A fixed value always gives the
+             same picture, which tests use.
     """
     name_end = SIDE + text_width(data.name, BOLD, fit(data.name, BOLD, 62, name_room(data)))
-    img = draw_background(name_end, pattern)
+    dice = random.Random(pattern)
+    light = make_light(dice)
+    # The light goes on before the words and strips, so it shines behind them.
+    img = shine(draw_background(name_end, pattern), light, GLOW_BEHIND).convert("RGBA")
     draw_banner_text(img, data)
     draw_numbers(img, data)
     draw_strips(img, data)
@@ -360,5 +472,5 @@ def draw_card(data: CardData, pattern=None) -> bytes:
         big((EDGE, EDGE, WIDTH - EDGE, HEIGHT - EDGE)), 30 * SCALE, outline=(190, 250, 240),
         width=5 * SCALE)
     file = io.BytesIO()
-    finish(img).save(file, "PNG")
+    finish(img, light, dice).save(file, "PNG")
     return file.getvalue()
