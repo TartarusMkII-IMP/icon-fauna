@@ -19,16 +19,19 @@ Open `docs/MANUAL_TESTS.md` (the live checks Tartarus runs himself) when you add
 If the most recent build brief and the design doc disagree, the brief wins. If unsure, ask Tartarus.
 
 ## Hard rules (never break these)
-- **The bot token is a secret.** It lives only in `token.toml`, which is git-ignored. Never put a token
-  in code, commits, logs, error messages, comments or chat, and never ask Tartarus for it. He pastes it
-  into his own `token.toml` on his PC; agents never see or handle it.
+- **The bot token is private.** It lives only in `token.toml` on Tartarus's PC, which is git-ignored and not
+  in the repo. He fills that file in by hand, so agents have no need to open it, edit it or ask for the
+  token. It is OK if an agent happens to see the token, as long as it never ends up anywhere public or
+  shared: not in code, comments, commits, pull requests, logs, error messages or Discord.
 - **Never commit `token.toml`, `server.toml`, `data/prices.json`, `data/state.json`, `data/archive.json`, or
   anything in `logs/`.** `config.toml` is committed, so it must never hold a secret.
 - **`config.toml` holds Tartarus's own wording.** Add the new settings a feature needs freely, but ask him
   before changing anything that is already there.
 - **Do not invent item names.** `data/materials.csv` is the source of truth and Tartarus owns it.
   If it is missing or has the wrong columns, stop and ask him for it.
-- **Never run the live bot.** Tartarus runs it on his PC with the test token.
+- **Never run Fauna in the ICON server.** Tartarus does that himself. On his PC, an agent may start her in
+  the test server if he says yes first, `server.toml` is identical to `server.test.toml`, and she is not
+  already running. Stop her again afterwards.
 
 ## How to work with Tartarus
 - Ask before: installing packages, deleting files, or changing the folder layout (below). Reading files
@@ -63,8 +66,8 @@ change is in a pull request, a link to it (the link does not count toward the 10
 - Never make a change sound bigger or smaller than it was. If nothing changed, add no line.
 
 ## Testing
-- You work in a cloud sandbox with no bot token. It may not be able to reach Discord or the price source;
-  if a connection is blocked, say so plainly and stop. Do not try to get around the network limits.
+- You are not meant to have a bot token, and that is OK. You may not be able to reach Discord or the price
+  source; if a connection is blocked, say so plainly and stop. Do not try to get around the network limits.
 - Check everything you can without Discord: automated tests with sample data and fake objects, and a
   start-up run (Part A of each step in the brief). Keep the logic in plain functions, apart from the
   Discord calls, so this is possible. The data-logic tests do not need a connection.
@@ -78,9 +81,11 @@ change is in a pull request, a link to it (the link does not count toward the 10
 
 ## Commands (cloud sandbox: Linux, starts fresh from the GitHub repo)
 - Set up once per session: `uv sync` (makes `.venv` and installs the exact versions in `uv.lock`)
-- Create the two private files: `cp server.test.toml server.toml` and `cp token.example.toml token.toml`.
-  Keep the placeholder token. (Git-ignored files do not exist in a fresh session.)
-- Start-up run: `uv run python -m fauna` (with the placeholder token it runs its checks and stops).
+- Create the two private files if they are missing: `cp -n server.test.toml server.toml` and
+  `cp -n token.example.toml token.toml`. Keep the placeholder token. (Git-ignored files do not exist in a
+  fresh session.) Never overwrite existing ones: on Tartarus's PC they hold his real settings.
+- Start-up run: `uv run python -m fauna`. With the placeholder token it runs its checks and stops. With a
+  real token it connects to Discord, so follow the hard rule above first.
 - Run the tests: `uv run python -m pytest`
 
 ## Folder layout
