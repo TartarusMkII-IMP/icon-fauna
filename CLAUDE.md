@@ -30,8 +30,8 @@ If the most recent build brief and the design doc disagree, the brief wins. If u
 - **Do not invent item names.** `data/materials.csv` is the source of truth and Tartarus owns it.
   If it is missing or has the wrong columns, stop and ask him for it.
 - **Never run Fauna in the ICON server.** Tartarus does that himself. On his PC, an agent may start her in
-  the test server if he says yes first, `server.toml` is identical to `server.test.toml`, and she is not
-  already running. Stop her again afterwards.
+  the test server if he says yes first, `server.toml` points to the same server as `server.test.toml` (the
+  same `guild_id`), and she is not already running. Stop her again afterwards.
 
 ## How to work with Tartarus
 - Ask before: installing packages, deleting files, or changing the folder layout (below). Reading files

@@ -1,9 +1,10 @@
 # Fauna manual tests (Part B)
 
 These checks need the bot connected to Discord, so Tartarus runs them on his own PC with the **test bot's**
-token against the **test server**. Claude Code cannot do them. Claude Code tells Tartarus which items are
-ready at the end of each build step; Tartarus reports the result (pass, fail, or what he saw; the error
-log can be pasted, because it never contains the token).
+token against the **test server**. Claude Code in the cloud cannot do them. Claude Code on his PC can help, for
+example by starting Fauna in the test server if he says yes first (see the hard rules in `CLAUDE.md`). Claude
+Code tells Tartarus which items are ready at the end of each build step; Tartarus reports the result (pass,
+fail, or what he saw; the error log can be pasted, because it never contains the token).
 
 For the first time on a new PC, follow `docs/FIRST_RUN.md` step by step instead.
 
