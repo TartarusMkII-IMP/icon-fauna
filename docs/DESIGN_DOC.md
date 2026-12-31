@@ -520,19 +520,19 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
 
 ## 9. Security
 
-- **The bot token is a secret.** It lives only in `token.toml` on the machine that runs Fauna, which is
-  never uploaded. It is never in code, commits, logs, error messages or chat, and Claude never sees it.
-  The test bot and the live bot have separate tokens.
+- **The bot token is private.** It lives only in `token.toml` on the machine that runs Fauna, which is
+  never uploaded. It never goes anywhere public or shared: not in code, comments, commits, pull requests,
+  logs, error messages or Discord. The test bot and the live bot have separate tokens.
 - If a token leaks: reset it in the Discord developer portal (Bot page > Reset Token) and put the new one
   in `token.toml`.
 - **How the token gets in:** Tartarus copies `token.example.toml` to make `token.toml` and pastes the
-  token into it himself. Claude and other agents never see or handle it; in the cloud sandbox,
-  `token.toml` keeps the placeholder.
+  token into it himself. Claude and other agents have no need to open or edit that file, but it is OK if one
+  happens to see the token. In the cloud sandbox, `token.toml` keeps the placeholder.
 - **`config.toml` is on GitHub, so it must never hold a secret.** Fauna refuses to start if she finds a token in
   it, in a server file or in the example file. No message of hers ever shows the token.
 - No other keys are needed: refined-prices is a public file.
-- The GitHub repository is private.
-- Access: only Tartarus has the developer portal, the GitHub repository and the machine Fauna runs on.
+- The GitHub repository is public: anyone can read everything in it, including older versions.
+- Access: only Tartarus controls the developer portal, the GitHub repository and the machine Fauna runs on.
   Other moderators only use the moderator commands in Discord.
 
 ## 10. Testing
@@ -545,7 +545,8 @@ Testing is split in two:
   The sandbox may not be able to reach Discord or refined-prices, and it never runs the live bot.
 - **PC tests (Part B),** run by Tartarus on his own PC with the test bot in the test server:
   `docs/MANUAL_TESTS.md`, grouped by feature. `docs/FIRST_RUN.md` is the step-by-step
-  guide for the first run. Claude never gets the token.
+  guide for the first run. Claude Code on his PC may also start Fauna there, only in the test server and
+  only after he says yes.
 
 The test server has a role standing in for `@moderator`. The welcome checks need a second person to join.
 After the test server, no further trial period in ICON is planned.
@@ -599,7 +600,7 @@ Likelihood and impact are first-pass estimates for Tartarus to adjust.
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Token leak | Low | High: someone could act as Fauna | Token only in `token.toml`, never on GitHub or in chat; Fauna refuses to start if it is in another settings file; private repo; reset it in the developer portal if it leaks |
+| Token leak | Low | High: someone could act as Fauna | Token only in `token.toml`, never on GitHub or in chat; Fauna refuses to start if it is in another settings file; the repo is public, so reset the token in the developer portal straight away if it ever ends up there or leaks another way |
 | Fauna's roles give her more than her code needs | Low | Medium | Tartarus chooses her roles by hand in each server; her code only uses the permissions in section 6 |
 | refined-prices stops updating, changes format, or goes away | Medium | High: /mat has no fresh data | Last good copy stays in use; stale warning and admin alerts; a broken download is rejected; "Failed lookup" names what is missing; ask razenpok. Switching to FIO would need a redesign |
 | Discord API or policy change | Low | Medium | Pinned versions; only slash commands and one right-click command; no DMs; upgrade one library at a time with the tests |
