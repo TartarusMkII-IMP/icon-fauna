@@ -18,7 +18,7 @@ Time needed: about 30 to 45 minutes the first time.
    You do not need to install Python yourself. Fauna needs Python 3.12 or newer; uv uses the one on your
    PC if it is new enough, and downloads one if not.
 2. **GitHub Desktop.** Install it from desktop.github.com and sign in with your GitHub account
-   (TartarusMkII-IMP). This is the easiest way to download the private repository and get updates later.
+   (TartarusMkII-IMP). This is the easiest way to download the repository and get updates later.
 
 ## 2. Get the code (once)
 
