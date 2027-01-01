@@ -484,6 +484,7 @@ None of these files are uploaded to GitHub (they are in `.gitignore`).
   fauna/fonts/           the lettering in that picture, with its licence (committed)
   fauna/features/        one file per feature: welcome, mat, arch, report, admin, status, alerts, startstop, say, credits, help, triggers, matemojis
   tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
+  tests/pretend_discord/ tries the real Fauna against a pretend Discord, started by hand
   data/materials.csv     item names (committed)
   data/mat_emojis.csv    which emoji belongs to which MAT; Tartarus edits it by hand (committed)
   data/CREDITS.md        data credits (committed)
@@ -549,6 +550,10 @@ Testing is split in two:
   `docs/MANUAL_TESTS.md`, grouped by feature. `docs/FIRST_RUN.md` is the step-by-step
   guide for the first run. Claude Code on his PC may also start Fauna there, only in the test server and
   only after he says yes.
+
+**Pretend Discord,** run by Claude when useful: `tests/pretend_discord/` starts the real Fauna and lets her
+talk to a small pretend Discord inside the same computer, without a bot token. A pass is a good sign, not
+proof, so it does not replace the PC tests.
 
 The test server has a role standing in for `@moderator`. The welcome checks need a second person to join.
 After the test server, no further trial period in ICON is planned.
