@@ -17,7 +17,7 @@ from discord import app_commands
 from fauna.features.mat import Cooldown
 
 # Every feature that can be switched on or off, in the order they are listed.
-FEATURES = ("welcome", "mat", "archive", "report", "triggers", "matemojis", "faunasay",
+FEATURES = ("welcome", "mat", "archive", "report", "triggers", "ticker-emojis", "faunasay",
             "faunacredits", "faunahelp", "pricepull")
 
 

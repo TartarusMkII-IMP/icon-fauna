@@ -1,5 +1,9 @@
 """Tests for the saved state file (data/state.json)."""
 
+import json
+
+import pytest
+
 from fauna.state import DEFAULT_STATE, load_state, save_state
 
 
@@ -31,3 +35,16 @@ def test_unknown_keys_are_dropped(tmp_path):
     state = load_state(path)
     assert state["status"] == "healthy"
     assert "something_else" not in state
+
+
+@pytest.mark.parametrize("saved, expected", [
+    ({"matemojis": False, "mat": False}, {"ticker-emojis": False, "mat": False}),
+    ({"matemojis": True}, {"ticker-emojis": True}),
+    ({"matemojis": False, "ticker-emojis": True}, {"ticker-emojis": True}),  # the new name wins
+    ({"mat": False}, {"mat": False}),
+])
+def test_a_renamed_switch_keeps_its_setting(tmp_path, saved, expected):
+    path = tmp_path / "state.json"
+    path.write_text(json.dumps({"features": saved}), encoding="utf-8")
+    assert load_state(path)["features"] == expected
+    assert DEFAULT_STATE["features"] == {}

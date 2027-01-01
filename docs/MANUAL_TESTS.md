@@ -285,7 +285,7 @@ You need six lines with six different emojis for F16.
 - [ ] F17. Say `fauna, rat please`. You should see: both 👀 and the RAT emoji.
 - [ ] F18. Put a mistake in one line, for example `:rat:` as the emoji, and restart. You should see: an error that
   names the line. Fauna starts anyway, and the other emojis still work. Repair the line.
-- [ ] F19. Run `/faunatoggle matemojis off` and say `rat`. You should see: nothing. `fauna` still gets its 👀.
+- [ ] F19. Run `/faunatoggle ticker-emojis off` and say `rat`. You should see: nothing. `fauna` still gets its 👀.
   Switch it on again.
 
 ### Gold banner tiles
@@ -295,3 +295,17 @@ You need six lines with six different emojis for F16.
 ### Hologram light
 - [ ] F21. Run `/mat rat` twice, then `/mat rat nc1`. You should see: a blue glow with beams rising from the bottom of
   every picture, in different places each time. Every number and exchange code is easy to read, also on a phone.
+
+### Dates under Archive responses
+- [ ] F22. Add a response with `/archadd` and post it with `/arch`. You should see, in small text: `Submitted by`
+  with your server name, a comma, and today's date. Nobody is pinged.
+- [ ] F23. Post a response you made before this update. You should see: no date. Edit it and post it again: a date
+  after `Last edited by …`, and still none after `Submitted by …` (if it has that name at all).
+
+### The `ticker-emojis` switch
+- [ ] F24. Before you pull this update, run `/faunatoggle matemojis off`. Pull it, restart Fauna and run
+  `/faunastatus`. You should see: `ticker-emojis off`, and no `matemojis`. Then run
+  `/faunatoggle ticker-emojis on` and say a ticker that has an emoji. You should see: the emoji.
+
+### Archive editor role, once more
+- [ ] F25. Do F9 to F12 again.

@@ -23,6 +23,9 @@ DEFAULT_STATE = {
     "running": False,          # True while she is online; still True at a start = unexpected stop
 }
 
+# Switches that got a new name: {old name: new name}. Their saved setting moves along with them.
+RENAMED_FEATURES = {"matemojis": "ticker-emojis"}
+
 
 def load_state(path: Path) -> dict:
     """Read state.json, filling in anything missing with the defaults.
@@ -46,6 +49,11 @@ def load_state(path: Path) -> dict:
     for key in DEFAULT_STATE:
         if key in saved:
             state[key] = saved[key]
+    # A switch that was off before it got a new name has to stay off.
+    for old, new in RENAMED_FEATURES.items():
+        if old in state["features"]:
+            setting = state["features"].pop(old)
+            state["features"].setdefault(new, setting)
     return state
 
 

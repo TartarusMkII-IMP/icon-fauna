@@ -6,7 +6,7 @@
   editor role (server.toml: roles.archive_editor). The first two open a form.
 
 The responses are kept in data/archive.json: each one's name and text, who submitted it, and who last
-edited it. /arch shows those two people in small text under the response. This is separate from the word triggers.
+edited it, and when. /arch shows that in small text under the response. This is separate from the word triggers.
 
 This file has three parts:
   1. Plain functions that decide things (no Discord inside, so they can be tested offline).
@@ -17,7 +17,8 @@ This file has three parts:
 import json
 import logging
 import os
-from dataclasses import asdict, dataclass, replace
+from dataclasses import dataclass, replace
+from datetime import datetime
 from pathlib import Path
 
 import discord
@@ -25,6 +26,7 @@ from discord import app_commands
 
 from fauna.features.admin import is_moderator
 from fauna.features.mat import MAX_SUGGESTIONS, Cooldown
+from fauna.prices import parse_timestamp
 from fauna.state import feature_enabled
 
 log = logging.getLogger("fauna")
@@ -46,6 +48,7 @@ class Signer:
 
     id: int    # their Discord ID, to find the name they use now
     name: str  # their server name at that moment, for when they have left
+    when: datetime | None = None  # None: saved before Fauna kept the date
 
 
 @dataclass(frozen=True)
@@ -135,9 +138,12 @@ def suggest_names(text: str, responses: dict) -> list[str]:
 
 
 def signature(response: Response, current_name, phrases: dict) -> str:
-    """The small line under a response, e.g. "-# Submitted by Ana · Last edited by Ben".
+    """The small line under a response, e.g. "-# Submitted by Ana, <date> · Last edited by Ben, <date>".
 
     current_name: a function that gives the server name someone uses now, or None if they have left
+
+    Each date is a code such as <t:1798804800:D>. Discord shows it as a date in the reader's own time
+    zone and language. Someone saved without a date gets only their name.
 
     Returns "" if nobody is known. The names are plain text: their formatting characters are
     escaped, and nothing in them can turn into a mention.
@@ -147,7 +153,10 @@ def signature(response: Response, current_name, phrases: dict) -> str:
         person = getattr(response, key)
         if person:
             name = discord.utils.escape_markdown(current_name(person.id) or person.name)
-            parts.append(phrases[key].format(name=discord.utils.escape_mentions(name)))
+            part = phrases[key].format(name=discord.utils.escape_mentions(name))
+            if person.when:
+                part += f", {discord.utils.format_dt(person.when, 'D')}"  # D = a date without a time
+            parts.append(part)
     return "-# " + " · ".join(parts) if parts else ""  # Discord shows a "-# " line in small text
 
 
@@ -192,7 +201,23 @@ def read_signer(item: dict, key: str, number: int) -> Signer | None:
     if not isinstance(saved, dict) or type(saved.get("id")) is not int \
             or not isinstance(saved.get("name"), str):
         raise ValueError(f'"{key}" of response {number} does not have an id and a name')
-    return Signer(saved["id"], saved["name"])
+    if "when" not in saved:
+        return Signer(saved["id"], saved["name"])
+    try:
+        when = parse_timestamp(saved["when"])
+    except (AttributeError, TypeError, ValueError):  # not text, or not a date
+        when = None
+    if when is None or when.tzinfo is None:  # without a time zone it could mean another day
+        raise ValueError(f'"{key}" of response {number} has a date that cannot be read')
+    return Signer(saved["id"], saved["name"], when)
+
+
+def signer_to_save(person: Signer) -> dict:
+    """How someone is written in the file: the opposite of read_signer. A missing date is skipped."""
+    saved = {"id": person.id, "name": person.name}
+    if person.when:
+        saved["when"] = person.when.isoformat()
+    return saved
 
 
 def load_archive(path: Path) -> dict[str, Response]:
@@ -240,9 +265,14 @@ def save_archive(path: Path, responses: dict) -> None:
 
     That way a crash in the middle never leaves a half-written file behind.
     """
-    # Someone who is not known is left out of the file.
-    saved = [{key: value for key, value in asdict(item).items() if value is not None}
-             for item in responses.values()]
+    saved = []
+    for item in responses.values():
+        entry = {"name": item.name, "text": item.text}
+        for key in ("submitted_by", "edited_by"):
+            person = getattr(item, key)
+            if person:  # someone who is not known is left out of the file
+                entry[key] = signer_to_save(person)
+        saved.append(entry)
     path.parent.mkdir(parents=True, exist_ok=True)
     temp_path = path.with_name(path.name + ".tmp")
     with open(temp_path, "w", encoding="utf-8") as file:
@@ -301,7 +331,8 @@ class ResponseForm(discord.ui.Modal):
         # The role is checked again: it may have been taken away while the form was open.
         if not await refuse_if_not_editor(self.bot, interaction):
             try:
-                person = Signer(interaction.user.id, interaction.user.display_name)
+                person = Signer(interaction.user.id, interaction.user.display_name,
+                                self.bot.now_utc().replace(microsecond=0))
                 changed = with_response(self.bot.archive, name, text, person,
                                         replacing=self.existing.name if self.existing else None)
                 reason = None if store(self.bot, changed) else "not_saved"

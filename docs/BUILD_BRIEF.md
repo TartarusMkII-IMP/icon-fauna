@@ -194,7 +194,7 @@ are not known yet. Never make codes up in the real file.
   cannot be read, that is logged and only this feature does nothing.
 - At start-up she prints one line: how many MATs have an emoji, and how many still wait for one.
 - She reads the file only when she starts, so a change needs a restart.
-- **Switch:** `matemojis` in `/faunatoggle`.
+- **Switch:** `matemojis` in `/faunatoggle`. (Renamed to `ticker-emojis` on 2027-01-01; see the change log.)
 - A reaction that fails is logged with the emoji and Discord's reason. The others still go ahead.
 
 Emoji IDs belong to one server's emojis, so the file needs ICON's codes before going live.
@@ -266,7 +266,7 @@ them:
 
 - ICON's known IDs are filled in from the design doc. An unknown one is `0`.
 - A section in the wrong file stops Fauna, and `token.example.toml` is also checked for a real token.
-- The switch is called `matemojis`.
+- The switch is called `matemojis`. (Renamed to `ticker-emojis` on 2027-01-01.)
 - Normal emojis work in the MAT list too, not only server emojis.
 - A row without an emoji yet is not an error.
 - Someone who edits their own response is named twice, as submitter and as last editor.
