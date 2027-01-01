@@ -145,7 +145,7 @@ def test_bots_and_other_servers_are_ignored(bot):
 
 
 def test_the_switch_covers_only_this_feature(bot):
-    bot.state["features"]["matemojis"] = False
+    bot.state["features"]["ticker-emojis"] = False
     assert say(bot, "fauna rat") == ["👀"]
 
 

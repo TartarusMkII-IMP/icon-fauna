@@ -27,7 +27,7 @@ from fauna.state import feature_enabled
 
 log = logging.getLogger("fauna")
 
-FEATURE = "matemojis"  # the name of its on/off switch
+FEATURE = "ticker-emojis"  # the name of its on/off switch
 MAX_REACTIONS = 5      # the most MAT emojis on one message
 
 COLUMNS = ["triggers", "emoji"]  # the header row of mat_emojis.csv

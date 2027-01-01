@@ -161,4 +161,4 @@ RAT; rations,<:rat:123456789012345678>
   line and why. The other lines keep working.
 - Each server's emojis have their own IDs, so ICON needs other codes than the test server.
 - Edit the file on GitHub or in Notepad. A change needs a restart. To switch all of it off for a while, use
-  `/faunatoggle matemojis off`.
+  `/faunatoggle ticker-emojis off`.

@@ -181,7 +181,7 @@ ephemeral (only the moderator sees them).
   moderators together, because the download is shared. It still works while the scheduled pull is
   switched off, so moderators can always pull by hand.
 - **`/faunatoggle [feature] [on/off]`:** the feature is picked from a dropdown: `welcome`, `mat`,
-  `archive`, `report`, `triggers`, `matemojis`, `faunasay`, `faunacredits`, `faunahelp`, `pricepull`. Replies e.g. `welcome is now off.`
+  `archive`, `report`, `triggers`, `ticker-emojis`, `faunasay`, `faunacredits`, `faunahelp`, `pricepull`. Replies e.g. `welcome is now off.`
   Switches are saved and survive a restart. Every feature starts switched on.
   - Switching off `pricepull` stops the scheduled 6-hourly downloads, and with them the failed-pull
     alerts.
@@ -294,11 +294,13 @@ from the word triggers (`fauna/features/arch.py`).
   members who are not moderators. It gives them these three commands and nothing else that is for moderators.
   Without the setting, only moderators can change the Archive. Anyone else gets
   `Sorry, this command is for moderators and Archive editors only.`
-- **Names under a response:** `/arch` adds a line in Discord's small subtext, such as
-  `Submitted by Ana · Last edited by Ben`. The submitter never changes; the last editor appears after the first
-  edit. They are the names people use in the server now, or the saved ones if they have left. If the line does
-  not fit within 2,000 characters, it goes in a second message. It is a normal message, not an embed, so images
-  and link previews still show. Older responses have no names until they are edited.
+- **Names and dates under a response:** `/arch` adds a line in Discord's small subtext, such as
+  `Submitted by Ana, January 1, 2027 · Last edited by Ben, January 3, 2027`. The dates use Discord's own date
+  code, so everyone sees them in their own time zone and language; pointing at one also shows the time.
+  The submitter never changes; the last editor appears after the first edit. They are the names people use in
+  the server now, or the saved ones if they have left. If the line does not fit within 2,000 characters, it goes in a second message. It is a normal message, not an embed, so images
+  and link previews still show. Older responses have no names until they are edited,
+  and a name that was saved without a date stays without one.
 - Anyone who can change the Archive can change or remove any response. Changes work right away, without a restart.
 - Capitals are ignored when looking up a name, and two responses cannot share one.
 - **Suggestions while typing** a name work like `/mat`'s, but an empty box already shows the first 25 names.
@@ -307,8 +309,8 @@ from the word triggers (`fauna/features/arch.py`).
   edit the same response at once, the last one wins.
 - The switch `archive` turns all five off; the responses are kept.
 - **Storage:** `data/archive.json`: each response's name and text, and the Discord ID and server name of its
-  submitter and last editor. If that file is damaged, Fauna refuses to start and
-  explains why, because starting with an empty Archive would overwrite the moderators' work.
+  submitter and last editor, with the moment each of them saved it (in UTC). If that file is
+  damaged, Fauna refuses to start and explains why, because starting with an empty Archive would overwrite the moderators' work.
 
 ### 3.11 Private reports
 
@@ -349,7 +351,7 @@ separate from the word triggers, and both can react to the same message.
 - **Mistakes in the file** never stop her: a line she cannot read is skipped and noted in the error log. A line
   without an emoji does nothing yet. At start-up she says how many MATs have an emoji and how many do not.
 - **Emoji:** a server emoji (it only works if Fauna is in that server) or a normal one.
-- The switch is `matemojis`.
+- The switch is `ticker-emojis`. (It was called `matemojis` at first; a saved setting moves along to the new name.)
 
 ## 4. Fauna's voice and look
 
@@ -449,7 +451,7 @@ keeps:
 - `data/state.json`: the status flag, the last download's time and result, each feature's on/off switch,
   whether the stale notice was already posted, and whether she is running (to notice an unexpected stop).
 - `data/archive.json`: the Archive, each saved response's name and text, and the Discord ID and server name of
-  the person who submitted it and the person who last edited it.
+  the person who submitted it and the person who last edited it, and when they did.
 - `logs/errors.log`: errors only, kept forever (no rotation). Never the token, never member information.
 - In memory only, lost on restart: the cooldown timers (they hold a user or channel ID briefly and forget
   it when the cooldown ends).

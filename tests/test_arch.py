@@ -5,6 +5,7 @@ Discord is replaced by fakes, so nothing here needs a connection.
 
 import asyncio
 import json
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import discord
@@ -25,6 +26,8 @@ from fauna.state import DEFAULT_STATE
 DISABLED = "This function is currently disabled."
 REFUSED = "Sorry, this command is for moderators and Archive editors only."
 UNKNOWN = "There is no response with that name in the archive."
+NOON = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)  # the time on Fauna's fake clock
+DATE = "<t:1798804800:D>"                             # how she writes that moment for Discord
 
 
 @pytest.fixture
@@ -38,12 +41,14 @@ def archive_of(*names):
 
 
 @pytest.fixture
-def bot(config, tmp_path):
+def bot(config, tmp_path, monkeypatch):
     state = {**DEFAULT_STATE, "features": {}, "alerts": {}}
-    return FaunaBot(config, load_materials(FIXTURES / "sample_materials.csv"), None, state,
+    made = FaunaBot(config, load_materials(FIXTURES / "sample_materials.csv"), None, state,
                     {"prices": tmp_path / "p.json", "state": tmp_path / "s.json",
                      "archive": tmp_path / "data" / "archive.json"},
                     archive=archive_of("Rules", "Trade guide"))
+    monkeypatch.setattr(made, "now_utc", lambda: NOON.replace(microsecond=5))
+    return made
 
 
 class Person:
@@ -197,6 +202,10 @@ def test_a_response_without_people_is_saved_as_before(tmp_path):
     b'[{"name": "A", "text": "x", "submitted_by": {"id": "1", "name": "Ana"}}]',
     b'[{"name": "A", "text": "x", "edited_by": {"id": 1}}]',
     b'[{"name": "A", "text": "x", "edited_by": null}]',
+    b'[{"name": "A", "text": "x", "edited_by": {"id": 1, "name": "Ana", "when": "yesterday"}}]',
+    b'[{"name": "A", "text": "x", "edited_by": {"id": 1, "name": "Ana", "when": 1798804800}}]',
+    b'[{"name": "A", "text": "x", "edited_by": {"id": 1, "name": "Ana", "when": null}}]',
+    b'[{"name": "A", "text": "x", "edited_by": {"id": 1, "name": "Ana", "when": "2027-01-01"}}]',
 ])
 def test_damaged_file_stops_fauna_and_is_left_alone(
         tmp_path, monkeypatch, config_path, capsys, content):
@@ -221,7 +230,7 @@ def test_add_works_at_once_and_after_a_restart(bot, moderator):
     assert person.texts == ["New \\*one\\* is now in the archive."] and person.sent[0].private
     reader = Person()
     run(bot, "arch", reader, "new *ONE*")
-    assert reader.texts == ["Hello\n-# Submitted by Ana"]
+    assert reader.texts == [f"Hello\n-# Submitted by Ana, {DATE}"]
     assert load_archive(bot.paths["archive"]) == bot.archive and len(bot.archive) == 3
 
 
@@ -230,7 +239,7 @@ def test_edit_and_rename(bot, moderator):
     submit(bot, person, "Laws", "New text", editing="Rules")  # another moderator's response
     assert person.texts == ["Laws is updated."]
     reloaded = load_archive(bot.paths["archive"])
-    assert reloaded["laws"] == Response("Laws", "New text", None, Signer(42, "Ana")) and "rules" not in reloaded
+    assert reloaded["laws"] == Response("Laws", "New text", None, Signer(42, "Ana", NOON)) and "rules" not in reloaded
 
 
 def test_edit_opens_the_form_filled_in(bot, moderator):
@@ -414,17 +423,22 @@ def test_the_switch_covers_all_five(bot, moderator):
 
 # --- Who submitted and edited a response ------------------------------------------
 
-ANA, BEN, CLEO = Signer(1, "Ana"), Signer(2, "Ben"), Signer(3, "Cleo")
+ANA, BEN = Signer(1, "Ana"), Signer(2, "Ben")  # without a date, as saved before Fauna kept it
 
 
 def test_people_are_remembered_through_edits_and_a_rename(bot, moderator):
-    """The submitter never changes, and the last editor is always the latest one."""
+    """The submitter never changes, and the last editor is always the latest one. So do their dates."""
+    ana, ben, cleo = (Signer(number, name, NOON + timedelta(days=number))
+                      for number, name in ((1, "Ana"), (2, "Ben"), (3, "Cleo")))
+    bot.now_utc = lambda: ana.when
     submit(bot, moderator(user_id=1, name="Ana"), "New", "one")
-    assert load_archive(bot.paths["archive"])["new"] == Response("New", "one", ANA, None)
+    assert load_archive(bot.paths["archive"])["new"] == Response("New", "one", ana, None)
+    bot.now_utc = lambda: ben.when
     submit(bot, moderator(user_id=2, name="Ben"), "New", "two", editing="New")
-    assert load_archive(bot.paths["archive"])["new"] == Response("New", "two", ANA, BEN)
+    assert load_archive(bot.paths["archive"])["new"] == Response("New", "two", ana, ben)
+    bot.now_utc = lambda: cleo.when
     submit(bot, moderator(user_id=3, name="Cleo"), "Renamed", "two", editing="New")
-    assert load_archive(bot.paths["archive"])["renamed"] == Response("Renamed", "two", ANA, CLEO)
+    assert load_archive(bot.paths["archive"])["renamed"] == Response("Renamed", "two", ana, cleo)
     assert load_archive(bot.paths["archive"]) == bot.archive
 
 
@@ -435,7 +449,31 @@ def test_a_file_from_before_names_still_works(bot, moderator):
     submit(bot, moderator(user_id=2, name="Ben"), "Old", "New text", editing="Old")
     person = Person()
     run(bot, "arch", person, "old")
-    assert person.texts == ["New text\n-# Last edited by Ben"]
+    assert person.texts == [f"New text\n-# Last edited by Ben, {DATE}"]
+
+
+def test_a_file_from_before_dates_still_works(bot, moderator):
+    """Names without a date stay as they are, in the message and in the file. An edit gets its date."""
+    before = [{"name": "Old", "text": "Text", "submitted_by": {"id": 1, "name": "Ana"}}]
+    bot.paths["archive"].parent.mkdir()
+    bot.paths["archive"].write_text(json.dumps(before), encoding="utf-8")
+    bot.archive = load_archive(bot.paths["archive"])
+    save_archive(bot.paths["archive"], bot.archive)
+    assert json.loads(bot.paths["archive"].read_text()) == before
+    reader, later = Person(), Person(user_id=7)
+    run(bot, "arch", reader, "old")
+    submit(bot, moderator(user_id=2, name="Ben"), "Old", "Text", editing="Old")
+    run(bot, "arch", later, "old")
+    assert reader.texts == ["Text\n-# Submitted by Ana"]
+    assert later.texts == [f"Text\n-# Submitted by Ana · Last edited by Ben, {DATE}"]
+    assert json.loads(bot.paths["archive"].read_text())[0]["edited_by"] == {
+        "id": 2, "name": "Ben", "when": "2027-01-01T12:00:00+00:00"}
+
+
+def test_both_names_can_have_a_date(config):
+    response = Response("A", "x", Signer(1, "Ana", NOON), Signer(2, "Ben", NOON + timedelta(days=2)))
+    assert signature(response, lambda _: None, config["phrases"]["arch"]) == (
+        f"-# Submitted by Ana, {DATE} · Last edited by Ben, <t:1798977600:D>")
 
 
 def test_names_are_the_ones_used_now_or_the_saved_ones(bot):
