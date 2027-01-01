@@ -240,3 +240,5 @@ data/archive.json.tmp
 logs/
 # The Python virtual environment (already covered above, repeated here to be safe).
 .venv/
+# What the pretend Discord tools save: their last results and pictures.
+tests/pretend_discord/results/
