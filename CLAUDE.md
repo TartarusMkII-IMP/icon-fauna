@@ -102,6 +102,7 @@ fauna/matcard.py       draws the picture that /mat answers with
 fauna/fonts/           the lettering in that picture, with its licence (committed)
 fauna/features/        one file per feature: welcome, mat, arch, report, admin, status, alerts, startstop, say, credits, help, triggers, matemojis
 tests/                 automated tests (tests/fixtures/all.json is a real downloaded copy)
+tests/pretend_discord/ tries the real Fauna against a pretend Discord, started by hand (see its README.md)
 data/materials.csv     item names (committed)
 data/mat_emojis.csv    which emoji belongs to which MAT; Tartarus edits it by hand (committed)
 data/CREDITS.md        data credits (committed)
