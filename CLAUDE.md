@@ -16,6 +16,7 @@ everything you do in plain language.
    and decisions are kept; look there when you need more context.
 
 Open `docs/MANUAL_TESTS.md` (the live checks Tartarus runs himself) when you add or list PC tests.
+Open `docs/PRUNPLANNER_API.md` (a map of the PRUNplanner API) before planning or using data from that API.
 If the most recent build brief and the design doc disagree, the brief wins. If unsure, ask Tartarus.
 
 ## Hard rules (never break these)
