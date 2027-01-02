@@ -58,7 +58,7 @@ saved answer, so asking more often gains nothing.
 
 Options:
 - `daily`: either `days=N`, or `since=YYYY-MM-DD` with an optional `until`. At most 31 days with `exchange`, 7
-  without.
+  without. The `since` and `until` days are both included. `days=7` counts today, so it gives only 6 complete days.
 - `spark`: `days` (1 to 90, normally 30), `metric` (`vwap_daily` or `vwap_7d`), `tickers` (separated by commas,
   at most 50).
 
@@ -83,9 +83,19 @@ Options:
 | `GET /data/planet/{id}/popr/` | latest population report | per worker type: `next_population_`, `population_difference_`, `unemployment_rate_`, `open_jobs_`, `average_happiness_`, `free_`; also `need_fulfillment_` | 0.5 KB | 3 h | none stated | tried |
 | `POST /data/planets/popr/` | the same, for a list of up to 200 ids | the same | 0.5 KB for 1 planet | 3 h | none stated | tried |
 
-`POST` here only asks a question; it changes nothing. `search` needs all 16 fields of `PlanetSearch` in the
-schema. A planet must have every item in `materials`, and any one of `cogc_programs`. Normal gravity, pressure
-and temperature are always included; the `low` and `high` switches add more planets.
+`POST` here only asks a question; it changes nothing. `search` needs all 16 of these fields, sent as JSON:
+
+| Field | Value | What it does |
+|---|---|---|
+| `materials` | list of tickers, or `[]` | The planet must have all of them |
+| `cogc_programs` | list, or `[]` | The planet must be running one of them now. `ADVERTISING_` + an expertise from `buildings`, or `WORKFORCE_PIONEERS` (`_SETTLERS`, `_TECHNICIANS`, `_ENGINEERS`, `_SCIENTISTS`) |
+| `must_be_fertile` | `true` / `false` | `true`: only planets that can be farmed |
+| `environment_rocky`, `environment_gaseous` | `true` / `false` | One `true`: only that kind. Both the same: every planet |
+| `environment_low_gravity`, `environment_high_gravity`, `environment_low_pressure`, `environment_high_pressure`, `environment_low_temperature`, `environment_high_temperature` | `true` / `false` | Normal is always included; `true` adds the low or high planets |
+| `must_have_localmarket`, `must_have_chamberofcommerce`, `must_have_warehouse`, `must_have_administrationcenter`, `must_have_shipyard` | `true` / `false` | `true`: only planets that have it |
+
+In the answers, `surface: true` means rocky and `false` means gaseous. In `search-index`, `gravity_type`,
+`pressure_type` and `temperature_type` are `LOW`, `NORMAL` or `HIGH`.
 
 ### What players are planning
 
@@ -106,8 +116,17 @@ and temperature are always included; the `low` and `high` switches add more plan
 - **Tickers must be in capitals.** `rat`, like an unknown ticker, answers `200` with an empty list, not an error.
 - **Times** are milliseconds since 1970 in UTC (`date_epoch`, `time_ms`). Today's row is not complete yet.
 - **`0` means "none" in `exchanges`**, not a price of zero: no one is selling (`ask`), no one is buying (`bid`), or
-  nothing was traded (`vwap_...`). Never show it as a price. Also look at `exchange_status` (`ACTIVE`,
-  `INACTIVE`, `STALE`). In `spark`, no trades is `null`.
+  there is no known trade (`vwap_...`). Never show it as a price. In `spark`, no trades is `null`.
+- **`exchange_status` is about trades, not about what you can buy.** `ACTIVE`: traded in the last 7 days.
+  `INACTIVE`: not traded in that time. `STALE`: the row is more than 2 days old. An `INACTIVE` item can still have
+  sellers, so check `ask` and `supply` instead.
+- **`sum_traded_7d` and `avg_traded_7d` are not clean 7-day numbers.** They cover today, which is not complete, and
+  the 7 days before it: up to 8 dates. The average is per day that has data, so days without trades can be
+  left out, which makes a rarely traded item look busier than it is. The 30-day ones work the same way, with up
+  to 31 dates. For a true daily average, add up `traded` of the complete days in `cxpc` and divide by the number
+  of days.
+- **A `vwap_...` price can be old.** If nothing was traded in the period, `exchanges` repeats the last known price.
+  Check `traded_daily` or `sum_traded_...` before calling it recent.
 - **`UNIVERSE`** is a made-up exchange for all exchanges together. It has averages and trades, but its `ask`,
   `bid`, `supply` and `demand` are `0`. Leave it out when listing real exchanges.
 - **CI2 and NC2** are in the source code, but were not in the answers on the day of the check.
