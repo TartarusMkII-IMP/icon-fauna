@@ -1,7 +1,7 @@
 # PRUNplanner API map
 
 A map for agents: what Prosperous Universe data the PRUNplanner API offers, and where to find it.
-Read this before using the API. **Fauna does not use this API today.** This is a reference, not a plan.
+Read this before using the API.
 
 - **Base address:** `https://api.prunplanner.org`
 - **Official documentation:** <https://api.prunplanner.org/docs>. The same list for programs, with every field
