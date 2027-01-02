@@ -48,7 +48,7 @@ saved answer, so asking more often gains nothing.
 | Address | One row is | Main fields | Size | Saved for | Limit per minute | Checked |
 |---|---|---|---|---|---|---|
 | `GET /data/exchanges/` | item + exchange (1,850) | `ticker`, `exchange_code`, `ticker_id`, `ask`, `bid`, `supply`, `demand`, `vwap_daily/_7d/_30d`, `traded_daily`, `sum_traded_7d/_30d`, `avg_traded_7d/_30d`, `exchange_status` | 97 KB | 5 min | none stated | tried |
-| `GET /data/exchanges/csv/` | the same, as a CSV table | the same | not measured | 5 min | none stated | tried |
+| `GET /data/exchanges/csv/` | the same, as a CSV table | the same | 81 KB | 5 min | none stated | tried |
 | `GET /data/market/summary/` | one object; `materials` has a row per item traded in 30 days | `turnover_daily`, `index`, `sectors`; per item `vwap_7d`, `vwap_30d`, `change_pct`, `units_7d`, `turnover_7d`, `turnover_30d`, `spark` (15 days), `is_flat` | 34 KB | 15 min | none stated | tried |
 | `GET /data/cxpc/daily/` | item + exchange + day, inside `rows` | `open_p`, `close_p`, `high_p`, `low_p`, `volume`, `traded`, `date_epoch` | 6 KB for 2 days of IC1 | 15 min | 30, shared with the CSV | tried |
 | `GET /data/cxpc/daily/csv/` | the same, as a CSV table | the same | 2 KB for 1 day of IC1 | 15 min | 30, shared with the JSON | tried |
@@ -75,13 +75,13 @@ Options:
 | Address | One row is | Main fields | Size | Saved for | Limit per minute | Checked |
 |---|---|---|---|---|---|---|
 | `GET /data/planet/{id}/` | one planet (id only) | `planet_name`, `resources`, `fertility`, `gravity`, `pressure`, `temperature`, `faction_code`, `plots_total`, `plots_used`, `production_fees`, `cogc_programs`, `active_cogc_program_type`, `has_localmarket` and similar | 1 KB | 3 h | none stated | tried |
-| `GET /data/planets/{search_term}/` | a list of matching planets (name or id, at least 3 letters) | the same | 1 KB | not checked | 30, shared with search | tried |
-| `POST /data/planets/search/` | matching planet | the same | 2 KB for 3 planets | not checked | 30, shared with the row above | tried |
-| `POST /data/planets/multiple/` | planet, for a list of up to 200 ids: `["UV-351a"]` | the same | 1 KB for 1 planet | not checked | none stated | tried |
+| `GET /data/planets/{search_term}/` | a list of matching planets (name or id, at least 3 letters) | the same | 1 KB | 3 h | 30, shared with search | tried |
+| `POST /data/planets/search/` | matching planet | the same | 2 KB for 3 planets | 3 h | 30, shared with the row above | tried |
+| `POST /data/planets/multiple/` | planet, for a list of up to 200 ids: `["UV-351a"]` | the same | 1 KB for 1 planet | 3 h | none stated | tried |
 | `GET /data/planets/search-index/` | every planet (4,576), fewer fields | as above, without `faction_code`, with `gravity_type` and similar | 300 KB (3.7 MB unpacked) | 3 h | 10, shared with the next row | tried |
 | `GET /data/planets/` | every planet, all fields | the same as one planet | large, not tried | 3 h | 10, shared with the row above | docs |
 | `GET /data/planet/{id}/popr/` | latest population report | per worker type: `next_population_`, `population_difference_`, `unemployment_rate_`, `open_jobs_`, `average_happiness_`, `free_`; also `need_fulfillment_` | 0.5 KB | 3 h | none stated | tried |
-| `POST /data/planets/popr/` | the same, for a list of up to 200 ids | the same | not measured | not checked | none stated | docs |
+| `POST /data/planets/popr/` | the same, for a list of up to 200 ids | the same | 0.5 KB for 1 planet | 3 h | none stated | tried |
 
 `POST` here only asks a question; it changes nothing. `search` needs all 16 fields of `PlanetSearch` in the
 schema. A planet must have every item in `materials`, and any one of `cogc_programs`. Normal gravity, pressure
